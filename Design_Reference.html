@@ -49557,7 +49557,9 @@ body.theme-night #p-account .ac-soc{background:#0c2b46;color:#fff;border-color:r
     else{sp.innerHTML='';sp.hidden=true;}
     var img=$('tpImg');img.innerHTML='';img.hidden=true;   /* the trip photo is the banner now */
     var hasDesc=!!(t.description&&t.description.length),hasInc=!!(t.included&&t.included.length),hasNot=!!(t.notIncluded&&t.notIncluded.length),hasDays=!!(t.itinerary&&t.itinerary.length);
-    $('tpDays').innerHTML=(t.itinerary||[]).map(function(d,i){var dt=dayDate(t,i);return '<li><i>'+(i+1)+'</i><div><b>Day '+(i+1)+(dt?' · '+esc(dt):'')+'</b>'+(d.title?'<strong>'+esc(d.title)+'</strong>':'')+(d.text?'<span>'+esc(d.text)+'</span>':'')+'</div></li>';}).join('');$('tpDaysWrap').hidden=!hasDays;
+    /* a one-day trip (like the Summit Challenge) reads "How the day runs" with just the date, not "Day by day / Day 1" */
+    var oneDay=(t.itinerary||[]).length===1,daysH=document.querySelector('#tpDaysWrap h2');if(daysH)daysH.textContent=oneDay?'How the day runs':'Day by day';
+    $('tpDays').innerHTML=(t.itinerary||[]).map(function(d,i){var dt=dayDate(t,i);return '<li><i>'+(oneDay?'<span class="fas fa-calendar-day" aria-hidden="true"></span>':(i+1))+'</i><div><b>'+(oneDay?(dt?esc(dt):'The day'):'Day '+(i+1)+(dt?' · '+esc(dt):''))+'</b>'+(d.title?'<strong>'+esc(d.title)+'</strong>':'')+(d.text?'<span>'+esc(d.text)+'</span>':'')+'</div></li>';}).join('');$('tpDaysWrap').hidden=!hasDays;
     $('tpDesc').innerHTML=(t.description||[]).map(function(p){return '<p>'+esc(p)+'</p>';}).join('');$('tpDescWrap').hidden=!hasDesc;
     $('tpBy').textContent=hasDesc&&t.organizer&&!t.private?'Written by '+t.organizer.name:'';
     var soon=$('tpSoon');soon.hidden=hasDesc||hasInc||hasNot||hasDays;
