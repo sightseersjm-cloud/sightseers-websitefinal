@@ -73,15 +73,16 @@ module.exports = { parse, draw, record, makeId, MAX_PEOPLE };
 /* The roster is kept here in the code and never shown on the site: each person's email (or full name) and M or F,
    so the spin can balance the teams without asking anyone. People not listed are placed by team size only. */
 const SUMMIT_ROSTER = {
-  // 'name@example.com': 'F',
-  // 'First Last': 'M',
+  /* first names match too, for people already on the board (set by the owner, 30 Nov 2026) */
+  'Kurt': 'M', 'Romane': 'M', 'Carole': 'F', 'Carol': 'F', 'Lowenfield': 'M', 'Allecia': 'F', 'Alecia': 'F', 'Rohane': 'M', 'Levene': 'F',
 };
 const SUMMIT = { id: 'summit-challenge', title: 'The Summit Challenge', teams: { g: 'Green Giants', o: 'Orange Blaze' }, size: 9, roster: SUMMIT_ROSTER };
 
 function rosterGender(ev, user, name) {
   const r = (ev && ev.roster) || {};
   const keys = Object.keys(r).reduce((m, k) => { m[k.trim().toLowerCase()] = r[k]; return m; }, {});
-  const g = keys[String((user && user.email) || '').trim().toLowerCase()] || keys[String(name || '').trim().toLowerCase()] || '';
+  const full = String(name || '').trim().toLowerCase(), first = full.split(' ')[0];
+  const g = keys[String((user && user.email) || '').trim().toLowerCase()] || keys[full] || keys[first] || '';
   return g === 'M' || g === 'F' ? g : '';
 }
 
@@ -101,7 +102,7 @@ function caps(ev) { const per = Math.floor(ev.size / 2); return { g: per, o: per
 function place(ev, person) {
   const c = caps(ev), m = ev.members || [];
   const n = t => m.filter(x => x.team === t).length;
-  const ng = (t, gen) => m.filter(x => x.team === t && x.gender === gen).length;
+  const ng = (t, gen) => m.filter(x => x.team === t && genderOf(ev, x) === gen).length;
   const left = ev.size - m.length;
   if (left <= 0) return { error: 'All the places are taken.' };
   /* the Wild Card is the last person to spin: everyone before them fills the two teams */
@@ -137,7 +138,7 @@ function join(ev, body, user) {
   if (team === 'wc') {
     let opts = ['g', 'o'];
     if (gender) {
-      const cnt = t => (ev.members || []).filter(x => x.team === t && x.gender === gender).length;
+      const cnt = t => (ev.members || []).filter(x => x.team === t && genderOf(ev, x) === gender).length;
       const lo = Math.min(cnt('g'), cnt('o'));
       opts = opts.filter(t => cnt(t) === lo);
     }
@@ -214,3 +215,91 @@ module.exports.place = place;
 module.exports.join = join;
 module.exports.caps = caps;
 module.exports.publicEvent = publicEvent;
+
+/* ---- balancing: so every challenge is a fair contest ----
+   Spreads men and women as evenly as possible, then body build (from shirt size) and the owner's optional athletic
+   level (1-3). Among the fairest splits it keeps the most people where they already are, then picks at random.
+   The Wild Card stays the Wild Card. Gender, size and level stay private: they are never on the board or in emails. */
+const SIZE_SCORE = { XS: 1, S: 2, M: 3, L: 4, XL: 5, '2XL': 6, '3XL': 7 };
+function genderOf(ev, m) { return m.gender === 'M' || m.gender === 'F' ? m.gender : rosterGender(ev, { email: m.email }, m.name); }
+function balance(ev) {
+  const c = caps(ev), all = (ev.members || []).map((m, i) => ({ i, m, gender: genderOf(ev, m), size: SIZE_SCORE[m.shirtSize] || 0, level: [1, 2, 3].indexOf(+m.level) > -1 ? +m.level : 0 }));
+  const pool = all.filter(x => x.m.team === 'g' || x.m.team === 'o');
+  if (pool.length > 22) return { error: 'Too many people to balance at once.' };
+  const n = pool.length, per = c.g, results = [];
+  /* a full team never takes more than its places; with places still open, keep the sizes as level as they can be */
+  const target = Math.min(per, Math.ceil(n / 2)), other = n - target;
+  if (other > per) return { error: 'There are more people than places.' };
+  for (let mask = 0; mask < (1 << n); mask++) {
+    let ng = 0; for (let k = 0; k < n; k++) if (mask & (1 << k)) ng++;
+    if (!((ng === target && n - ng === other) || (ng === other && n - ng === target))) continue;
+    const t = { g: { M: 0, F: 0, size: 0, sized: 0, level: 0, lv: 0 }, o: { M: 0, F: 0, size: 0, sized: 0, level: 0, lv: 0 } };
+    let moves = 0;
+    pool.forEach((x, k) => {
+      const team = mask & (1 << k) ? 'g' : 'o', s = t[team];
+      if (x.gender) s[x.gender]++;
+      if (x.size) { s.size += x.size; s.sized++; }
+      if (x.level) { s.level += x.level; s.lv++; }
+      if (x.m.team !== team) moves++;
+    });
+    const avg = (sum, cnt) => cnt ? sum / cnt : 0;
+    const gender = Math.abs(t.g.M - t.o.M) + Math.abs(t.g.F - t.o.F);
+    const build = (t.g.sized && t.o.sized) ? Math.abs(t.g.size - t.o.size) : 0;
+    const ability = (t.g.lv && t.o.lv) ? Math.abs(t.g.level - t.o.level) : 0;
+    /* gender matters most, then ability, then build */
+    const score = gender * 100 + ability * 10 + build;
+    results.push({ mask, score, moves, gender, build, ability });
+  }
+  if (!results.length) return { error: 'Nobody to balance yet.' };
+  const best = Math.min(...results.map(r => r.score));
+  const fair = results.filter(r => r.score === best);
+  const fewest = Math.min(...fair.map(r => r.moves));
+  const pickFrom = fair.filter(r => r.moves === fewest);
+  const pick = pickFrom[rand(pickFrom.length)];
+  const assign = {};
+  pool.forEach((x, k) => { assign[x.i] = pick.mask & (1 << k) ? 'g' : 'o'; });
+  return { assign, moves: pick.moves, gender: pick.gender, build: pick.build, ability: pick.ability };
+}
+
+/* what the owner sees in the private panel */
+function adminView(ev) {
+  return (ev.members || []).map((m, i) => ({ i, name: m.name, team: m.team, gender: genderOf(ev, m), shirtSize: m.shirtSize || '', level: m.level || '', email: m.email || '' }));
+}
+function teamStats(ev, assign) {
+  const st = { g: { M: 0, F: 0, unknown: 0, sizes: [], level: 0 }, o: { M: 0, F: 0, unknown: 0, sizes: [], level: 0 } };
+  (ev.members || []).forEach((m, i) => {
+    const team = assign && assign[i] ? assign[i] : m.team; if (team !== 'g' && team !== 'o') return;
+    const g = genderOf(ev, m); if (g) st[team][g]++; else st[team].unknown++;
+    if (m.shirtSize) st[team].sizes.push(m.shirtSize);
+    if (m.level) st[team].level += +m.level;
+  });
+  return st;
+}
+function setPrivate(ev, i, body) {
+  const m = (ev.members || [])[i];
+  if (!m) return { error: 'That person was not found.' };
+  if ('gender' in body) { const g = body.gender; if (g !== 'M' && g !== 'F' && g !== '') return { error: 'Choose male or female.' }; m.gender = g; }
+  if ('level' in body) { const l = String(body.level || ''); if (['', '1', '2', '3'].indexOf(l) === -1) return { error: 'Choose a level from 1 to 3.' }; m.level = l; }
+  return { member: m };
+}
+/* applies a split the owner previewed: same people, teams within their places, Wild Card untouched */
+function applyAssign(ev, assign) {
+  const c = caps(ev), cnt = { g: 0, o: 0 }, moved = [];
+  const ms = ev.members || [];
+  for (let i = 0; i < ms.length; i++) {
+    const m = ms[i]; if (m.team !== 'g' && m.team !== 'o') continue;
+    const t = assign && assign[i];
+    if (t !== 'g' && t !== 'o') return { error: 'The preview is out of date. Preview again.' };
+    cnt[t]++;
+  }
+  if (cnt.g > c.g || cnt.o > c.o) return { error: 'That split goes over a team\'s places.' };
+  ms.forEach((m, i) => { if ((m.team === 'g' || m.team === 'o') && assign[i] !== m.team) { m.team = assign[i]; m.movedAt = new Date().toISOString(); moved.push(m); } });
+  ev.balancedAt = new Date().toISOString();
+  return { moved };
+}
+module.exports.balance = balance;
+module.exports.adminView = adminView;
+module.exports.teamStats = teamStats;
+module.exports.setPrivate = setPrivate;
+module.exports.applyAssign = applyAssign;
+module.exports.SIZE_SCORE = SIZE_SCORE;

@@ -38,6 +38,26 @@ async function spinner(req, b) {
 const mine = (ev, user) => user ? (ev.members || []).find(x => x.userId === String(user.id)) || null : null;
 const strip = m => m ? { name: m.name, team: m.team, at: m.at, shirtSize: m.shirtSize || '' } : null;
 
+
+/* the branded email a person gets when the teams are balanced and they move */
+const TEAM_COLOURS = { g: '#4fae3f', o: '#ef8731' };
+function teamMoveEmail(ev, m) {
+  const trip = require('../_lib/trip'), e = auth.escapeHtml, team = ev.teams[m.team], col = TEAM_COLOURS[m.team] || '#063a63';
+  const first = e(String(m.name || '').split(' ')[0] || 'there');
+  const body =
+    '<p>Hi ' + first + ',</p>' +
+    '<p>Exciting news ahead of ' + e(ev.title) + '! Now that most of the group has joined, we balanced the two teams so every challenge is a fair, fun contest. Here’s your team:</p>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:18px 0"><tr><td style="padding:22px 24px;border-radius:14px;background:' + col + ';color:#ffffff">' +
+      '<div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;opacity:.9">Your new team</div>' +
+      '<div style="font-size:28px;font-weight:800;margin-top:4px;font-family:Georgia,\'Times New Roman\',serif">' + e(team) + '</div>' +
+      (m.shirtSize ? '<div style="font-size:14px;margin-top:6px;opacity:.95">Your ' + e(team) + ' shirt: size ' + e(m.shirtSize) + '</div>' : '') +
+    '</td></tr></table>' +
+    '<p>Your teammates are waiting to meet you. You can see both teams any time on the team board.</p>' +
+    '<p style="margin:20px 0 6px"><a href="https://www.sightseerscaribbean.com/team-draw" style="display:inline-block;background:#063a63;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">See the teams</a></p>' +
+    '<p style="margin-top:20px">Questions? Just reply to this email. We can’t wait to see you at the Summit!</p>' +
+    '<p style="margin:0">The Sight Seers team</p>';
+  return { subject: 'Team update: you’re on the ' + team + ' for ' + ev.title, html: trip.shell('You’re on the ' + team + '!', body, ' ') };
+}
 const tn = (ev, t) => t === 'wc' ? 'the Wild Card' + (ev.wildTeam ? ' (joining the ' + ev.teams[ev.wildTeam] + ')' : '') : 'the ' + ev.teams[t];
 async function notify(ev, m) {
   const left = ev.size - ev.members.length, e = auth.escapeHtml;
@@ -151,5 +171,40 @@ module.exports = async function handler(req, res) {
     try { await summitConfirm({ email: r.member.email, ref: b.interestRef }); } catch (e) { console.error('summit confirm', e && e.message); }
     return res.status(200).json({ me: strip(r.member), event: T.publicEvent(ev) });
   }
+  /* ---- the owner's private balancing panel ---- */
+  if (b.action === 'admin-list' || b.action === 'admin-set' || b.action === 'balance-preview' || b.action === 'balance-apply') {
+    const admin = auth.requireAdmin(req, res); if (!admin) return;
+    const id = cleanId(b.event || T.SUMMIT.id);
+    const ev = await loadEvent(id);
+    if (!ev) return res.status(404).json({ error: 'That team spin could not be found.' });
+    const save = async () => { const saved = Object.assign({}, ev); delete saved.roster; await db.setDoc(evKey(id), saved); };
+    if (b.action === 'admin-set') {
+      const r = T.setPrivate(ev, Number(b.index), b);
+      if (r.error) return res.status(400).json({ error: r.error });
+      await save();
+    }
+    if (b.action === 'balance-preview') {
+      const r = T.balance(ev);
+      if (r.error) return res.status(400).json({ error: r.error });
+      return res.status(200).json({ people: T.adminView(ev), teams: ev.teams, proposal: r, now: T.teamStats(ev), after: T.teamStats(ev, r.assign) });
+    }
+    if (b.action === 'balance-apply') {
+      const r = T.applyAssign(ev, b.assign || {});
+      if (r.error) return res.status(400).json({ error: r.error });
+      await save();
+      const e = auth.escapeHtml;
+      for (const m of r.moved) {
+        if (!m.email) continue;
+        try {
+          const mail = teamMoveEmail(ev, m);
+          await sendEmail({ to: m.email, replyTo: 'info@sightseerscaribbean.com', subject: mail.subject, html: mail.html });
+        } catch (err) { console.error('team balance email', err && err.message); }
+      }
+      return res.status(200).json({ moved: r.moved.map(m => m.name), people: T.adminView(ev), teams: ev.teams, now: T.teamStats(ev), event: T.publicEvent(ev) });
+    }
+    return res.status(200).json({ people: T.adminView(ev), teams: ev.teams, now: T.teamStats(ev), size: ev.size, wildTeam: ev.wildTeam || '' });
+  }
   return res.status(400).json({ error: 'Unknown request.' });
 };
+
+module.exports.teamMoveEmail = teamMoveEmail;
