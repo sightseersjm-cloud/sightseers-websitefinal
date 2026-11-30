@@ -51,6 +51,37 @@ const LEGACY = [{
   balanceNote: 'The balance is due 14 days before the event.',
   createdAt: '2026-11-20T18:00:00.000Z',
   createdBy: 'Daineroy Allen'
+}, {
+  /* the balance: paid in full */
+  id: 'legacy-SS-2026-R0003',
+  number: 'SS-2026-R0003',
+  verifyCode: 'SS-2026-R0003-QVQIJV',
+  legacy: true,
+  status: 'valid',
+  bookingCode: 'SUM-SGS-0926',
+  customerName: 'Sutherland Global Services',
+  careOf: 'Kurt Stout',
+  customerEmail: '',
+  customerAddress: 'Hatfield, Mandeville\nManchester, Jamaica',
+  title: 'The Summit Challenge: Corporate Team Event, St. Elizabeth · Team of 9',
+  eventName: 'The Summit Challenge · Corporate Team Event',
+  currency: 'JMD',
+  items: [
+    { description: 'Summit Challenge Activity Pass · Action Combo', detail: 'Wall climbing, laser tag, ATV convoy, Adventure Skate and team games', qty: 9, unit: 11500 },
+    { description: 'Coach Pass', detail: 'Mandeville to St. Elizabeth and return', qty: 1, unit: 38000 },
+    { description: 'Sight Seers Team Lead and guide', detail: 'Facilitation, scoring, logistics and liaison', qty: 1, unit: 15000 },
+    { description: 'Branded team shirts', detail: '', qty: 9, unit: 1200 }
+  ],
+  discount: 0,
+  amountReceived: 116300,
+  previousPaid: 51000,
+  receivedOn: '2026-11-30',
+  issuedOn: '2026-11-30',
+  method: 'bank transfer',
+  reference: '',
+  balanceNote: 'Paid in full. Thank you.',
+  createdAt: '2026-11-30T23:00:00.000Z',
+  createdBy: 'Daineroy Allen'
 }];
 
 function money(n, currency) {
