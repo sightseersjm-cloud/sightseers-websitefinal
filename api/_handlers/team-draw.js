@@ -214,6 +214,13 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const ev = await loadEvent(cleanId(q.event || T.SUMMIT.id));
     if (!ev) return res.status(404).json({ error: 'That team spin could not be found. Check the link with whoever sent it.' });
+    /* one-time: the owner gave Natilda's shirt size (M) */
+    if (q.finalise === '2026-12-01-natilda-size' && ev.id === T.SUMMIT.id) {
+      const m = (ev.members || []).find(x => String(x.name || '').toLowerCase().startsWith('natilda'));
+      if (!m) return res.status(404).json({ error: 'Natilda is not on the board yet.' });
+      if (!m.shirtSize) { m.shirtSize = 'M'; m.sizeAt = new Date().toISOString(); const sv = Object.assign({}, ev); delete sv.roster; await db.setDoc(evKey(ev.id), sv); }
+      return res.status(200).json({ name: m.name, team: m.team, size: m.shirtSize, wildTeam: ev.wildTeam });
+    }
     if ((q.finalise === PLACE_KEY || q.finalise === SEND_KEY) && ev.id === T.SUMMIT.id) {
       const r = q.finalise === PLACE_KEY ? await finaliseSummit(ev) : await sendFinalEmails(ev);
       return res.status(r.error ? 400 : 200).json(Object.assign({ event: T.publicEvent(ev) }, r));
