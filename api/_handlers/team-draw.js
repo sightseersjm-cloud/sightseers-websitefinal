@@ -179,6 +179,9 @@ module.exports = async function handler(req, res) {
     const id = cleanId(b.event || T.SUMMIT.id);
     const ev = await loadEvent(id);
     if (!ev) return res.status(404).json({ error: 'That team spin could not be found.' });
+    /* gender stays internal: it is used to balance, never sent to the page */
+    const people = () => T.adminView(ev).map(p => { const r = Object.assign({}, p, { ready: !!p.gender }); delete r.gender; return r; });
+    const stats = assign => { const st = T.teamStats(ev, assign), out = {}; ['g', 'o'].forEach(t => { out[t] = { sizes: st[t].sizes, level: st[t].level }; }); return out; };
     const save = async () => { const saved = Object.assign({}, ev); delete saved.roster; await db.setDoc(evKey(id), saved); };
     if (b.action === 'admin-set') {
       const r = T.setPrivate(ev, Number(b.index), b);
@@ -197,7 +200,7 @@ module.exports = async function handler(req, res) {
     if (b.action === 'balance-preview') {
       const r = T.balance(ev);
       if (r.error) return res.status(400).json({ error: r.error });
-      return res.status(200).json({ people: T.adminView(ev), teams: ev.teams, proposal: r, now: T.teamStats(ev), after: T.teamStats(ev, r.assign), wildTeam: ev.wildTeam || '', wildSuggest: wildFor(r.assign) });
+      return res.status(200).json({ people: people(), teams: ev.teams, proposal: { assign: r.assign, moves: r.moves }, now: stats(), after: stats(r.assign), wildTeam: ev.wildTeam || '', wildSuggest: wildFor(r.assign) });
     }
     if (b.action === 'balance-apply') {
       const r = T.applyAssign(ev, b.assign || {});
@@ -214,9 +217,9 @@ module.exports = async function handler(req, res) {
           await sendEmail({ to: m.email, replyTo: 'info@sightseerscaribbean.com', subject: mail.subject, html: mail.html });
         } catch (err) { console.error('team balance email', err && err.message); }
       }
-      return res.status(200).json({ moved: r.moved.map(m => m.name), people: T.adminView(ev), teams: ev.teams, now: T.teamStats(ev), event: T.publicEvent(ev), wildTeam: ev.wildTeam || '' });
+      return res.status(200).json({ moved: r.moved.map(m => m.name), people: people(), teams: ev.teams, now: stats(), event: T.publicEvent(ev), wildTeam: ev.wildTeam || '' });
     }
-    return res.status(200).json({ people: T.adminView(ev), teams: ev.teams, now: T.teamStats(ev), size: ev.size, wildTeam: ev.wildTeam || '', wildSuggest: wildFor() });
+    return res.status(200).json({ people: people(), teams: ev.teams, now: stats(), size: ev.size, wildTeam: ev.wildTeam || '', wildSuggest: wildFor() });
   }
   return res.status(400).json({ error: 'Unknown request.' });
 };

@@ -14809,7 +14809,7 @@ body.theme-night #p-flagship-programs{
       }).then(function(){me=r.j.me;ev=r.j.event;busy=false;renderBoards();renderCard()});
     }).catch(function(){busy=false;renderCard('Could not reach the website. Check your connection and try again.')});
   }
-  /* ---- the owner's private balancing panel: gender, build (shirt size) and an optional athletic level ---- */
+  /* ---- the owner's private balancing panel: build (shirt size) and an optional athletic level ---- */
   var adm=null,prev=null,admBusy=false,admMsg='',admOk='',admOpen=false;
   var LV={'':'Not set','1':'1 · Easy-going','2':'2 · Active','3':'3 · Very athletic'};
   function adminLoad(){
@@ -14818,7 +14818,7 @@ body.theme-night #p-flagship-programs{
   }
   function statLine(t,st){
     var x=st[t],lv=x.level?(' · level total '+x.level):'';
-    return '<div class="td-st" style="--c:'+COL[t]+'"><b>'+esc(adm.teams[t])+'</b>'+x.M+(x.M===1?' man':' men')+' · '+x.F+(x.F===1?' woman':' women')+(x.unknown?' · <span style="display:inline;color:#b4441c">'+x.unknown+' not set</span>':'')+'<span>Sizes: '+(x.sizes.length?esc(x.sizes.join(', ')):'none yet')+lv+'</span></div>';
+    return '<div class="td-st" style="--c:'+COL[t]+'"><b>'+esc(adm.teams[t])+'</b>'+x.sizes.length+' people<span>Sizes: '+(x.sizes.length?esc(x.sizes.join(', ')):'none yet')+lv+'</span></div>';
   }
   function pill(t){return '<span class="td-pill" style="--c:'+(t==='wc'?'#b98309':COL[t])+'">'+(t==='wc'?'★ Wild Card'+(adm.wildTeam?' · '+esc(adm.teams[adm.wildTeam]):''):esc(adm.teams[t]))+'</span>'}
   function renderAdmin(){
@@ -14826,14 +14826,14 @@ body.theme-night #p-flagship-programs{
     if(!adm){box.innerHTML='<div class="td-eyebrow">Owner panel · Private</div><p>'+esc(admMsg||'Loading…')+'</p>';return}
     var rows=adm.people.map(function(p){
       return '<tr><td>'+esc(p.name)+'</td><td data-l="Team">'+pill(p.team)+'</td>'+
-        '<td data-l="Gender"><select data-i="'+p.i+'" data-f="gender" class="'+(p.gender?'':'miss')+'" aria-label="Gender for '+esc(p.name)+'"><option value="">Not set</option><option value="M"'+(p.gender==='M'?' selected':'')+'>Male</option><option value="F"'+(p.gender==='F'?' selected':'')+'>Female</option></select></td>'+
         '<td data-l="Shirt">'+(p.shirtSize?esc(p.shirtSize):'<span style="color:#5b6b76">–</span>')+'</td>'+
         '<td data-l="Athletic level"><select data-i="'+p.i+'" data-f="level" aria-label="Athletic level for '+esc(p.name)+'">'+Object.keys(LV).map(function(k){return '<option value="'+k+'"'+(String(p.level||'')===k?' selected':'')+'>'+LV[k]+'</option>'}).join('')+'</select></td>'+
         '<td>'+(p.team==='wc'?'':'<button type="button" class="td-mini" data-wild="'+p.i+'">Make Wild Card</button>')+'</td></tr>';
     }).join('');
     var h='<div class="td-eyebrow">Owner panel · Private</div><h2 class="td-h2">Balance the teams</h2>'+
-      '<p class="td-adm-note">Only admins see this. Gender, shirt size and level are never shown on the board or in emails. Balancing evens out men and women first, then athletic level, then build (from shirt size). The Wild Card keeps their spot.</p>'+
-      '<table class="td-tbl"><thead><tr><th>Name</th><th>Team</th><th>Gender</th><th>Shirt</th><th>Athletic level</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">Nobody has spun yet.</td></tr>')+'</tbody></table>'+
+      '<p class="td-adm-note">Only admins see this. Balancing uses private details kept in the system, then athletic level and build (from shirt size). Shirt size and level are never shown on the board or in emails. The Wild Card keeps their spot.</p>'+
+      '<table class="td-tbl"><thead><tr><th>Name</th><th>Team</th><th>Shirt</th><th>Athletic level</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5">Nobody has spun yet.</td></tr>')+'</tbody></table>'+
+      (function(){var w=adm.people.filter(function(p){return !p.ready}).map(function(p){return p.name});return w.length?'<p class="td-err" style="margin-top:12px">Private details still needed for: '+esc(w.join(', '))+'. The balance is fairest once they are added.</p>':''})()+
       '<div class="td-eyebrow" style="margin-top:20px">Right now</div><div class="td-stats">'+statLine('g',adm.now)+statLine('o',adm.now)+'</div>'+
       (adm.people.some(function(p){return p.team==='wc'})?'<p class="td-adm-note" style="margin-top:8px">Wild Card: '+(adm.wildTeam?'joining the <b>'+esc(adm.teams[adm.wildTeam])+'</b>':'no team yet')+(adm.wildSuggest&&adm.wildSuggest!==adm.wildTeam?' · the fairest fit now is the '+esc(adm.teams[adm.wildSuggest]):'')+'</p>':'')+
       '<div class="td-btns"><button type="button" class="td-btn td-line" id="td-prev-btn"'+(admBusy?' disabled':'')+'>Preview balanced teams</button></div>';
