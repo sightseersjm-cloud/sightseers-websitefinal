@@ -8,8 +8,8 @@ let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m); } };
 
 (async () => {
-  // numbering: the receipt issued by hand (R0002) is counted, so the site carries on from R0003
-  ok(R.nextNumber([], 2026) === 'SS-2026-R0003', 'first site receipt follows SS-2026-R0002 (got ' + R.nextNumber([], 2026) + ')');
+  // numbering: the receipts issued by hand (R0002, R0003) are counted, so the site carries on from R0004
+  ok(R.nextNumber([], 2026) === 'SS-2026-R0004', 'first site receipt follows SS-2026-R0003 (got ' + R.nextNumber([], 2026) + ')');
   ok(R.nextNumber([{ number: 'SS-2026-R0009' }], 2026) === 'SS-2026-R0010', 'next number follows the highest');
   ok(R.nextNumber([], 2027) === 'SS-2027-R0001', 'numbering restarts each year');
 
@@ -36,8 +36,8 @@ const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m); } };
 
   // earlier payments on the same booking are counted, void ones and other currencies are not
   const later = { id: 'x', bookingCode: 'SUM-SGS-0926', currency: 'JMD', createdAt: '2026-12-01T00:00:00Z' };
-  ok(R.previousPaid([], later) === 51000, 'the hand-made deposit counts towards a later payment');
-  ok(R.previousPaid([Object.assign({}, leg, { status: 'void' })], later) === 0, 'a voided receipt does not count');
+  ok(R.previousPaid([], later) === 167300, 'the hand-made deposit and balance count towards a later payment');
+  ok(R.previousPaid([Object.assign({}, leg, { status: 'void' })], later) === 116300, 'a voided receipt does not count');
   ok(R.previousPaid([], Object.assign({}, later, { currency: 'USD' })) === 0, 'other currencies do not count');
 
   ok(R.maskRef('274931353606794') === 'ending 6794', 'reference is masked on the public page');
