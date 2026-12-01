@@ -74,9 +74,10 @@ module.exports = { parse, draw, record, makeId, MAX_PEOPLE };
    so the spin can balance the teams without asking anyone. People not listed are placed by team size only. */
 const SUMMIT_ROSTER = {
   /* first names match too, for people already on the board (set by the owner, 30 Nov 2026) */
-  'Kurt': 'M', 'Romane': 'M', 'Carole': 'F', 'Carol': 'F', 'Lowenfield': 'M', 'Allecia': 'F', 'Alecia': 'F', 'Rohane': 'M', 'Levene': 'F',
+  'Kurt': 'M', 'Romane': 'M', 'Carole': 'F', 'Carol': 'F', 'Lowenfield': 'M', 'Allecia': 'F', 'Alecia': 'F', 'Rohane': 'M', 'Levene': 'F', 'Natilda': 'F',
 };
-const SUMMIT = { id: 'summit-challenge', title: 'The Summit Challenge', teams: { g: 'Green Giants', o: 'Orange Blaze' }, size: 9, roster: SUMMIT_ROSTER };
+/* wildName: the owner has chosen who the Wild Card is (whatever order people spin in) */
+const SUMMIT = { id: 'summit-challenge', title: 'The Summit Challenge', teams: { g: 'Green Giants', o: 'Orange Blaze' }, size: 9, roster: SUMMIT_ROSTER, wildName: 'Natilda' };
 
 function rosterGender(ev, user, name) {
   const r = (ev && ev.roster) || {};
@@ -95,6 +96,7 @@ function newEvent(body) {
   return { id: makeId(), title: clean(body.title, 80) || 'Team Draw', teams, size, createdAt: new Date().toISOString(), members: [] };
 }
 
+function SUMMIT_WILD(ev) { return ev && ev.id === 'summit-challenge' ? SUMMIT.wildName : ''; }
 function caps(ev) { const per = Math.floor(ev.size / 2); return { g: per, o: per, wc: ev.size % 2 }; }
 
 /* places one person: keeps the teams level and each gender split as evenly as it can,
@@ -105,9 +107,13 @@ function place(ev, person) {
   const ng = (t, gen) => m.filter(x => x.team === t && genderOf(ev, x) === gen).length;
   const left = ev.size - m.length;
   if (left <= 0) return { error: 'All the places are taken.' };
-  /* the Wild Card is the last person to spin: everyone before them fills the two teams */
+  /* the Wild Card is the last person to spin: everyone before them fills the two teams,
+     unless the owner has named the Wild Card, who then always gets it and nobody else does */
+  const wildName = String(('wildName' in ev ? ev.wildName : SUMMIT_WILD(ev)) || '').toLowerCase();
+  const isWild = wildName && String(person.name || '').trim().toLowerCase().split(' ')[0] === wildName;
+  if (isWild && c.wc && !m.some(x => x.team === 'wc')) return 'wc';
   let teams = ['g', 'o'].filter(t => n(t) < c[t]);
-  if (!teams.length) return 'wc';
+  if (!teams.length) return wildName && !isWild ? { error: 'All the team places are taken.' } : 'wc';
   /* the gender rule first (only when the private roster gives one) */
   if (person.gender) {
     const minG = Math.min(...teams.map(t => ng(t, person.gender)));
@@ -136,13 +142,7 @@ function join(ev, body, user) {
   const member = { name, gender, team, at: new Date().toISOString() };
   /* the Wild Card's team is decided by the same spin: the team with fewer of their gender, otherwise chance */
   if (team === 'wc') {
-    let opts = ['g', 'o'];
-    if (gender) {
-      const cnt = t => (ev.members || []).filter(x => x.team === t && genderOf(ev, x) === gender).length;
-      const lo = Math.min(cnt('g'), cnt('o'));
-      opts = opts.filter(t => cnt(t) === lo);
-    }
-    ev.wildTeam = opts[rand(opts.length)]; ev.wildTeamAt = member.at;
+    ev.wildTeam = suggestWildTeam(ev, gender); ev.wildTeamAt = member.at;
   }
   if (uid) member.userId = uid;
   if (user && user.email) member.email = String(user.email).slice(0, 120);
@@ -303,3 +303,29 @@ module.exports.teamStats = teamStats;
 module.exports.setPrivate = setPrivate;
 module.exports.applyAssign = applyAssign;
 module.exports.SIZE_SCORE = SIZE_SCORE;
+
+/* where the Wild Card fits best: the team with fewer of their gender, then the lower athletic level, then the
+   smaller build, so the two sides stay as even as possible; chance only when it is a true tie */
+function suggestWildTeam(ev, gender, assign) {
+  const st = teamStats(ev, assign);
+  const lv = t => st[t].level, sz = t => st[t].sizes.reduce((a, x) => a + (SIZE_SCORE[x] || 0), 0);
+  let opts = ['g', 'o'];
+  const keep = f => { const lo = Math.min(...opts.map(f)); opts = opts.filter(t => f(t) === lo); };
+  if (gender) keep(t => st[t][gender]);
+  if (opts.length > 1) keep(lv);
+  if (opts.length > 1) keep(sz);
+  return opts[rand(opts.length)];
+}
+/* the owner can make someone the Wild Card (if the named Wild Card did not spin last):
+   the current Wild Card takes that person's team place */
+function setWildPerson(ev, i) {
+  const ms = ev.members || [], m = ms[i];
+  if (!m) return { error: 'That person was not found.' };
+  if (m.team === 'wc') return { member: m };
+  const cur = ms.find(x => x.team === 'wc');
+  if (cur) cur.team = m.team;
+  m.team = 'wc';
+  return { member: m, swapped: cur || null };
+}
+module.exports.suggestWildTeam = suggestWildTeam;
+module.exports.setWildPerson = setWildPerson;

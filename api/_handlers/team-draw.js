@@ -42,7 +42,9 @@ const strip = m => m ? { name: m.name, team: m.team, at: m.at, shirtSize: m.shir
 /* the branded email a person gets when the teams are balanced and they move */
 const TEAM_COLOURS = { g: '#4fae3f', o: '#ef8731' };
 function teamMoveEmail(ev, m) {
-  const trip = require('../_lib/trip'), e = auth.escapeHtml, team = ev.teams[m.team], col = TEAM_COLOURS[m.team] || '#063a63';
+  /* the Wild Card is told the team they join */
+  const t = m.team === 'wc' ? ev.wildTeam : m.team;
+  const trip = require('../_lib/trip'), e = auth.escapeHtml, team = ev.teams[t], col = TEAM_COLOURS[t] || '#063a63';
   const first = e(String(m.name || '').split(' ')[0] || 'there');
   const body =
     '<p>Hi ' + first + ',</p>' +
@@ -77,7 +79,7 @@ async function notify(ev, m) {
       subject: (m.team === 'wc' ? 'You’re the Wild Card, joining the ' + (ev.teams[ev.wildTeam] || '') : 'You’re on ' + tn(ev, m.team)) + ': ' + ev.title,
       html: '<div style="font-family:sans-serif;color:#17323f"><h2 style="color:#063a63">' + (m.team === 'wc' ? 'You’re the Wild Card!' : 'You’re on ' + e(tn(ev, m.team)) + '!') + '</h2>' +
         '<p>Hi ' + e(m.name) + ', thanks for spinning for ' + e(ev.title) + '.</p>' +
-        '<p>' + (m.team === 'wc' ? 'You were the last to spin, so you’re the Wild Card, joining the ' + e(ev.teams[ev.wildTeam] || '') + '. Your shirt will have ' + e(ev.teams[ev.wildTeam] || '') + ' on the back.' : 'Your shirt will have ' + e(ev.teams[m.team]) + ' on the back.') + '</p>' +
+        '<p>' + (m.team === 'wc' ? 'You’re the Wild Card, joining the ' + e(ev.teams[ev.wildTeam] || '') + '. Your shirt will have ' + e(ev.teams[ev.wildTeam] || '') + ' on the back.' : 'Your shirt will have ' + e(ev.teams[m.team]) + ' on the back.') + '</p>' +
         '<p>You can see the teams any time at <a href="https://www.sightseerscaribbean.com/team-draw">sightseerscaribbean.com/team-draw</a>.</p>' +
         '<p>Sight Seers Caribbean Adventures</p></div>'
     });
@@ -172,7 +174,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ me: strip(r.member), event: T.publicEvent(ev) });
   }
   /* ---- the owner's private balancing panel ---- */
-  if (b.action === 'admin-list' || b.action === 'admin-set' || b.action === 'balance-preview' || b.action === 'balance-apply') {
+  if (b.action === 'admin-list' || b.action === 'admin-set' || b.action === 'balance-preview' || b.action === 'balance-apply' || b.action === 'set-wild') {
     const admin = auth.requireAdmin(req, res); if (!admin) return;
     const id = cleanId(b.event || T.SUMMIT.id);
     const ev = await loadEvent(id);
@@ -183,14 +185,26 @@ module.exports = async function handler(req, res) {
       if (r.error) return res.status(400).json({ error: r.error });
       await save();
     }
+    if (b.action === 'set-wild') {
+      const r = T.setWildPerson(ev, Number(b.index));
+      if (r.error) return res.status(400).json({ error: r.error });
+      ev.wildTeam = T.suggestWildTeam(ev, T.adminView(ev)[Number(b.index)].gender);
+      await save();
+    }
+    /* the Wild Card's suggested team, worked out after the balance so it evens out what is left */
+    const wild = (ev.members || []).find(x => x.team === 'wc');
+    const wildFor = assign => wild ? T.suggestWildTeam(ev, T.adminView(ev)[ev.members.indexOf(wild)].gender, assign) : '';
     if (b.action === 'balance-preview') {
       const r = T.balance(ev);
       if (r.error) return res.status(400).json({ error: r.error });
-      return res.status(200).json({ people: T.adminView(ev), teams: ev.teams, proposal: r, now: T.teamStats(ev), after: T.teamStats(ev, r.assign) });
+      return res.status(200).json({ people: T.adminView(ev), teams: ev.teams, proposal: r, now: T.teamStats(ev), after: T.teamStats(ev, r.assign), wildTeam: ev.wildTeam || '', wildSuggest: wildFor(r.assign) });
     }
     if (b.action === 'balance-apply') {
       const r = T.applyAssign(ev, b.assign || {});
       if (r.error) return res.status(400).json({ error: r.error });
+      if (wild && (b.wildTeam === 'g' || b.wildTeam === 'o') && b.wildTeam !== ev.wildTeam) {
+        ev.wildTeam = b.wildTeam; ev.wildTeamAt = new Date().toISOString(); r.moved.push(wild);
+      }
       await save();
       const e = auth.escapeHtml;
       for (const m of r.moved) {
@@ -200,9 +214,9 @@ module.exports = async function handler(req, res) {
           await sendEmail({ to: m.email, replyTo: 'info@sightseerscaribbean.com', subject: mail.subject, html: mail.html });
         } catch (err) { console.error('team balance email', err && err.message); }
       }
-      return res.status(200).json({ moved: r.moved.map(m => m.name), people: T.adminView(ev), teams: ev.teams, now: T.teamStats(ev), event: T.publicEvent(ev) });
+      return res.status(200).json({ moved: r.moved.map(m => m.name), people: T.adminView(ev), teams: ev.teams, now: T.teamStats(ev), event: T.publicEvent(ev), wildTeam: ev.wildTeam || '' });
     }
-    return res.status(200).json({ people: T.adminView(ev), teams: ev.teams, now: T.teamStats(ev), size: ev.size, wildTeam: ev.wildTeam || '' });
+    return res.status(200).json({ people: T.adminView(ev), teams: ev.teams, now: T.teamStats(ev), size: ev.size, wildTeam: ev.wildTeam || '', wildSuggest: wildFor() });
   }
   return res.status(400).json({ error: 'Unknown request.' });
 };

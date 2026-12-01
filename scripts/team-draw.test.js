@@ -32,7 +32,7 @@ ok(/^[A-Za-z0-9]{10}$/.test(T.makeId()), 'draw ids are 10 letters and digits');
 // sign-up spins: 9 places, 4 + 4 + Wild Card, gender split as evenly as possible, everyone equally likely to be the Wild Card
 const wcAt = Array(9).fill(0);
 for (let k = 0; k < 3000; k++) {
-  const ev = Object.assign({ members: [] }, T.SUMMIT);
+  const ev = Object.assign({ members: [] }, T.SUMMIT, { wildName: '' });
   const genders = ['F','F','M','F','M','M','F','M','F'];
   genders.forEach((gd, i) => { const r = T.join(ev, { name: 'P' + i, gender: gd }); if (r.error) ok(false, 'join error ' + r.error); });
   const t = x => ev.members.filter(m => m.team === x);
@@ -48,7 +48,7 @@ ok(T.newEvent({ size: 2 }).error && !T.newEvent({ size: 9, team1: 'A', team2: 'B
 ok(T.caps({ size: 8 }).wc === 0 && T.caps({ size: 9 }).wc === 1, 'Wild Card only for odd groups');
 
 // accounts: one spin per account, the name comes from the account
-{ const ev = Object.assign({ members: [] }, T.SUMMIT);
+{ const ev = Object.assign({ members: [] }, T.SUMMIT, { wildName: '' });
   const a = T.join(ev, { gender: 'F', name: 'ignored' }, { id: 'u1', name: 'Kimberly Brown' });
   ok(a.member && a.member.name === 'Kimberly Brown' && a.member.userId === 'u1', 'name comes from the account');
   ok(T.join(ev, { gender: 'M' }, { id: 'u1', name: 'Kimberly Brown' }).already, 'the same account cannot spin twice');
@@ -59,13 +59,13 @@ ok(T.caps({ size: 8 }).wc === 0 && T.caps({ size: 9 }).wc === 1, 'Wild Card only
   ok(T.rosterGender(ev, { email: 'KIM@x.com' }, '') === 'F' && T.rosterGender(ev, {}, 'andre hall') === 'M' && T.rosterGender(ev, {}, 'Zed') === '', 'roster lookup by email or name');
   ok(T.join(ev, {}, { id: 'k', name: 'Kim', email: 'kim@x.com' }).member.gender === 'F', 'spin uses the roster gender'); }
 // shirt sizes
-{ const ev = Object.assign({ members: [] }, T.SUMMIT);
+{ const ev = Object.assign({ members: [] }, T.SUMMIT, { wildName: '' });
   T.join(ev, {}, { id: 'a', name: 'Amy' });
   ok(T.setSize(ev, { id: 'a' }, 'm').member.shirtSize === 'M', 'shirt size saved, upper case');
   ok(T.setSize(ev, { id: 'a' }, 'XXXL').error, 'unknown size refused');
   ok(T.setSize(ev, { id: 'zz' }, 'M').error, 'size needs a spin first'); }
 // the admin places the Wild Card
-{ const ev = Object.assign({ members: [] }, T.SUMMIT);
+{ const ev = Object.assign({ members: [] }, T.SUMMIT, { wildName: '' });
   ok(T.setWildTeam(ev, 'g').error, 'no Wild Card yet');
   ev.members.push({ name: 'W', team: 'wc' });
   ok(T.setWildTeam(ev, 'x').error && !T.setWildTeam(ev, 'o').error && T.publicEvent(ev).wildTeam === 'o', 'Wild Card joins the chosen team'); }
@@ -74,7 +74,7 @@ ok(T.caps({ size: 8 }).wc === 0 && T.caps({ size: 9 }).wc === 1, 'Wild Card only
   ok(pm.name === 'Kurt' && !pm.email && !pm.gender && !pm.shirtSize && !pm.userId, 'the page shows first names only, nothing private'); }
 // the Wild Card's team comes from the spin
 { let seen = new Set();
-  for (let k = 0; k < 200; k++) { const ev = Object.assign({ members: [] }, T.SUMMIT);
+  for (let k = 0; k < 200; k++) { const ev = Object.assign({ members: [] }, T.SUMMIT, { wildName: '' });
     for (let i = 0; i < 9; i++) T.join(ev, {}, { id: 'u' + i, name: 'P' + i });
     ok(ev.wildTeam === 'g' || ev.wildTeam === 'o', 'the Wild Card gets a team from the spin'); seen.add(ev.wildTeam); }
   ok(seen.size === 2, 'either team can get the Wild Card'); }
@@ -86,10 +86,30 @@ ok(T.caps({ size: 8 }).wc === 0 && T.caps({ size: 9 }).wc === 1, 'Wild Card only
   ok(/Wild Card, joining the Green Giants/.test(w) && /Choose your size/.test(w), 'the Wild Card sees their team and a size button'); }
 // the first eight spins are mixed up: the order of teams varies, but they still finish 4 and 4
 { const orders = new Set();
-  for (let k = 0; k < 500; k++) { const ev = Object.assign({ members: [] }, T.SUMMIT);
+  for (let k = 0; k < 500; k++) { const ev = Object.assign({ members: [] }, T.SUMMIT, { wildName: '' });
     for (let i = 0; i < 9; i++) T.join(ev, {}, { id: 'u' + i, name: 'P' + i });
     orders.add(ev.members.slice(0, 8).map(m => m.team).join('')); }
   ok(orders.size > 30, 'many different team orders across the first eight spins (' + orders.size + ')');
   ok([...orders].some(o => o.startsWith('gg')) && [...orders].some(o => o.startsWith('oo')), 'two in a row to the same team can happen'); }
+// the owner named the Summit Wild Card: Natilda gets it whenever she spins, and nobody else does
+{ const seven = () => { const ev = Object.assign({ members: [] }, JSON.parse(JSON.stringify(T.SUMMIT))); ev.roster = T.SUMMIT.roster;
+    [['Kurt', 'g', 'XL'], ['Romane', 'g', 'L'], ['Rohane', 'g', 'L'], ['Levene', 'g', 'M'], ['Carole', 'o', 'M'], ['Lowenfield', 'o', 'XL'], ['Allecia', 'o', 'S']]
+      .forEach(([n, t, z], i) => ev.members.push({ name: n, team: t, shirtSize: z, userId: 'u' + i, at: '2026-11-30T00:00:00Z' })); return ev; };
+  for (let k = 0; k < 50; k++) {
+    const a = seven(); const na = T.join(a, {}, { id: 'n', name: 'Natilda Brown' }), sa = T.join(a, {}, { id: 's', name: 'Sam Other' });
+    ok(na.member.team === 'wc' && sa.member.team === 'o', 'Natilda first: she is the Wild Card, the last person fills Orange');
+    ok(a.wildTeam === 'g', 'her team evens the women out (Green had fewer)');
+    const b = seven(); const sb = T.join(b, {}, { id: 's', name: 'Sam Other' }), nb = T.join(b, {}, { id: 'n', name: 'Natilda Brown' });
+    ok(sb.member.team === 'o' && nb.member.team === 'wc', 'Natilda last: still the Wild Card');
+  }
+  const c = seven(); c.members.find(m => m.name === 'Allecia').team = 'g'; c.members.find(m => m.name === 'Kurt').team = 'o';
+  T.join(c, {}, { id: 's', name: 'Sam Other' });
+  ok(T.join(c, {}, { id: 'z', name: 'Zed' }).error, 'with the team places full, only Natilda can take the Wild Card');
+  const d = seven(); d.members.push({ name: 'Sam', team: 'o', userId: 's' }); d.members.push({ name: 'Natilda', team: 'wc', userId: 'n' });
+  const r = T.balance(d), st = T.teamStats(d, r.assign);
+  ok(Math.abs(st.g.M - st.o.M) <= 1 && Math.abs(st.g.F - st.o.F) <= 1 && r.assign[8] === undefined, 'balancing evens men and women and leaves the Wild Card alone');
+  ok(T.suggestWildTeam(d, 'F', r.assign) === (st.g.F < st.o.F ? 'g' : st.o.F < st.g.F ? 'o' : T.suggestWildTeam(d, 'F', r.assign)), 'the Wild Card goes where there are fewer women');
+  const sw = T.setWildPerson(d, 0);
+  ok(d.members[0].team === 'wc' && d.members[8].team === 'g' && sw.swapped.name === 'Natilda', 'the owner can move the Wild Card to someone else, who swaps places'); }
 console.log(fails ? fails + ' failed' : 'team draw: all passed');
 process.exit(fails ? 1 : 0);

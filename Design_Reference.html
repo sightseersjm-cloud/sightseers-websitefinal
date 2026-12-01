@@ -14647,12 +14647,34 @@ body.theme-night #p-flagship-programs{
   .td-modal .td-have{margin-top:12px;font-size:14px}
   .td-modal .td-mini{background:none;border:0;color:#063a63;font:700 14px 'Raleway',sans-serif;text-decoration:underline;cursor:pointer;min-height:36px}
   .td-modal .td-x{position:absolute;top:10px;right:12px;width:40px;height:40px;border:0;background:none;font-size:26px;line-height:1;color:#5b6b76;cursor:pointer}
+  #p-team-draw .td-adm{margin-top:30px;background:#fff;border:1px solid var(--td-hair);border-top:5px solid var(--td-navy);border-radius:18px;padding:24px;box-shadow:0 18px 38px rgba(6,58,99,.10)}
+  #p-team-draw .td-adm-note{font-size:13px;color:var(--td-mut);margin:0 0 14px}
+  #p-team-draw .td-tbl{width:100%;border-collapse:collapse;font-size:14px}
+  #p-team-draw .td-tbl th{text-align:left;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--td-mut);padding:8px 8px;border-bottom:1px solid var(--td-hair)}
+  #p-team-draw .td-tbl td{padding:8px;border-bottom:1px solid #eef2f5;vertical-align:middle}
+  #p-team-draw .td-tbl td:first-child{font-weight:700}
+  #p-team-draw .td-tbl select{min-height:38px;border:1.5px solid var(--td-hair);border-radius:10px;padding:0 8px;font:600 14px 'Raleway',sans-serif;color:var(--td-navy);background:#fff}
+  #p-team-draw .td-tbl select.miss{border-color:#ef8731;background:#fff7ec}
+  #p-team-draw .td-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;background:var(--c);white-space:nowrap}
+  #p-team-draw .td-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 4px}
+  #p-team-draw .td-st{border:1px solid var(--td-hair);border-left:5px solid var(--c);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--td-ink)}
+  #p-team-draw .td-st b{display:block;font-family:'Playfair Display',serif;font-size:18px;color:var(--td-navy);margin-bottom:4px}
+  #p-team-draw .td-st span{display:block;color:var(--td-mut);font-size:13px}
+  #p-team-draw .td-prev{margin-top:18px;padding:18px;border-radius:14px;background:#f4fbf6;border:1px solid #dde8df}
+  #p-team-draw .td-prev h4{margin:0 0 8px;font-family:'Playfair Display',serif;font-size:20px;color:var(--td-navy)}
+  #p-team-draw .td-prev ul{margin:6px 0 0;padding-left:18px;color:var(--td-ink);font-size:14px;line-height:1.8}
+  #p-team-draw .td-wild{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
+  #p-team-draw .td-wild select{min-height:40px;border:1.5px solid var(--td-hair);border-radius:10px;padding:0 10px;font:700 14px 'Raleway',sans-serif;color:var(--td-navy)}
+  #p-team-draw .td-ok{color:#2f7d22;font-size:14px;margin-top:10px;font-weight:700}
+  @media(max-width:700px){#p-team-draw .td-adm{padding:18px 14px}#p-team-draw .td-tbl thead{display:none}#p-team-draw .td-tbl tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;padding:12px 0;border-bottom:1px solid #eef2f5}#p-team-draw .td-tbl td{border:0;padding:0;min-width:0}#p-team-draw .td-tbl td:first-child{grid-column:1/-1;font-size:16px}#p-team-draw .td-tbl td:last-child{grid-column:1/-1}#p-team-draw .td-tbl td:last-child:empty{display:none}#p-team-draw .td-tbl select{width:100%}#p-team-draw .td-pill{white-space:normal}#p-team-draw .td-tbl td[data-l]::before{content:attr(data-l);display:block;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--td-mut)}#p-team-draw .td-stats{grid-template-columns:1fr}}
   @media(max-width:860px){#p-team-draw .td-top{grid-template-columns:1fr}#p-team-draw .td-boards{grid-template-columns:1fr}}
   @media(prefers-reduced-motion:reduce){#p-team-draw .td-wheel{transition:none}}
   body.theme-night #p-team-draw .td-card,body.theme-night #p-team-draw .td-bd{background:#13283d;border-color:#24425c}
   body.theme-night #p-team-draw .td-h2,body.theme-night #p-team-draw .td-bd h3{color:#e9f1f7}
   body.theme-night #p-team-draw .td-bd li{background:#1b3550;color:#e9f1f7}
   body.theme-night #p-team-draw .td-fair{background:#13283d;border-color:#24425c}
+  body.theme-night #p-team-draw .td-adm,body.theme-night #p-team-draw .td-prev,body.theme-night #p-team-draw .td-st{background:#13283d;border-color:#24425c;color:#e9f1f7}
+  body.theme-night #p-team-draw .td-st b,body.theme-night #p-team-draw .td-prev h4,body.theme-night #p-team-draw .td-tbl td{color:#e9f1f7}
 </style>
 <section class="td-hero">
   <span class="td-kicker">The Summit Challenge · Team Spin</span>
@@ -14671,6 +14693,7 @@ body.theme-night #p-flagship-programs{
   </div>
   <div class="td-status" id="td-status"></div>
   <div class="td-fair"><b>Keeping it fair:</b> the Sight Seers website makes every placement, not the person spinning, and records it with the time. Each account spins once, and the result cannot be changed. Everyone sees the same teams.</div>
+  <div class="td-adm" id="td-admin" hidden></div>
 </div>
 <script>
 (function(){
@@ -14723,12 +14746,13 @@ body.theme-night #p-flagship-programs{
   function renderCard(msg){
     var c=$('td-card');if(!c)return;var u=acct(),signed=!!token();
     if(me){var wc=me.team==='wc';
-      c.innerHTML='<div class="td-eyebrow">Your team</div><p style="margin-top:6px">'+esc(me.name)+', you’re…</p><div class="td-res" style="color:'+(wc?'#b98309':COL[me.team])+'">'+(wc?'★ Wild Card'+(ev&&ev.wildTeam?': '+esc(ev.teams[ev.wildTeam])+'!':'!'):'On the '+esc(tname(me.team))+'!')+'</div><p>'+(wc?(ev&&ev.wildTeam?'You’re the last to spin, so you’re the Wild Card, joining the '+esc(ev.teams[ev.wildTeam])+'. Your shirt will have '+esc(ev.teams[ev.wildTeam])+' on the back.':'You’re the Wild Card.'):'Your shirt will have '+esc(tname(me.team))+' on the back. See you on 10 December!')+'</p>'+sizeBlock()+'<div class="td-err">'+esc(msg||'')+'</div>';
+      c.innerHTML='<div class="td-eyebrow">Your team</div><p style="margin-top:6px">'+esc(me.name)+', you’re…</p><div class="td-res" style="color:'+(wc?'#b98309':COL[me.team])+'">'+(wc?'★ Wild Card'+(ev&&ev.wildTeam?': '+esc(ev.teams[ev.wildTeam])+'!':'!'):'On the '+esc(tname(me.team))+'!')+'</div><p>'+(wc?(ev&&ev.wildTeam?'You’re the Wild Card, joining the '+esc(ev.teams[ev.wildTeam])+'. Your shirt will have '+esc(ev.teams[ev.wildTeam])+' on the back.':'You’re the Wild Card.'):'Your shirt will have '+esc(tname(me.team))+' on the back. See you on 10 December!')+'</p>'+sizeBlock()+'<div class="td-err">'+esc(msg||'')+'</div>';
       var ed=$('td-size-edit');if(ed)ed.addEventListener('click',function(){editSize=true;pickSize=me.shirtSize||'';renderCard()});
       Array.prototype.forEach.call(c.querySelectorAll('[data-size]'),function(bt){bt.addEventListener('click',function(){pickSize=bt.getAttribute('data-size');renderCard()})});
       var sv=$('td-size-save');if(sv)sv.addEventListener('click',saveSize);
       return}
     if(!ev){c.innerHTML='<p>'+esc(msg||'Loading the teams…')+'</p>';return}
+    if(signed&&u&&u.role==='admin'){c.innerHTML='<div class="td-eyebrow">Admin view</div><h2 class="td-h2">You’re signed in as an admin</h2><p>Admins don’t spin, so no place is taken. You get an email for every spin and shirt size.</p><p>Your private balancing panel is below the teams.</p><div class="td-err">'+esc(msg||'')+'</div>';adminLoad();return}
     if(ev.members.length>=ev.size){c.innerHTML='<div class="td-eyebrow">Teams are set</div><h2 class="td-h2">All places are taken</h2><p>Every place on the teams has been filled. If you think you should be on the list, contact your team leader.</p>';return}
     var jr=joinRef();
     if(!signed&&jr){
@@ -14739,7 +14763,6 @@ body.theme-night #p-flagship-programs{
       c.innerHTML='<div class="td-eyebrow">The Summit Challenge</div><h2 class="td-h2">Spin for your team</h2><p>One spin each. The wheel places you on the Green Giants or the Orange Blaze. The last person to spin becomes the Wild Card.</p><div class="td-btns"><button class="td-btn td-go" type="button" id="td-spin-out">Spin the wheel</button></div><div class="td-err">'+esc(msg||'')+'</div>';
       $('td-spin-out').addEventListener('click',openJoin);
       return}
-    if(u&&u.role==='admin'){c.innerHTML='<div class="td-eyebrow">Admin view</div><h2 class="td-h2">You’re signed in as an admin</h2><p>Admins don’t spin, so no place is taken. You get an email for every spin and shirt size.</p><div class="td-err">'+esc(msg||'')+'</div>';return}
     c.innerHTML='<div class="td-eyebrow">Step 2</div><h2 class="td-h2">Hi '+esc((u&&u.name)||'there')+', ready to spin?</h2><p>You get one spin, and your team is saved to your account.</p><div class="td-btns"><button class="td-btn td-go" type="button" id="td-spin" '+(busy?'disabled':'')+'>Spin the wheel</button></div><div class="td-err">'+esc(msg||'')+'</div>';
     $('td-spin').addEventListener('click',spin);
   }
@@ -14781,10 +14804,74 @@ body.theme-night #p-flagship-programs{
       return (r.j.already?Promise.resolve():spinTo(r.j.me.team)).then(function(){
         if(r.j.already||r.j.me.team!=='wc')return;
         var c=$('td-card'),wt=r.j.event.wildTeam,names=[r.j.event.teams.g,r.j.event.teams.o],k=0;
-        c.innerHTML='<div class="td-eyebrow">★ Wild Card</div><h2 class="td-h2">You’re the last to spin, so you’re the Wild Card!</h2><p>Now spinning for your team…</p><div class="td-res" id="td-flip" style="color:#063a63">'+esc(names[0])+'</div>';
+        c.innerHTML='<div class="td-eyebrow">★ Wild Card</div><h2 class="td-h2">You’re the Wild Card!</h2><p>Now spinning for your team…</p><div class="td-res" id="td-flip" style="color:#063a63">'+esc(names[0])+'</div>';
         return new Promise(function(res){var iv=setInterval(function(){k++;var el=$('td-flip');if(el){el.textContent=names[k%2];el.style.color=k%2?COL.o:COL.g}if(k>=13){clearInterval(iv);if(el){el.textContent=r.j.event.teams[wt];el.style.color=COL[wt]}setTimeout(res,900)}},140+k*10)});
       }).then(function(){me=r.j.me;ev=r.j.event;busy=false;renderBoards();renderCard()});
     }).catch(function(){busy=false;renderCard('Could not reach the website. Check your connection and try again.')});
+  }
+  /* ---- the owner's private balancing panel: gender, build (shirt size) and an optional athletic level ---- */
+  var adm=null,prev=null,admBusy=false,admMsg='',admOk='',admOpen=false;
+  var LV={'':'Not set','1':'1 · Easy-going','2':'2 · Active','3':'3 · Very athletic'};
+  function adminLoad(){
+    if(admOpen)return;admOpen=true;
+    api('POST',{action:'admin-list',event:eventId()}).then(function(r){if(!r.ok){admMsg=r.j.error||'Could not load the panel.';renderAdmin();return}adm=r.j;renderAdmin()}).catch(function(){admMsg='Could not reach the website.';renderAdmin()});
+  }
+  function statLine(t,st){
+    var x=st[t],lv=x.level?(' · level total '+x.level):'';
+    return '<div class="td-st" style="--c:'+COL[t]+'"><b>'+esc(adm.teams[t])+'</b>'+x.M+(x.M===1?' man':' men')+' · '+x.F+(x.F===1?' woman':' women')+(x.unknown?' · <span style="display:inline;color:#b4441c">'+x.unknown+' not set</span>':'')+'<span>Sizes: '+(x.sizes.length?esc(x.sizes.join(', ')):'none yet')+lv+'</span></div>';
+  }
+  function pill(t){return '<span class="td-pill" style="--c:'+(t==='wc'?'#b98309':COL[t])+'">'+(t==='wc'?'★ Wild Card'+(adm.wildTeam?' · '+esc(adm.teams[adm.wildTeam]):''):esc(adm.teams[t]))+'</span>'}
+  function renderAdmin(){
+    var box=$('td-admin');if(!box)return;box.hidden=false;
+    if(!adm){box.innerHTML='<div class="td-eyebrow">Owner panel · Private</div><p>'+esc(admMsg||'Loading…')+'</p>';return}
+    var rows=adm.people.map(function(p){
+      return '<tr><td>'+esc(p.name)+'</td><td data-l="Team">'+pill(p.team)+'</td>'+
+        '<td data-l="Gender"><select data-i="'+p.i+'" data-f="gender" class="'+(p.gender?'':'miss')+'" aria-label="Gender for '+esc(p.name)+'"><option value="">Not set</option><option value="M"'+(p.gender==='M'?' selected':'')+'>Male</option><option value="F"'+(p.gender==='F'?' selected':'')+'>Female</option></select></td>'+
+        '<td data-l="Shirt">'+(p.shirtSize?esc(p.shirtSize):'<span style="color:#5b6b76">–</span>')+'</td>'+
+        '<td data-l="Athletic level"><select data-i="'+p.i+'" data-f="level" aria-label="Athletic level for '+esc(p.name)+'">'+Object.keys(LV).map(function(k){return '<option value="'+k+'"'+(String(p.level||'')===k?' selected':'')+'>'+LV[k]+'</option>'}).join('')+'</select></td>'+
+        '<td>'+(p.team==='wc'?'':'<button type="button" class="td-mini" data-wild="'+p.i+'">Make Wild Card</button>')+'</td></tr>';
+    }).join('');
+    var h='<div class="td-eyebrow">Owner panel · Private</div><h2 class="td-h2">Balance the teams</h2>'+
+      '<p class="td-adm-note">Only admins see this. Gender, shirt size and level are never shown on the board or in emails. Balancing evens out men and women first, then athletic level, then build (from shirt size). The Wild Card keeps their spot.</p>'+
+      '<table class="td-tbl"><thead><tr><th>Name</th><th>Team</th><th>Gender</th><th>Shirt</th><th>Athletic level</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">Nobody has spun yet.</td></tr>')+'</tbody></table>'+
+      '<div class="td-eyebrow" style="margin-top:20px">Right now</div><div class="td-stats">'+statLine('g',adm.now)+statLine('o',adm.now)+'</div>'+
+      (adm.people.some(function(p){return p.team==='wc'})?'<p class="td-adm-note" style="margin-top:8px">Wild Card: '+(adm.wildTeam?'joining the <b>'+esc(adm.teams[adm.wildTeam])+'</b>':'no team yet')+(adm.wildSuggest&&adm.wildSuggest!==adm.wildTeam?' · the fairest fit now is the '+esc(adm.teams[adm.wildSuggest]):'')+'</p>':'')+
+      '<div class="td-btns"><button type="button" class="td-btn td-line" id="td-prev-btn"'+(admBusy?' disabled':'')+'>Preview balanced teams</button></div>';
+    if(prev){
+      var names=function(i){return adm.people[i]?adm.people[i].name:''};
+      var moves=Object.keys(prev.proposal.assign).filter(function(i){return adm.people[i]&&adm.people[i].team!==prev.proposal.assign[i]});
+      var wild=adm.people.filter(function(p){return p.team==='wc'})[0],wt=prev.pickWild||prev.wildSuggest||'';
+      h+='<div class="td-prev"><h4>The fairest split</h4>'+
+        (moves.length?'<p class="td-adm-note" style="margin:0">'+moves.length+(moves.length===1?' person moves':' people move')+':</p><ul>'+moves.map(function(i){var p=adm.people[i];return '<li><b>'+esc(p.name)+'</b>: '+esc(adm.teams[p.team])+' → '+esc(adm.teams[prev.proposal.assign[i]])+'</li>'}).join('')+'</ul>':'<p class="td-adm-note" style="margin:0">The teams are already as fair as they can be. Nobody needs to move.</p>')+
+        '<div class="td-stats">'+statLine('g',prev.after)+statLine('o',prev.after)+'</div>'+
+        (wild?'<div class="td-wild"><span>★ Wild Card <b>'+esc(wild.name)+'</b> joins</span><select id="td-wild-pick">'+['g','o'].map(function(t){return '<option value="'+t+'"'+(wt===t?' selected':'')+'>the '+esc(adm.teams[t])+(t===prev.wildSuggest?' (fairest)':'')+'</option>'}).join('')+'</select></div>':'')+
+        '<div class="td-btns"><button type="button" class="td-btn td-go" id="td-apply-btn"'+(admBusy?' disabled':'')+'>Apply and email the people who move</button></div></div>';
+    }
+    h+='<div class="td-err">'+esc(admMsg||'')+'</div>'+(admOk?'<div class="td-ok">'+esc(admOk)+'</div>':'');
+    box.innerHTML=h;
+    Array.prototype.forEach.call(box.querySelectorAll('select[data-i]'),function(sl){sl.addEventListener('change',function(){
+      var b={action:'admin-set',event:eventId(),index:+sl.getAttribute('data-i')};b[sl.getAttribute('data-f')]=sl.value;admCall(b,true)})});
+    Array.prototype.forEach.call(box.querySelectorAll('[data-wild]'),function(bt){bt.addEventListener('click',function(){
+      var p=adm.people[+bt.getAttribute('data-wild')];if(!confirm('Make '+p.name+' the Wild Card? The current Wild Card takes their team place.'))return;
+      admCall({action:'set-wild',event:eventId(),index:p.i},true)})});
+    var pb=$('td-prev-btn');if(pb)pb.addEventListener('click',function(){admBusy=true;admMsg='';admOk='';renderAdmin();
+      api('POST',{action:'balance-preview',event:eventId()}).then(function(r){admBusy=false;if(!r.ok){admMsg=r.j.error||'Could not preview.';prev=null}else{adm.people=r.j.people;adm.now=r.j.now;prev=r.j}renderAdmin()}).catch(function(){admBusy=false;admMsg='Could not reach the website.';renderAdmin()})});
+    var wp=$('td-wild-pick');if(wp)wp.addEventListener('change',function(){prev.pickWild=wp.value});
+    var ab=$('td-apply-btn');if(ab)ab.addEventListener('click',function(){
+      if(!confirm('Apply these teams? Everyone who moves gets an email with their new team.'))return;
+      admBusy=true;admMsg='';renderAdmin();
+      var b={action:'balance-apply',event:eventId(),assign:prev.proposal.assign};if(wp)b.wildTeam=wp.value;
+      api('POST',b).then(function(r){admBusy=false;
+        if(!r.ok){admMsg=r.j.error||'Could not apply.';renderAdmin();return}
+        adm.people=r.j.people;adm.now=r.j.now;adm.wildTeam=r.j.wildTeam;adm.wildSuggest='';prev=null;
+        admOk=r.j.moved.length?'Done. Emailed: '+r.j.moved.join(', ')+'.':'Done. Nobody needed to move.';
+        if(r.j.event){ev=r.j.event;renderBoards()}renderAdmin();
+      }).catch(function(){admBusy=false;admMsg='Could not reach the website.';renderAdmin()});
+    });
+  }
+  function admCall(body,reload){
+    admBusy=true;admMsg='';admOk='';prev=null;
+    api('POST',body).then(function(r){admBusy=false;if(!r.ok){admMsg=r.j.error||'Could not save that.'}else{adm=r.j}renderAdmin();if(body.action==='set-wild')load()}).catch(function(){admBusy=false;admMsg='Could not reach the website.';renderAdmin()});
   }
   window.tdAccountCard=function(){
     var box=$('acTeamSpin');if(!box||!token())return;
