@@ -98,9 +98,11 @@ function wildCardEmail(ev, m) {
   return { subject: '★ You’re the Wild Card for ' + ev.title + '!', html: trip.shell('You’re our Wild Card!', body, ' ') };
 }
 
-/* one-time: the owner placed the last two people by hand (Dec 2026). Adds them, balances with Chereece kept on
-   Orange, picks the Wild Card's team for the fairest split, saves, then emails everyone their final team. */
-const FINAL_KEY = '2026-12-01-final';
+/* one-time, in two steps the owner controls (Dec 2026):
+   1. place: adds the last two people, balances everyone with Chereece kept on Orange, picks the Wild Card's team
+      for the fairest split, and saves. No emails.
+   2. send: only after the owner has approved the emails, sends everyone their final team (once). */
+const PLACE_KEY = '2026-12-01-place', SEND_KEY = '2026-12-01-send';
 async function finaliseSummit(ev) {
   if (ev.finalisedAt) return { already: true, report: ev.finaliseReport || null };
   let interests = [], users = [];
@@ -135,21 +137,30 @@ async function finaliseSummit(ev) {
   if (ap.error) return { error: ap.error };
   const wild = ev.members.find(x => x.team === 'wc');
   ev.wildTeam = T.suggestWildTeam(ev, 'F'); ev.wildTeamAt = now;
-  const moved = new Set(ap.moved);
   ev.finalisedAt = now;
   ev.finaliseReport = { added: added.map(m => ({ name: m.name, email: !!m.email })), moved: ap.moved.map(m => m.name), wildTeam: ev.wildTeam, wild: wild && wild.name };
   const saved = Object.assign({}, ev); delete saved.roster;
-  await db.setDoc(evKey(ev.id), saved);           // saved first, so a second call can never send twice
+  await db.setDoc(evKey(ev.id), saved);
+  return { report: ev.finaliseReport, teams: preview(ev) };
+}
+const preview = ev => ev.members.map(m => ({ name: m.name, team: m.team, moved: !!(ev.finaliseReport && ev.finaliseReport.moved.indexOf(m.name) > -1), email: !!m.email, size: m.shirtSize || '' }));
+async function sendFinalEmails(ev) {
+  if (!ev.finalisedAt) return { error: 'Place the teams first.' };
+  if (ev.finalEmailsSentAt) return { already: true, report: ev.finaliseReport };
+  const now = new Date().toISOString(), moved = new Set(ev.finaliseReport.moved), addedNames = (ev.finaliseReport.added || []).map(a => a.name);
+  ev.finalEmailsSentAt = now;
+  const saved0 = Object.assign({}, ev); delete saved0.roster;
+  await db.setDoc(evKey(ev.id), saved0);           // marked first, so a second call can never send twice
   const sent = [], noEmail = [];
   for (const m of ev.members) {
     if (!m.email) { noEmail.push(m.name); continue; }
     try {
-      const mail = m.team === 'wc' ? wildCardEmail(ev, m) : teamFinalEmail(ev, m, moved.has(m));
+      const mail = m.team === 'wc' ? wildCardEmail(ev, m) : teamFinalEmail(ev, m, moved.has(m.name));
       await sendEmail({ to: m.email, replyTo: 'info@sightseerscaribbean.com', subject: mail.subject, html: mail.html });
       sent.push(m.name);
     } catch (err) { console.error('final teams email', err && err.message); }
   }
-  for (const m of added) if (m.email) { try { await summitConfirm({ email: m.email }); } catch (e) {} }
+  for (const m of ev.members) if (m.email && addedNames.indexOf(m.name) > -1) { try { await summitConfirm({ email: m.email }); } catch (e) {} }
   ev.finaliseReport.sent = sent; ev.finaliseReport.noEmail = noEmail;
   const saved2 = Object.assign({}, ev); delete saved2.roster;
   await db.setDoc(evKey(ev.id), saved2);
@@ -203,8 +214,8 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const ev = await loadEvent(cleanId(q.event || T.SUMMIT.id));
     if (!ev) return res.status(404).json({ error: 'That team spin could not be found. Check the link with whoever sent it.' });
-    if (q.finalise === FINAL_KEY && ev.id === T.SUMMIT.id) {
-      const r = await finaliseSummit(ev);
+    if ((q.finalise === PLACE_KEY || q.finalise === SEND_KEY) && ev.id === T.SUMMIT.id) {
+      const r = q.finalise === PLACE_KEY ? await finaliseSummit(ev) : await sendFinalEmails(ev);
       return res.status(r.error ? 400 : 200).json(Object.assign({ event: T.publicEvent(ev) }, r));
     }
     const who = auth.getUser(req) || (q.ref && q.email ? await spinner(req, { interestRef: q.ref, email: q.email }) : null);
@@ -328,3 +339,4 @@ module.exports.teamMoveEmail = teamMoveEmail;
 module.exports.teamFinalEmail = teamFinalEmail;
 module.exports.wildCardEmail = wildCardEmail;
 module.exports.finaliseSummit = finaliseSummit;
+module.exports.sendFinalEmails = sendFinalEmails;
