@@ -98,6 +98,26 @@ function wildCardEmail(ev, m) {
   return { subject: '★ You’re the Wild Card for ' + ev.title + '!', html: trip.shell('You’re our Wild Card!', body, ' ') };
 }
 
+/* the owner moved the Wild Card to the Orange Blaze after the first emails: a short update for her */
+function wildCardUpdateEmail(ev, m) {
+  const trip = require('../_lib/trip'), e = auth.escapeHtml, team = ev.teams[ev.wildTeam] || '', col = TEAM_COLOURS[ev.wildTeam] || '#063a63';
+  const first = e(String(m.name || '').split(' ')[0] || 'there');
+  const body =
+    '<p>Hi ' + first + ',</p>' +
+    '<p>A quick update on your Wild Card place for ' + e(ev.title) + ': you’re now joining the <b>' + e(team) + '</b>!</p>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:18px 0"><tr><td style="padding:24px;border-radius:14px;background:#063a63;color:#ffffff">' +
+      '<div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:#e9b23a">★ The Wild Card</div>' +
+      '<div style="font-size:28px;font-weight:800;margin-top:4px;font-family:Georgia,\'Times New Roman\',serif">' + first + '</div>' +
+      '<div style="margin-top:14px;padding:12px 16px;border-radius:10px;background:' + col + ';font-weight:700">Now joining the ' + e(team) + '</div>' +
+    '</td></tr></table>' +
+    '<p>You’re still our one and only Wild Card, the teammate who can tip any challenge. The ' + e(team) + ' are lucky to have you.</p>' +
+    (m.shirtSize ? '<p>Your shirt: an ' + e(team) + ' team shirt, size ' + e(m.shirtSize) + '.</p>' : '') +
+    '<p style="margin:20px 0 6px"><a href="https://www.sightseerscaribbean.com/team-draw" style="display:inline-block;background:#ef8731;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">See the teams</a></p>' +
+    '<p style="margin-top:20px">We can’t wait to see you at the Summit, Wild Card!</p>' +
+    '<p style="margin:0">The Sight Seers team</p>';
+  return { subject: '★ Wild Card update: you’re joining the ' + team + '!', html: trip.shell('You’re joining the ' + team + '!', body, ' ') };
+}
+
 /* one-time, in two steps the owner controls (Dec 2026):
    1. place: adds the last two people, balances everyone with Chereece kept on Orange, picks the Wild Card's team
       for the fairest split, and saves. No emails.
@@ -214,6 +234,22 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const ev = await loadEvent(cleanId(q.event || T.SUMMIT.id));
     if (!ev) return res.status(404).json({ error: 'That team spin could not be found. Check the link with whoever sent it.' });
+    /* one-time: the owner moved the Wild Card to the Orange Blaze (no email), then approves her update email */
+    if ((q.finalise === '2026-12-01-wild-orange' || q.finalise === '2026-12-01-wild-orange-email') && ev.id === T.SUMMIT.id) {
+      const m = (ev.members || []).find(x => x.team === 'wc');
+      if (!m) return res.status(404).json({ error: 'No Wild Card on the board.' });
+      if (q.finalise === '2026-12-01-wild-orange') {
+        if (ev.wildTeam !== 'o') { ev.wildTeam = 'o'; ev.wildTeamAt = new Date().toISOString(); const sv = Object.assign({}, ev); delete sv.roster; await db.setDoc(evKey(ev.id), sv); }
+        return res.status(200).json({ name: m.name, wildTeam: ev.wildTeam });
+      }
+      if (ev.wildTeam !== 'o') return res.status(400).json({ error: 'Move the Wild Card first.' });
+      if (ev.wildUpdateSentAt) return res.status(200).json({ already: true, sentAt: ev.wildUpdateSentAt });
+      ev.wildUpdateSentAt = new Date().toISOString(); const sv = Object.assign({}, ev); delete sv.roster; await db.setDoc(evKey(ev.id), sv);
+      if (!m.email) return res.status(200).json({ sent: false, reason: 'no email' });
+      const mail = wildCardUpdateEmail(ev, m);
+      await sendEmail({ to: m.email, replyTo: 'info@sightseerscaribbean.com', subject: mail.subject, html: mail.html });
+      return res.status(200).json({ sent: true, to: m.name });
+    }
     /* one-time: the owner gave Natilda's shirt size (M) */
     if (q.finalise === '2026-12-01-natilda-size' && ev.id === T.SUMMIT.id) {
       const m = (ev.members || []).find(x => String(x.name || '').toLowerCase().startsWith('natilda'));
@@ -347,3 +383,4 @@ module.exports.teamFinalEmail = teamFinalEmail;
 module.exports.wildCardEmail = wildCardEmail;
 module.exports.finaliseSummit = finaliseSummit;
 module.exports.sendFinalEmails = sendFinalEmails;
+module.exports.wildCardUpdateEmail = wildCardUpdateEmail;
