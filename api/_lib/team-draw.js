@@ -74,7 +74,7 @@ module.exports = { parse, draw, record, makeId, MAX_PEOPLE };
    so the spin can balance the teams without asking anyone. People not listed are placed by team size only. */
 const SUMMIT_ROSTER = {
   /* first names match too, for people already on the board (set by the owner, 30 Nov 2026) */
-  'Kurt': 'M', 'Romane': 'M', 'Carole': 'F', 'Carol': 'F', 'Lowenfield': 'M', 'Allecia': 'F', 'Alecia': 'F', 'Rohane': 'M', 'Levene': 'F', 'Natilda': 'F',
+  'Kurt': 'M', 'Romane': 'M', 'Carole': 'F', 'Carol': 'F', 'Lowenfield': 'M', 'Allecia': 'F', 'Alecia': 'F', 'Rohane': 'M', 'Levene': 'F', 'Natilda': 'F', 'Chereece': 'F',
 };
 /* wildName: the owner has chosen who the Wild Card is (whatever order people spin in) */
 const SUMMIT = { id: 'summit-challenge', title: 'The Summit Challenge', teams: { g: 'Green Giants', o: 'Orange Blaze' }, size: 9, roster: SUMMIT_ROSTER, wildName: 'Natilda' };
@@ -222,7 +222,8 @@ module.exports.publicEvent = publicEvent;
    The Wild Card stays the Wild Card. Gender, size and level stay private: they are never on the board or in emails. */
 const SIZE_SCORE = { XS: 1, S: 2, M: 3, L: 4, XL: 5, '2XL': 6, '3XL': 7 };
 function genderOf(ev, m) { return m.gender === 'M' || m.gender === 'F' ? m.gender : rosterGender(ev, { email: m.email }, m.name); }
-function balance(ev) {
+function balance(ev, pins) {
+  pins = pins || {};
   const c = caps(ev), all = (ev.members || []).map((m, i) => ({ i, m, gender: genderOf(ev, m), size: SIZE_SCORE[m.shirtSize] || 0, level: [1, 2, 3].indexOf(+m.level) > -1 ? +m.level : 0 }));
   const pool = all.filter(x => x.m.team === 'g' || x.m.team === 'o');
   if (pool.length > 22) return { error: 'Too many people to balance at once.' };
@@ -233,6 +234,8 @@ function balance(ev) {
   for (let mask = 0; mask < (1 << n); mask++) {
     let ng = 0; for (let k = 0; k < n; k++) if (mask & (1 << k)) ng++;
     if (!((ng === target && n - ng === other) || (ng === other && n - ng === target))) continue;
+    /* someone the owner placed by hand stays on that team */
+    if (pool.some((x, k) => pins[x.i] && pins[x.i] !== (mask & (1 << k) ? 'g' : 'o'))) continue;
     const t = { g: { M: 0, F: 0, size: 0, sized: 0, level: 0, lv: 0 }, o: { M: 0, F: 0, size: 0, sized: 0, level: 0, lv: 0 } };
     let moves = 0;
     pool.forEach((x, k) => {

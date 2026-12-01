@@ -111,5 +111,10 @@ ok(T.caps({ size: 8 }).wc === 0 && T.caps({ size: 9 }).wc === 1, 'Wild Card only
   ok(T.suggestWildTeam(d, 'F', r.assign) === (st.g.F < st.o.F ? 'g' : st.o.F < st.g.F ? 'o' : T.suggestWildTeam(d, 'F', r.assign)), 'the Wild Card goes where there are fewer women');
   const sw = T.setWildPerson(d, 0);
   ok(d.members[0].team === 'wc' && d.members[8].team === 'g' && sw.swapped.name === 'Natilda', 'the owner can move the Wild Card to someone else, who swaps places'); }
+// the owner can keep someone on a team while the rest are balanced
+{ const ev = Object.assign({ members: [] }, JSON.parse(JSON.stringify(T.SUMMIT))); ev.roster = T.SUMMIT.roster;
+  [['Kurt','g'],['Romane','g'],['Rohane','g'],['Levene','g'],['Carole','o'],['Lowenfield','o'],['Allecia','o'],['Chereece','o'],['Natilda','wc']].forEach(([n,t],i)=>ev.members.push({ name: n, team: t, userId: 'u'+i }));
+  for (let k = 0; k < 30; k++) { const r = T.balance(ev, { 7: 'o' }), st = T.teamStats(ev, r.assign);
+    ok(r.assign[7] === 'o' && st.g.M === 2 && st.g.F === 2 && st.o.M === 2 && st.o.F === 2, 'Chereece stays on Orange and both teams are 2 and 2'); } }
 console.log(fails ? fails + ' failed' : 'team draw: all passed');
 process.exit(fails ? 1 : 0);

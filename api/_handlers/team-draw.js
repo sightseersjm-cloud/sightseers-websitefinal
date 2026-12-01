@@ -60,6 +60,102 @@ function teamMoveEmail(ev, m) {
     '<p style="margin:0">The Sight Seers team</p>';
   return { subject: 'Team update: you’re on the ' + team + ' for ' + ev.title, html: trip.shell('You’re on the ' + team + '!', body, ' ') };
 }
+/* the final-teams email everyone gets once the last places are filled */
+function teamFinalEmail(ev, m, moved) {
+  const trip = require('../_lib/trip'), e = auth.escapeHtml, team = ev.teams[m.team], col = TEAM_COLOURS[m.team] || '#063a63';
+  const first = e(String(m.name || '').split(' ')[0] || 'there');
+  const body =
+    '<p>Hi ' + first + ',</p>' +
+    '<p>The teams for ' + e(ev.title) + ' are final! Every place is filled, and we balanced the two sides so every challenge is a fair, fun contest.' + (moved ? ' That meant a small change for you, so here’s your new team:' : ' Here’s your team:') + '</p>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:18px 0"><tr><td style="padding:22px 24px;border-radius:14px;background:' + col + ';color:#ffffff">' +
+      '<div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;opacity:.9">' + (moved ? 'Your new team' : 'Your final team') + '</div>' +
+      '<div style="font-size:28px;font-weight:800;margin-top:4px;font-family:Georgia,\'Times New Roman\',serif">' + e(team) + '</div>' +
+      (m.shirtSize ? '<div style="font-size:14px;margin-top:6px;opacity:.95">Your ' + e(team) + ' shirt: size ' + e(m.shirtSize) + '</div>' : '') +
+    '</td></tr></table>' +
+    '<p>And keep an eye out for our Wild Card, who joins the ' + e(ev.teams[ev.wildTeam] || '') + ' on the day. You can see both teams any time on the team board.</p>' +
+    '<p style="margin:20px 0 6px"><a href="https://www.sightseerscaribbean.com/team-draw" style="display:inline-block;background:#063a63;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">See the teams</a></p>' +
+    '<p style="margin-top:20px">Questions? Just reply to this email. We can’t wait to see you at the Summit!</p>' +
+    '<p style="margin:0">The Sight Seers team</p>';
+  return { subject: (moved ? 'Team update: you’re on the ' : 'The teams are final: you’re on the ') + team + ' for ' + ev.title, html: trip.shell('You’re on the ' + team + '!', body, ' ') };
+}
+/* the Wild Card gets an email of their own */
+function wildCardEmail(ev, m) {
+  const trip = require('../_lib/trip'), e = auth.escapeHtml, team = ev.teams[ev.wildTeam] || '', col = TEAM_COLOURS[ev.wildTeam] || '#063a63';
+  const first = e(String(m.name || '').split(' ')[0] || 'there');
+  const body =
+    '<p>Hi ' + first + ',</p>' +
+    '<p>We saved something special for you. Out of everyone on ' + e(ev.title) + ', you hold the one place nobody else could spin for: <b>the Wild Card</b>.</p>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:18px 0"><tr><td style="padding:24px;border-radius:14px;background:#063a63;color:#ffffff">' +
+      '<div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:#e9b23a">★ The Wild Card</div>' +
+      '<div style="font-size:28px;font-weight:800;margin-top:4px;font-family:Georgia,\'Times New Roman\',serif">' + first + '</div>' +
+      '<div style="margin-top:14px;padding:12px 16px;border-radius:10px;background:' + col + ';font-weight:700">Joining the ' + e(team) + '</div>' +
+    '</td></tr></table>' +
+    '<p>The Wild Card is the teammate who can tip any challenge. We chose the ' + e(team) + ' for you because that’s where you make the two sides most evenly matched, so every contest goes right down to the wire. Your teammates are lucky to have you.</p>' +
+    (m.shirtSize ? '<p>Your shirt: ' + e(team) + ', size ' + e(m.shirtSize) + ', with a little extra something for the Wild Card.</p>' : '<p>One last thing: choose your shirt size on the team page so your ' + e(team) + ' shirt is ready for you.</p>') +
+    '<p style="margin:20px 0 6px"><a href="https://www.sightseerscaribbean.com/team-draw" style="display:inline-block;background:#ef8731;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">' + (m.shirtSize ? 'See the teams' : 'Choose your shirt size') + '</a></p>' +
+    '<p style="margin-top:20px">We can’t wait to see you at the Summit, Wild Card!</p>' +
+    '<p style="margin:0">The Sight Seers team</p>';
+  return { subject: '★ You’re the Wild Card for ' + ev.title + '!', html: trip.shell('You’re our Wild Card!', body, ' ') };
+}
+
+/* one-time: the owner placed the last two people by hand (Dec 2026). Adds them, balances with Chereece kept on
+   Orange, picks the Wild Card's team for the fairest split, saves, then emails everyone their final team. */
+const FINAL_KEY = '2026-12-01-final';
+async function finaliseSummit(ev) {
+  if (ev.finalisedAt) return { already: true, report: ev.finaliseReport || null };
+  let interests = [], users = [];
+  try { interests = await db.getCollection('club-interests'); } catch (e) {}
+  try { users = await db.getCollection('users'); } catch (e) {}
+  const firstOf = s => String(s || '').trim().toLowerCase().split(/\s+/)[0];
+  const find = first => {
+    const i = interests.find(x => x.tripSlug === 'the-summit-challenge' && x.status !== 'cancelled' && firstOf(x.name) === first);
+    if (i) return { name: i.name, email: i.email, userId: i.userId || ('req-' + i.ref), shirtSize: i.shirtSize };
+    const u = users.find(x => firstOf(x.name) === first);
+    return u ? { name: u.name, email: u.email, userId: String(u.id) } : null;
+  };
+  const now = new Date().toISOString(), added = [];
+  const add = (first, fallback, team, size) => {
+    if ((ev.members || []).some(x => firstOf(x.name) === first)) return;
+    const f = find(first) || {};
+    const m = { name: String(f.name || fallback).trim().slice(0, 40), gender: 'F', team, at: now, placedBy: 'owner' };
+    if (f.userId) m.userId = String(f.userId);
+    if (f.email) m.email = String(f.email).slice(0, 120);
+    const sz = String(size || f.shirtSize || '').toUpperCase();
+    if (T.SIZES.indexOf(sz) > -1) m.shirtSize = sz;
+    ev.members = (ev.members || []).concat([m]); added.push(m);
+  };
+  add('chereece', 'Chereece Williams', 'o', 'M');
+  add('natilda', 'Natilda', 'wc');
+  const ci = ev.members.findIndex(x => firstOf(x.name) === 'chereece');
+  const pins = {}; if (ci > -1) pins[ci] = 'o';
+  const before = ev.members.map(m => m.team);
+  const r = T.balance(ev, pins);
+  if (r.error) return { error: r.error };
+  const ap = T.applyAssign(ev, r.assign);
+  if (ap.error) return { error: ap.error };
+  const wild = ev.members.find(x => x.team === 'wc');
+  ev.wildTeam = T.suggestWildTeam(ev, 'F'); ev.wildTeamAt = now;
+  const moved = new Set(ap.moved);
+  ev.finalisedAt = now;
+  ev.finaliseReport = { added: added.map(m => ({ name: m.name, email: !!m.email })), moved: ap.moved.map(m => m.name), wildTeam: ev.wildTeam, wild: wild && wild.name };
+  const saved = Object.assign({}, ev); delete saved.roster;
+  await db.setDoc(evKey(ev.id), saved);           // saved first, so a second call can never send twice
+  const sent = [], noEmail = [];
+  for (const m of ev.members) {
+    if (!m.email) { noEmail.push(m.name); continue; }
+    try {
+      const mail = m.team === 'wc' ? wildCardEmail(ev, m) : teamFinalEmail(ev, m, moved.has(m));
+      await sendEmail({ to: m.email, replyTo: 'info@sightseerscaribbean.com', subject: mail.subject, html: mail.html });
+      sent.push(m.name);
+    } catch (err) { console.error('final teams email', err && err.message); }
+  }
+  for (const m of added) if (m.email) { try { await summitConfirm({ email: m.email }); } catch (e) {} }
+  ev.finaliseReport.sent = sent; ev.finaliseReport.noEmail = noEmail;
+  const saved2 = Object.assign({}, ev); delete saved2.roster;
+  await db.setDoc(evKey(ev.id), saved2);
+  return { report: ev.finaliseReport };
+}
+
 const tn = (ev, t) => t === 'wc' ? 'the Wild Card' + (ev.wildTeam ? ' (joining the ' + ev.teams[ev.wildTeam] + ')' : '') : 'the ' + ev.teams[t];
 async function notify(ev, m) {
   const left = ev.size - ev.members.length, e = auth.escapeHtml;
@@ -107,6 +203,10 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const ev = await loadEvent(cleanId(q.event || T.SUMMIT.id));
     if (!ev) return res.status(404).json({ error: 'That team spin could not be found. Check the link with whoever sent it.' });
+    if (q.finalise === FINAL_KEY && ev.id === T.SUMMIT.id) {
+      const r = await finaliseSummit(ev);
+      return res.status(r.error ? 400 : 200).json(Object.assign({ event: T.publicEvent(ev) }, r));
+    }
     const who = auth.getUser(req) || (q.ref && q.email ? await spinner(req, { interestRef: q.ref, email: q.email }) : null);
     return res.status(200).json({ event: T.publicEvent(ev), me: strip(mine(ev, who)) });
   }
@@ -225,3 +325,6 @@ module.exports = async function handler(req, res) {
 };
 
 module.exports.teamMoveEmail = teamMoveEmail;
+module.exports.teamFinalEmail = teamFinalEmail;
+module.exports.wildCardEmail = wildCardEmail;
+module.exports.finaliseSummit = finaliseSummit;
