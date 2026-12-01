@@ -91,7 +91,7 @@ function wildCardEmail(ev, m) {
       '<div style="margin-top:14px;padding:12px 16px;border-radius:10px;background:' + col + ';font-weight:700">Joining the ' + e(team) + '</div>' +
     '</td></tr></table>' +
     '<p>The Wild Card is the teammate who can tip any challenge. We chose the ' + e(team) + ' for you because that’s where you make the two sides most evenly matched, so every contest goes right down to the wire. Your teammates are lucky to have you.</p>' +
-    (m.shirtSize ? '<p>Your shirt: ' + e(team) + ', size ' + e(m.shirtSize) + '.</p>' : '<p>One last thing: choose your shirt size on the team page so your ' + e(team) + ' shirt is ready for you.</p>') +
+    (m.shirtSize ? '<p>Your shirt: a ' + e(team) + ' team shirt, size ' + e(m.shirtSize) + '.</p>' : '<p>One last thing: choose your shirt size on the team page so your ' + e(team) + ' shirt is ready for you.</p>') +
     '<p style="margin:20px 0 6px"><a href="https://www.sightseerscaribbean.com/team-draw" style="display:inline-block;background:#ef8731;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">' + (m.shirtSize ? 'See the teams' : 'Choose your shirt size') + '</a></p>' +
     '<p style="margin-top:20px">We can’t wait to see you at the Summit, Wild Card!</p>' +
     '<p style="margin:0">The Sight Seers team</p>';
