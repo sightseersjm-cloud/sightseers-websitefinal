@@ -235,6 +235,20 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const ev = await loadEvent(cleanId(q.event || T.SUMMIT.id));
     if (!ev) return res.status(404).json({ error: 'That team spin could not be found. Check the link with whoever sent it.' });
+    /* scheduled by the owner: the Summit waiver goes to everyone on Sunday 6 December at 11 AM Jamaica time (16:00 UTC),
+       never earlier, and only once; anyone who already signed is skipped */
+    if (q.finalise === '2026-12-06-summit-waivers' && ev.id === T.SUMMIT.id) {
+      if (Date.now() < Date.parse('2026-12-06T15:55:00Z')) return res.status(400).json({ error: 'Not yet: this goes out on Sunday 6 December at 11 AM Jamaica time.' });
+      if (ev.waiversSentAt) return res.status(200).json({ already: true, sentAt: ev.waiversSentAt, report: ev.waiverReport || null });
+      ev.waiversSentAt = new Date().toISOString(); const sv = Object.assign({}, ev); delete sv.roster; await db.setDoc(evKey(ev.id), sv);
+      const ms = (ev.members || []).filter(m => m.email), names = {};
+      ms.forEach(m => { names[String(m.email).toLowerCase()] = String(m.name || '').split(' ')[0]; });
+      const out = await require('./waiver').sendInvites({ emails: Object.keys(names), event: 'summit', tripSlug: 'the-summit-challenge', tripTitle: ev.title,
+        note: 'The Summit Challenge is on Thursday 10 December, so please sign before then.', sentBy: 'Scheduled (Sunday 11 AM)', names });
+      ev.waiverReport = out.map(o => ({ name: names[o.email], sent: o.sent, alreadySigned: o.alreadySigned }));
+      const sv2 = Object.assign({}, ev); delete sv2.roster; await db.setDoc(evKey(ev.id), sv2);
+      return res.status(200).json({ sent: out.filter(o => o.sent).length, alreadySigned: out.filter(o => o.alreadySigned).length, report: ev.waiverReport });
+    }
     /* one-time: link Chereece's board place to her account (no email), then, once approved, send her team email */
     if ((q.finalise === '2026-12-02-chereece-link' || q.finalise === '2026-12-02-chereece-email') && ev.id === T.SUMMIT.id) {
       const m = (ev.members || []).find(x => String(x.name || '').toLowerCase().startsWith('chereece'));
