@@ -1,13 +1,21 @@
 {
-  "name": "Sight Seers Caribbean",
+  "name": "Sight Seers Caribbean Adventures",
   "short_name": "Sight Seers",
-  "description": "360° virtual tours and curated travel experiences across Jamaica and the Caribbean.",
+  "description": "Group trips to Jamaica and the Caribbean for 5 to 60 guests, curated end to end.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#063a63",
   "theme_color": "#063a63",
   "icons": [
-    { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/favicon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
