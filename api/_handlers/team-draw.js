@@ -61,7 +61,8 @@ function teamMoveEmail(ev, m) {
   return { subject: 'Team update: you’re on the ' + team + ' for ' + ev.title, html: trip.shell('You’re on the ' + team + '!', body, ' ') };
 }
 /* the final-teams email everyone gets once the last places are filled */
-function teamFinalEmail(ev, m, moved) {
+function teamFinalEmail(ev, m, moved, opts) {
+  opts = opts || {};
   const trip = require('../_lib/trip'), e = auth.escapeHtml, team = ev.teams[m.team], col = TEAM_COLOURS[m.team] || '#063a63';
   const first = e(String(m.name || '').split(' ')[0] || 'there');
   const body =
@@ -72,7 +73,7 @@ function teamFinalEmail(ev, m, moved) {
       '<div style="font-size:28px;font-weight:800;margin-top:4px;font-family:Georgia,\'Times New Roman\',serif">' + e(team) + '</div>' +
       (m.shirtSize ? '<div style="font-size:14px;margin-top:6px;opacity:.95">Your ' + e(team) + ' shirt: size ' + e(m.shirtSize) + '</div>' : '') +
     '</td></tr></table>' +
-    '<p>And keep an eye out for our Wild Card, who joins the ' + e(ev.teams[ev.wildTeam] || '') + ' on the day. You can see both teams any time on the team board.</p>' +
+    (opts.noWild ? '<p>You can see both teams any time on the team board.</p>' : '<p>And keep an eye out for our Wild Card, who joins the ' + e(ev.teams[ev.wildTeam] || '') + ' on the day. You can see both teams any time on the team board.</p>') +
     '<p style="margin:20px 0 6px"><a href="https://www.sightseerscaribbean.com/team-draw" style="display:inline-block;background:#063a63;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">See the teams</a></p>' +
     '<p style="margin-top:20px">Questions? Just reply to this email. We can’t wait to see you at the Summit!</p>' +
     '<p style="margin:0">The Sight Seers team</p>';
@@ -251,7 +252,7 @@ module.exports = async function handler(req, res) {
       if (!m.email) return res.status(400).json({ error: 'Link her first.' });
       if (m.teamEmailAt) return res.status(200).json({ already: true, sentAt: m.teamEmailAt });
       m.teamEmailAt = new Date().toISOString(); const sv = Object.assign({}, ev); delete sv.roster; await db.setDoc(evKey(ev.id), sv);
-      const mail = teamFinalEmail(ev, m, false);
+      const mail = teamFinalEmail(ev, m, false, { noWild: true });
       await sendEmail({ to: m.email, replyTo: 'info@sightseerscaribbean.com', subject: mail.subject, html: mail.html });
       return res.status(200).json({ sent: true, to: m.name, team: m.team });
     }
