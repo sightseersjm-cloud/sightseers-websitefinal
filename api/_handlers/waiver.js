@@ -154,7 +154,7 @@ function inviteEmail(title, link, note, firstName, opts) {
   return { subject: 'Please sign your waiver: ' + title, html: trip.shell(opts.heading || 'Your waiver, please', body, ' ') };
 }
 /* emails each person their own link to sign, skips anyone who already signed, and records every invite */
-async function sendInvites({ emails, event, tripSlug, tripTitle, note, sentBy, names, mailOpts }) {
+async function sendInvites({ emails, event, tripSlug, tripTitle, note, sentBy, names, mailOpts, refs }) {
   const ev = WAIVER.events.find(x => x.id === event) || WAIVER.events.find(x => x.id === 'general');
   const signedAll = await db.getCollection('signed-waivers');
   const out = [];
@@ -162,7 +162,9 @@ async function sendInvites({ emails, event, tripSlug, tripTitle, note, sentBy, n
     const done = signedAll.find(w => w.email === email && (w.event === event || (tripSlug && w.tripSlug === tripSlug)));
     let sentOk = false;
     if (!done) {
-      const qs = 'event=' + encodeURIComponent(event) + (tripSlug ? '&trip=' + encodeURIComponent(tripSlug) : '') + '&email=' + encodeURIComponent(email);
+      /* their booking reference fills in on the page, and links the signature to their place on the trip roster */
+      const ref = refs && refs[email];
+      const qs = 'event=' + encodeURIComponent(event) + (tripSlug ? '&trip=' + encodeURIComponent(tripSlug) : '') + '&email=' + encodeURIComponent(email) + (ref ? '&ref=' + encodeURIComponent(ref) + '&ir=' + encodeURIComponent(ref) : '');
       const mail = inviteEmail(tripTitle || ev.label, SITE() + '/waiver?' + qs, note, names && names[email], mailOpts);
       const r = await sendEmail({ to: email, replyTo: 'info@sightseerscaribbean.com', subject: mail.subject, html: mail.html });
       sentOk = !!(r && r.ok);

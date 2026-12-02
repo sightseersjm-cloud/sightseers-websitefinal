@@ -243,8 +243,12 @@ module.exports = async function handler(req, res) {
       ev.waiversSentAt = new Date().toISOString(); const sv = Object.assign({}, ev); delete sv.roster; await db.setDoc(evKey(ev.id), sv);
       const ms = (ev.members || []).filter(m => m.email), names = {};
       ms.forEach(m => { names[String(m.email).toLowerCase()] = String(m.name || '').split(' ')[0]; });
+      /* each person's Summit booking reference, from their sign-up */
+      const refs = {}; let interests = []; try { interests = await db.getCollection('club-interests'); } catch (e) {}
+      interests.filter(i => i.tripSlug === 'the-summit-challenge' && i.status !== 'cancelled' && i.ref)
+        .forEach(i => { const k = String(i.email || '').toLowerCase(); if (names[k] && !refs[k]) refs[k] = i.ref; });
       const out = await require('./waiver').sendInvites({ emails: Object.keys(names), event: 'summit', tripSlug: 'the-summit-challenge', tripTitle: ev.title,
-        note: 'The Summit Challenge is on Thursday 10 December, so please sign before then.', sentBy: 'Scheduled (Sunday 11 AM)', names, mailOpts: { before: 'Summit Day', heading: 'Sign my waiver' } });
+        note: 'The Summit Challenge is on Thursday 10 December, so please sign before then.', sentBy: 'Scheduled (Sunday 11 AM)', names, refs, mailOpts: { before: 'Summit Day', heading: 'Sign my waiver' } });
       ev.waiverReport = out.map(o => ({ name: names[o.email], sent: o.sent, alreadySigned: o.alreadySigned }));
       const sv2 = Object.assign({}, ev); delete sv2.roster; await db.setDoc(evKey(ev.id), sv2);
       return res.status(200).json({ sent: out.filter(o => o.sent).length, alreadySigned: out.filter(o => o.alreadySigned).length, report: ev.waiverReport });
