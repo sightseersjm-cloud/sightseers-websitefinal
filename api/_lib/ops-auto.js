@@ -6,7 +6,7 @@
  * Each email is marked as sent BEFORE it goes out, so a retried job never sends the same message twice.
  */
 const db = require('./db');
-const { sendEmail } = require('./email');
+const { sendEmail, BUSINESS_EMAIL } = require('./email');
 const { escapeHtml } = require('./auth');
 const inv = require('./invoice');
 
@@ -17,8 +17,8 @@ const PHONE = '+1 (876) 465-0630';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_GUEST_EMAILS_PER_RUN = 40;
 
-const KINDS = ['followups', 'calendly', 'payments', 'waivers', 'arrival', 'review', 'digest', 'referrals'];
-const DEFAULTS = { followups: false, calendly: false, payments: false, waivers: false, arrival: false, review: false, digest: false, referrals: false, referralPoints: 100, reviewLink: '', templates: {}, lastRun: null };
+const KINDS = ['followups', 'calendly', 'payments', 'waivers', 'arrival', 'review', 'digest', 'referrals', 'finance'];
+const DEFAULTS = { followups: false, calendly: false, payments: false, waivers: false, arrival: false, review: false, digest: false, referrals: false, finance: false, referralPoints: 100, reviewLink: '', templates: {}, lastRun: null };
 
 /* ---------- the wording (an admin can change any of these in the Automations screen) ---------- */
 const DEFAULT_TEMPLATES = {
@@ -255,6 +255,9 @@ async function runDaily(opts) {
   /* 5b. referral rewards: when a friend who was invited has finished a first trip, both of them get the points */
   if (on('referrals')) { try { summary.referrals = await rewardReferrals(now, dryRun, settings, blocked); } catch (e) { console.error('referral rewards', e && e.message); } }
 
+  /* 5c. the weekly finance brief to the owner: Mondays, once a week */
+  if (on('finance')) { try { summary.finance = await sendFinance({ now, dryRun, invoices, bookings, sent, force: opts.force }); } catch (e) { console.error('finance brief', e && e.message); } }
+
   /* 6. the morning summary to the team */
   if (on('digest')) summary.digest = await sendDigest({ now, dryRun, bookings, invoices, waivers, aiCalls, signedEmails, summary });
 
@@ -336,6 +339,23 @@ async function sendDigest(ctx) {
   if (ctx.dryRun) return true;
   await sendEmail({ subject: 'Your Sight Seers day: ' + (total ? total + ' things to look at' : 'all quiet'), html });
   return true;
+}
+
+/* ---------- the weekly finance brief (the owner only) ---------- */
+async function sendFinance(ctx) {
+  const fin = require('./finance'), monday = new Date(ctx.now.getTime() - 5 * 3600000).getUTCDay() === 1;
+  if (!monday && !ctx.force) return false;
+  const key = 'finance:' + jamaicaDay(ctx.now);
+  if (ctx.sent.keys.has(key) && !ctx.dryRun) return false;
+  const receipts = await db.getCollection('receipts');
+  const b = fin.brief({ invoices: ctx.invoices, receipts, bookings: ctx.bookings, now: ctx.now });
+  if (ctx.dryRun) return { actions: b.actions.length };
+  const mail = fin.email(b);
+  const site = (process.env.SITE_URL || 'https://www.sightseerscaribbean.com').replace(/\/+$/, '');
+  mail.html += '<p data-admin-link style="margin:18px 0 0;font-family:sans-serif;font-size:13px;color:#555">Open invoices and receipts in <a href="' + site + '/manage" style="color:#d96f12;font-weight:bold">Admin</a>.</p>';
+  await markSent(ctx.sent, key, 'finance', BUSINESS_EMAIL);
+  await sendEmail({ subject: mail.subject, html: mail.html });
+  return { actions: b.actions.length };
 }
 
 /* ---------- a sample of one email, sent to the admin only, so the wording can be checked ---------- */

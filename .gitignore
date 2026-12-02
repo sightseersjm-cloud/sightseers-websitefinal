@@ -2,3 +2,6 @@ node_modules/
 
 # private team list (participant names), kept local only
 Summit-Challenge-Final-Teams.png
+
+# the finance agent's working reports (real figures), kept local only
+finance-reports/

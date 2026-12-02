@@ -54780,7 +54780,8 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
     ['arrival','Getting ready email','Three days before a confirmed trip: asks for arrival details and links the waiver.'],
     ['review','After the trip email','Two days after a confirmed trip ends: a thank-you and a request for a review.'],
     ['referrals','Referral rewards','When a friend a member invited finishes a first trip, both get Travel Points (set the amount below). Switched off, the invite link still works but nobody is paid.'],
-    ['digest','Morning summary to the team','One email each morning with new requests, calls, overdue and upcoming invoices, trips tomorrow and missing waivers. Mondays add last week\'s numbers.']
+    ['digest','Morning summary to the team','One email each morning with new requests, calls, overdue and upcoming invoices, trips tomorrow and missing waivers. Mondays add last week\'s numbers.'],
+    ['finance','Weekly finance brief to the owner','Every Monday: cash received (US$ and J$ kept separate), what is owed and how late, paid invoices with no receipt, confirmed bookings with no invoice and unsent drafts, with a short list of what to do. The first Monday of a month adds last month\'s close.']
   ];
   var KIND_OF={followup1:'followups',followup2:'followups',payment_soon:'payments',payment_due:'payments',payment_late:'payments',waiver_week:'waivers',waiver_last:'waivers',arrival:'arrival',review:'review'};
   function load(){return api('ops-auto').then(function(d){OP.data=d;OP.err='';}).catch(function(e){OP.err=e.message||'Could not load Automations.';if(!OP.data)OP.data={settings:{},templates:{},sent:[],optouts:[],replies:[],preview:null};});}
