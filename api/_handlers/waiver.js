@@ -151,7 +151,7 @@ function inviteEmail(title, link, note, firstName, opts) {
     '<p style="margin:22px 0 8px"><a href="' + link + '" style="display:inline-block;background:#ef8731;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:999px">Sign my waiver</a></p>' +
     '<p style="font-size:13px;color:#5b6b76">When you sign, a copy of your signed waiver is emailed to you. Questions? Just reply to this email.</p>' +
     '<p style="margin:0">The Sight Seers team</p>';
-  return { subject: 'Please sign your waiver: ' + title, html: trip.shell(opts.heading || 'Your waiver, please', body, ' ') };
+  return { subject: opts.subject || ('Please sign your waiver: ' + title), html: trip.shell(opts.heading || 'Your waiver, please', body, ' ') };
 }
 /* emails each person their own link to sign, skips anyone who already signed, and records every invite */
 async function sendInvites({ emails, event, tripSlug, tripTitle, note, sentBy, names, mailOpts, refs }) {

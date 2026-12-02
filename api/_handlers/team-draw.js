@@ -248,7 +248,7 @@ module.exports = async function handler(req, res) {
       interests.filter(i => i.tripSlug === 'the-summit-challenge' && i.status !== 'cancelled' && i.ref)
         .forEach(i => { const k = String(i.email || '').toLowerCase(); if (names[k] && !refs[k]) refs[k] = i.ref; });
       const out = await require('./waiver').sendInvites({ emails: Object.keys(names), event: 'summit', tripSlug: 'the-summit-challenge', tripTitle: ev.title,
-        note: 'The Summit Challenge is on Thursday 10 December, so please sign before then.', sentBy: 'Scheduled (Sunday 11 AM)', names, refs, mailOpts: { before: 'Summit Day', heading: 'Sign my waiver' } });
+        note: 'The Summit Challenge is on Thursday 10 December, so please sign before then.', sentBy: 'Scheduled (Sunday 11 AM)', names, refs, mailOpts: { before: 'Summit Day', heading: 'Summit Day waiver', subject: 'Your Summit Day waiver: please sign before Thursday' } });
       ev.waiverReport = out.map(o => ({ name: names[o.email], sent: o.sent, alreadySigned: o.alreadySigned }));
       const sv2 = Object.assign({}, ev); delete sv2.roster; await db.setDoc(evKey(ev.id), sv2);
       return res.status(200).json({ sent: out.filter(o => o.sent).length, alreadySigned: out.filter(o => o.alreadySigned).length, report: ev.waiverReport });
