@@ -424,7 +424,7 @@ async function summitTeamBlock(i, t) {
   if (slug !== 'the-summit-challenge' || (i.status !== 'confirmed' && i.status !== 'booked')) return '';
   let ev = null;
   try { ev = await db.getDoc('team-events/' + teamDraw.SUMMIT.id); } catch (e) { ev = null; }
-  return teamDraw.confirmationBlock(ev || Object.assign({ members: [] }, teamDraw.SUMMIT), i.email);
+  return teamDraw.confirmationBlock(ev || Object.assign({ members: [] }, teamDraw.SUMMIT), i.email, i.name);
 }
 async function interestStatusMails(i, t) {
   const c = INTEREST_COPY[i.status];

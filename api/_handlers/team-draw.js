@@ -234,6 +234,27 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const ev = await loadEvent(cleanId(q.event || T.SUMMIT.id));
     if (!ev) return res.status(404).json({ error: 'That team spin could not be found. Check the link with whoever sent it.' });
+    /* one-time: link Chereece's board place to her account (no email), then, once approved, send her team email */
+    if ((q.finalise === '2026-12-02-chereece-link' || q.finalise === '2026-12-02-chereece-email') && ev.id === T.SUMMIT.id) {
+      const m = (ev.members || []).find(x => String(x.name || '').toLowerCase().startsWith('chereece'));
+      if (!m) return res.status(404).json({ error: 'Chereece is not on the board.' });
+      if (q.finalise === '2026-12-02-chereece-link') {
+        if (!m.email) {
+          let list = []; try { list = await db.getCollection('club-interests'); } catch (e) {}
+          const i = list.find(x => x.tripSlug === 'the-summit-challenge' && x.status !== 'cancelled' && String(x.name || '').toLowerCase().startsWith('chereece'));
+          if (!i) return res.status(404).json({ error: 'No Summit sign-up for Chereece yet.' });
+          m.email = String(i.email).slice(0, 120); m.userId = String(i.userId || ('req-' + i.ref));
+          const sv = Object.assign({}, ev); delete sv.roster; await db.setDoc(evKey(ev.id), sv);
+        }
+        return res.status(200).json({ name: m.name, team: m.team, size: m.shirtSize || '', linked: !!m.email });
+      }
+      if (!m.email) return res.status(400).json({ error: 'Link her first.' });
+      if (m.teamEmailAt) return res.status(200).json({ already: true, sentAt: m.teamEmailAt });
+      m.teamEmailAt = new Date().toISOString(); const sv = Object.assign({}, ev); delete sv.roster; await db.setDoc(evKey(ev.id), sv);
+      const mail = teamFinalEmail(ev, m, false);
+      await sendEmail({ to: m.email, replyTo: 'info@sightseerscaribbean.com', subject: mail.subject, html: mail.html });
+      return res.status(200).json({ sent: true, to: m.name, team: m.team });
+    }
     /* one-time: the owner moved the Wild Card to the Orange Blaze (no email), then approves her update email */
     if ((q.finalise === '2026-12-01-wild-orange' || q.finalise === '2026-12-01-wild-orange-email') && ev.id === T.SUMMIT.id) {
       const m = (ev.members || []).find(x => x.team === 'wc');

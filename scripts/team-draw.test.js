@@ -116,5 +116,10 @@ ok(T.caps({ size: 8 }).wc === 0 && T.caps({ size: 9 }).wc === 1, 'Wild Card only
   [['Kurt','g'],['Romane','g'],['Rohane','g'],['Levene','g'],['Carole','o'],['Lowenfield','o'],['Allecia','o'],['Chereece','o'],['Natilda','wc']].forEach(([n,t],i)=>ev.members.push({ name: n, team: t, userId: 'u'+i }));
   for (let k = 0; k < 30; k++) { const r = T.balance(ev, { 7: 'o' }), st = T.teamStats(ev, r.assign);
     ok(r.assign[7] === 'o' && st.g.M === 2 && st.g.F === 2 && st.o.M === 2 && st.o.F === 2, 'Chereece stays on Orange and both teams are 2 and 2'); } }
+// someone placed by hand before their email was on file still gets their team in the confirmation
+{ const ev = Object.assign({ members: [{ name: 'Chereece Williams', team: 'o', shirtSize: 'M' }], wildTeam: 'o' }, T.SUMMIT);
+  const c = T.confirmationBlock(ev, 'c@x.com', 'Chereece Williams'), n = T.confirmationBlock(ev, 'z@x.com', 'Zed Other');
+  ok(/Orange Blaze/.test(c) && /Shirt size M/.test(c) && !/Spin for your team/.test(c), 'matched by name: shows her team, not the spin');
+  ok(/Spin for your team/.test(n), 'someone not on the board still gets the spin button'); }
 console.log(fails ? fails + ' failed' : 'team draw: all passed');
 process.exit(fails ? 1 : 0);

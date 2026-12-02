@@ -171,10 +171,13 @@ function setWildTeam(ev, team) {
 
 /* the line a Summit Challenge confirmation email carries: their team if they have spun, otherwise a way to spin */
 const SPIN_URL = 'https://www.sightseerscaribbean.com/team-draw';
-function confirmationBlock(ev, email) {
+function confirmationBlock(ev, email, name) {
   const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const key = String(email || '').trim().toLowerCase();
-  const m = ev && key ? (ev.members || []).find(x => String(x.email || '').toLowerCase() === key) : null;
+  const nm = String(name || '').trim().toLowerCase();
+  /* by email; or, for someone the owner placed by hand before their email was on file, by full name */
+  const m = ev ? ((key && (ev.members || []).find(x => String(x.email || '').toLowerCase() === key)) ||
+    (nm && (ev.members || []).find(x => !x.email && String(x.name || '').trim().toLowerCase() === nm)) || null) : null;
   const box = inner => '<div style="margin:18px 0;padding:16px 18px;border-radius:12px;background:#f4fbf6;border:1px solid #dde8df;font-family:sans-serif">' + inner + '</div>';
   const btn = (url, label) => '<a href="' + url + '" style="display:inline-block;margin-top:10px;background:#ef8731;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px">' + label + '</a>';
   if (m) {
