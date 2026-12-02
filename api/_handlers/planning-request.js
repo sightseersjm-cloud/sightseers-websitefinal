@@ -61,6 +61,7 @@ module.exports = async function handler(req, res) {
       createdAt: new Date().toISOString()
     };
     await db.addToCollection(COLLECTION, rec);
+    await require('../_lib/estimate').notifyOwner('planning', rec, { ref: rec.ref, label: 'Custom trip request', rows: [['Reference', rec.ref], ['Name', rec.name], ['Email', rec.email]] });
 
     const url = payUrl(rec);
     const rows = [['Reference', rec.ref], ['Name', rec.name], ['Email', rec.email], ['Phone / WhatsApp', rec.phone], ['Sent from', SOURCES[rec.source]]];

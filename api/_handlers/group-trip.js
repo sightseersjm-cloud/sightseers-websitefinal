@@ -71,6 +71,11 @@ function record(kind, refPrefix, p, b, extra) {
   }, extra || {});
 }
 
+const estimate = require('../_lib/estimate');
+function estimateOwner(rec) {
+  return estimate.notifyOwner('group-trip', rec, { ref: rec.ref, label: 'Group trip builder' + (rec.audience ? ' (' + (trip.AUDIENCES[rec.audience] || rec.audience) + ')' : ''), rows: [['Reference', rec.ref], ['Name', rec.contact.name], ['Email', rec.contact.email], ['Travel date', (rec.prefs && rec.prefs.month) || 'Not given']] });
+}
+
 async function notify(rec, { subject, heading, guestIntro, bizIntro, extraRows }) {
   const summary = trip.summaryTable(rec.quote);
   const rows = trip.tripRows(rec).concat(extraRows || []);
@@ -116,6 +121,7 @@ module.exports = async function handler(req, res) {
 
       const rec = record('group-trip', 'GT', p, b, { status: 'deposit-pending', deposit: p.q.deposit });
       try { await db.addToCollection('group-trips', rec); } catch (e) { console.error('group-trip save error:', e && e.message); }
+      await estimateOwner(rec);
 
       const origin = safeOrigin(req.headers);
       const params = {
@@ -150,6 +156,7 @@ module.exports = async function handler(req, res) {
       if (p.error) return res.status(400).json({ error: p.error });
       const rec = record('preferences', 'PR', p, b, { status: 'saved' });
       await db.addToCollection('trip-preferences', rec);
+      await estimateOwner(rec);
       await notify(rec, {
         subject: 'Your trip preferences are saved: ' + rec.ref,
         heading: 'Preferences saved',
@@ -171,6 +178,7 @@ module.exports = async function handler(req, res) {
       };
       const rec = record('consult', 'CN', p, b, { status: 'new', consult });
       await db.addToCollection('trip-consultations', rec);
+      await estimateOwner(rec);
       const extraRows = [['Preferred contact', consult.channel], ['Best times', consult.when], ['What they want to discuss', consult.notes]];
       await notify(rec, {
         subject: 'Your consultation request: ' + rec.ref,

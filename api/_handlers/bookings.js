@@ -77,6 +77,8 @@ module.exports = async function handler(req, res) {
         };
 
         await db.addToCollection('bookings', booking);
+        /* the owner gets a meeting estimate for a group booking; never blocks the booking */
+        if (Number(booking.guests) >= 5) await require('../_lib/estimate').notifyOwner('booking', booking, { ref: 'Booking', label: booking.tourName || booking.stayName || 'Booking', rows: [['Name', booking.name], ['Email', booking.email], ['Dates', [booking.date || booking.checkIn, booking.endDate || booking.checkOut].filter(Boolean).join(' to ') || 'Not given']] });
         if (booking.callConsent) { try { await require('./ai-calls').enqueueFromBooking(booking); } catch (e) { console.error('ai call queue', e && e.message); } }
         const isStay = booking.type === 'stay';
         await sendEmail({
