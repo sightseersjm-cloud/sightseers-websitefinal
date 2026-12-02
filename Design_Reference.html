@@ -14976,8 +14976,7 @@ body.theme-night #p-flagship-programs{
         <div class="wv-f"><label for="wvEmail2">Confirm email *</label><input class="wv-in" id="wvEmail2" type="email" autocomplete="off"></div>
       </div>
       <div class="wv-grid" id="wvApparel" hidden>
-        <div class="wv-f"><label for="wvTeam">Team</label><select class="wv-in" id="wvTeam"><option value="">Select</option><option>Team Green</option><option>Team Orange</option></select></div>
-        <div class="wv-f"><label for="wvSize">Shirt size</label><select class="wv-in" id="wvSize"><option value="">Select</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select></div>
+        <div class="wv-f"><label for="wvTeam">Team</label><select class="wv-in" id="wvTeam"><option value="">Select</option><option>Green Giants</option><option>Orange Blaze</option></select></div>
       </div>
       <div class="wv-eyebrow" style="margin-top:8px">Emergency contact</div>
       <div class="wv-grid" style="margin-top:8px">
@@ -44644,7 +44643,7 @@ window.WAIVER={"version":"draft-2","status":"Draft wording written by Claude, no
 
   function data(){
     var d={event:ev(),ref:$('wvRef').value.trim().toUpperCase(),company:$('wvCompany').value.trim(),name:$('wvName').value.trim(),dob:$('wvDob').value,phone:$('wvPhone').value.trim(),
-      email:$('wvEmail').value.trim(),team:$('wvTeam').value,size:$('wvSize').value,ec:{name:$('wvEcName').value.trim(),rel:$('wvEcRel').value.trim(),phone:$('wvEcPhone').value.trim()},
+      email:$('wvEmail').value.trim(),team:$('wvTeam').value,ec:{name:$('wvEcName').value.trim(),rel:$('wvEcRel').value.trim(),phone:$('wvEcPhone').value.trim()},
       med:[],medDetails:[],photoNo:$('wvPhoto').checked,printed:$('wvPrinted').value.trim()};
     for(var i=0;i<W.medical.length;i++){ var c=document.querySelector('input[name="wvm'+i+'"]:checked'); d.med.push(c?c.value:''); d.medDetails.push(c&&c.value==='Yes'?($('wvmd'+i).value||'').trim():''); }
     return d;
@@ -44668,7 +44667,7 @@ window.WAIVER={"version":"draft-2","status":"Draft wording written by Claude, no
     band();
     h2('Participant'); k=0;
     kv('Full name',d.name); kv('Date of birth',d.dob); kv('Phone',d.phone); kv('Email',d.email); kv('Activity',d.event.label); kv('Booking reference',d.ref); kv('Company or team',d.company);
-    if(d.event.apparel){ kv('Team',d.team); kv('Shirt size',d.size); }
+    if(d.event.apparel){ kv('Team',d.team); }
     kv('Emergency contact',(d.ec.name+(d.ec.rel?' ('+d.ec.rel+')':'')+(d.ec.phone?' · '+d.ec.phone:'')).trim());
     h2('Medical information'); k=0;
     for(var i=0;i<W.medical.length;i++){ para((i+1)+'. '+W.medical[i]); y-=2; para('Answer: '+d.med[i],true); if(d.med[i]==='Yes'){ y-=2; para('Details: '+d.medDetails[i]); } }
