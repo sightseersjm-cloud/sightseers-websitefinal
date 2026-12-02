@@ -141,19 +141,20 @@ module.exports = async function handler(req, res) {
 
 /* Type one or more email addresses and we send each a personal link to sign. Used for people who have not signed from their Travel Club dashboard. */
 /* the invite email, in the Sight Seers design */
-function inviteEmail(title, link, note, firstName) {
+function inviteEmail(title, link, note, firstName, opts) {
+  opts = opts || {};
   const trip = require('../_lib/trip'), e = escapeHtml;
   const body =
     '<p>Hi ' + e(firstName || 'there') + ',</p>' +
-    '<p>Before you join <b>' + e(title) + '</b>, we need your signed participant waiver. It takes about five minutes and you can do it on your phone.</p>' +
+    '<p>' + (opts.before ? 'Before ' + e(opts.before) + ', we need' : 'Before you join <b>' + e(title) + '</b>, we need') + ' your signed participant waiver. It takes about five minutes and you can do it on your phone.</p>' +
     (note ? '<p>' + e(note) + '</p>' : '') +
     '<p style="margin:22px 0 8px"><a href="' + link + '" style="display:inline-block;background:#ef8731;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:999px">Sign my waiver</a></p>' +
     '<p style="font-size:13px;color:#5b6b76">When you sign, a copy of your signed waiver is emailed to you. Questions? Just reply to this email.</p>' +
     '<p style="margin:0">The Sight Seers team</p>';
-  return { subject: 'Please sign your waiver: ' + title, html: trip.shell('Your waiver, please', body, ' ') };
+  return { subject: 'Please sign your waiver: ' + title, html: trip.shell(opts.heading || 'Your waiver, please', body, ' ') };
 }
 /* emails each person their own link to sign, skips anyone who already signed, and records every invite */
-async function sendInvites({ emails, event, tripSlug, tripTitle, note, sentBy, names }) {
+async function sendInvites({ emails, event, tripSlug, tripTitle, note, sentBy, names, mailOpts }) {
   const ev = WAIVER.events.find(x => x.id === event) || WAIVER.events.find(x => x.id === 'general');
   const signedAll = await db.getCollection('signed-waivers');
   const out = [];
@@ -162,7 +163,7 @@ async function sendInvites({ emails, event, tripSlug, tripTitle, note, sentBy, n
     let sentOk = false;
     if (!done) {
       const qs = 'event=' + encodeURIComponent(event) + (tripSlug ? '&trip=' + encodeURIComponent(tripSlug) : '') + '&email=' + encodeURIComponent(email);
-      const mail = inviteEmail(tripTitle || ev.label, SITE() + '/waiver?' + qs, note, names && names[email]);
+      const mail = inviteEmail(tripTitle || ev.label, SITE() + '/waiver?' + qs, note, names && names[email], mailOpts);
       const r = await sendEmail({ to: email, replyTo: 'info@sightseerscaribbean.com', subject: mail.subject, html: mail.html });
       sentOk = !!(r && r.ok);
     }
