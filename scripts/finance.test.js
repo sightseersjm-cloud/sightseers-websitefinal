@@ -39,7 +39,7 @@ ok(b.notInvoiced.length === 1 && b.notInvoiced[0].name === 'Jo', 'a confirmed bo
 ok(b.close && b.close.month === 'November 2026' && b.close.cash.USD === 300 && b.close.invoicedCount === 2, 'the first Monday closes last month');
 ok(b.actions.length === 5, 'five actions: 60+ days, reminders, receipts, drafts, leaks (' + b.actions.length + ')');
 const m = fin.email(b);
-ok(/November 2026 close/.test(m.subject) && /5 to action/.test(m.subject), 'the subject says the close and the count');
+ok(/^Jake's November 2026 close/.test(m.subject) && /5 to action/.test(m.subject), 'the subject says the close and the count');
 ok(/J\$50,000/.test(m.html) && /US\$1,750\.00/.test(m.html), 'currencies are shown apart, in full');
 
 // an ordinary Monday with everything in order

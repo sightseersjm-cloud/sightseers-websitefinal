@@ -111,7 +111,9 @@ function email(b) {
     row('Invoiced', money(b.close.invoiced) + ' (' + b.close.invoicedCount + ')'), row('Owed now', money(b.close.owedAtClose))]);
   body += '<p style="margin:22px 0 0;font-size:12px;color:#8a99a3">US$ and J$ are totalled separately and never converted. Figures come from the invoices and receipts in Admin.</p>';
   const subject = (b.close ? b.close.month + ' close and weekly finance brief' : 'Weekly finance brief') + (b.actions.length ? ': ' + b.actions.length + ' to action' : ': all reconciled');
-  return { subject, html: trip.shell('Finance brief', body, ' ') };
+  /* signed by Jake, the name the owner gave the finance assistant (an AI assistant, not a licensed accountant) */
+  const sign = '<p style="margin:18px 0 0;font-size:13px;color:#5a6b78">Jake, Sight Seers Finance<br><span style="font-size:11px">Jake is an AI finance assistant, not a licensed accountant. Tax and filing questions go to your accountant.</span></p>';
+  return { subject: 'Jake\'s ' + subject.replace(/^Weekly/, 'weekly'), html: trip.shell('Your finance brief from Jake', body + sign, ' ') };
 }
 
 module.exports = { brief, email };
