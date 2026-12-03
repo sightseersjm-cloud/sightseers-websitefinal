@@ -293,6 +293,13 @@ module.exports = async function handler(req, res) {
       await db.addToCollection('club-interests', rec);
       return res.status(200).json({ added: true, ref: rec.ref, name: rec.name, team: m.team });
     }
+    /* one-time: the owner asked for no more countdown emails for the Summit */
+    if (q.finalise === '2026-12-03-summit-no-countdown' && ev.id === T.SUMMIT.id) {
+      const t = (await db.getCollection('club-trips')).find(x => x.slug === 'the-summit-challenge');
+      if (!t) return res.status(404).json({ error: 'Summit trip not found.' });
+      if (!t.noReminders) await db.updateInCollection('club-trips', t.id, { noReminders: true, noRemindersAt: new Date().toISOString() });
+      return res.status(200).json({ trip: t.title, noReminders: true });
+    }
     /* one-time: the owner moved the Wild Card to the Orange Blaze (no email), then approves her update email */
     if ((q.finalise === '2026-12-01-wild-orange' || q.finalise === '2026-12-01-wild-orange-email') && ev.id === T.SUMMIT.id) {
       const m = (ev.members || []).find(x => x.team === 'wc');

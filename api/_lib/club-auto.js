@@ -176,7 +176,7 @@ async function runDaily(opts) {
   if (on('reminders')) {
     for (const t of trips.filter(x => x.status === 'open' || x.status === 'full' || x.status === 'closed')) {
       const days = daysUntil(t.startDate, now), n = milestoneFor(days);
-      if (n == null) continue;
+      if (n == null || t.noReminders) continue;   /* the owner can stop countdown emails for one trip */
       for (const i of interests.filter(x => x.tripId === t.id && (x.status === 'confirmed' || x.status === 'booked') && x.email)) {
         const sent = i.remSent || {};
         if (sent[n]) continue;
