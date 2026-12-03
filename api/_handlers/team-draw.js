@@ -274,6 +274,25 @@ module.exports = async function handler(req, res) {
       await sendEmail({ to: m.email, replyTo: 'info@sightseerscaribbean.com', subject: mail.subject, html: mail.html });
       return res.status(200).json({ sent: true, to: m.name, team: m.team });
     }
+    /* one-time: Levene spun for a team but never joined the Summit trip, so the owner asked for his confirmed sign-up (no email) */
+    if (q.finalise === '2026-12-03-levene-signup' && ev.id === T.SUMMIT.id) {
+      const m = (ev.members || []).find(x => String(x.name || '').toLowerCase().startsWith('levene'));
+      if (!m || !m.email) return res.status(404).json({ error: 'Levene is not on the board with an email.' });
+      const list = await db.getCollection('club-interests');
+      const have = list.find(x => x.tripSlug === 'the-summit-challenge' && x.status !== 'cancelled' && String(x.email || '').toLowerCase() === String(m.email).toLowerCase());
+      if (have) return res.status(200).json({ already: true, ref: have.ref, name: have.name });
+      const t = (await db.getCollection('club-trips')).find(x => x.slug === 'the-summit-challenge');
+      if (!t) return res.status(404).json({ error: 'Summit trip not found.' });
+      const now = new Date().toISOString();
+      const rec = {
+        id: auth.uid(), ref: require('../_lib/trip').ref('TC'), kind: 'trip', tripId: t.id, tripSlug: t.slug, tripTitle: t.title,
+        name: m.name, email: String(m.email).toLowerCase(), phone: '', partySize: 1, guests: [], message: '', source: 'owner-added', shareContact: false,
+        passportCountry: '', passportExpiry: '', userId: m.userId || null,
+        status: 'confirmed', confirmedAt: now, confirmMailPending: false, note: 'Added by the owner: placed on the team board without a trip sign-up', createdAt: now
+      };
+      await db.addToCollection('club-interests', rec);
+      return res.status(200).json({ added: true, ref: rec.ref, name: rec.name, team: m.team });
+    }
     /* one-time: the owner moved the Wild Card to the Orange Blaze (no email), then approves her update email */
     if ((q.finalise === '2026-12-01-wild-orange' || q.finalise === '2026-12-01-wild-orange-email') && ev.id === T.SUMMIT.id) {
       const m = (ev.members || []).find(x => x.team === 'wc');
