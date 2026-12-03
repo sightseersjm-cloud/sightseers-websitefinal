@@ -5,8 +5,8 @@ const RATES_CHECKED = '2 December 2026';
 
 // unit: person | vehicle | raft (2 guests) | group
 const RATES = [
-  { key: 'transfer10', title: 'Airport transfer MBJ to Ocho Rios, van up to 10 (round trip)', cost: 275, unit: 'transfer' },
-  { key: 'transfer6', title: 'Airport transfer MBJ to Ocho Rios, van up to 6 (round trip)', cost: 175, unit: 'transfer' },
+  { key: 'transfer10', title: 'Airport transfer MBJ to Ocho Rios, van up to 10, one way', cost: 275, unit: 'transfer' },
+  { key: 'transfer6', title: 'Airport transfer MBJ to Ocho Rios, van up to 6, one way', cost: 175, unit: 'transfer' },
   { key: 'driver', title: 'Driver-guide, 6-hour tour day (vehicle up to 6)', cost: 330, unit: 'driver' },
   { key: 'guideTip', title: 'Guide tips', cost: 20, unit: 'driver' },
   { key: 'raftTip', title: 'Raft captain tips', cost: 15, unit: 'raftTip' },
@@ -61,24 +61,35 @@ function fromInquiry(kind, x) {
   x = x || {};
   if (kind === 'booking') {
     const days = daysBetween(x.date || x.checkIn, x.endDate || x.checkOut);
-    return { country: 'Jamaica', guests: Number(x.guests) || 1, days, text: [x.tourName, x.stayName, x.notes].join(' '), budget: 0, label: x.tourName || x.stayName || 'Booking', flagshipHint: '' };
+    return { country: 'Jamaica', baseText: [x.stayName, x.notes].join(' '), guests: Number(x.guests) || 1, days, text: [x.tourName, x.stayName, x.notes].join(' '), budget: 0, label: x.tourName || x.stayName || 'Booking', flagshipHint: '' };
   }
   if (kind === 'group-trip') {
     const p = x.prefs || {};
-    return { country: x.country || 'Jamaica', guestSaw: x.quote && x.quote.subtotal ? { total: x.quote.subtotal, perPerson: x.quote.perPerson } : null, guests: Number(x.guests) || 1, days: 0, text: [(x.items || []).join(' '), (p.interests || []).join(' '), p.notes].join(' '), budget: firstNumber(p.budget), label: 'Group trip builder', flagshipHint: x.audience === 'mba' ? 'MBA' : '' };
+    return { country: x.country || 'Jamaica', baseText: p.notes || '', guestSaw: x.quote && x.quote.subtotal ? { total: x.quote.subtotal, perPerson: x.quote.perPerson } : null, guests: Number(x.guests) || 1, days: 0, text: [(x.items || []).join(' '), (p.interests || []).join(' '), p.notes].join(' '), budget: firstNumber(p.budget), label: 'Group trip builder', flagshipHint: x.audience === 'mba' ? 'MBA' : '' };
   }
   // planning request: a free-text summary
   const f = fields(x.summary);
   const guests = firstNumber(f['guests'] || f['number of travelers']) || 1;
   const days = daysBetween(f['start date'] || f['arrival date'], f['end date'] || f['return date']) || firstNumber(f['length of trip']);
   const text = [f['package'], f['experience type'], f['add-ons'], f['excursions in mind'], f['what are you seeking for your trip?'], f['notes'], f['additional requests / information'], f['do you require transportation?']].join(' ');
-  return { country: f['destination'] || 'Jamaica', guests, days, text, budget: firstNumber(f['budget']), label: f['package'] || f['experience type'] || 'Custom trip request', flagshipHint: [f['package'], f['experience type']].join(' ') };
+  return { country: f['destination'] || 'Jamaica', baseText: [f['desired pickup location'], f['housing accommodations'], f['destination']].join(' '), guests, days, text, budget: firstNumber(f['budget']), label: f['package'] || f['experience type'] || 'Custom trip request', flagshipHint: [f['package'], f['experience type']].join(' ') };
 }
 
-/* The estimate. overrides: { key: cost } from the private partner-rates doc. */
+// where the group stays decides the airport route; Ocho Rios unless the inquiry says otherwise
+const AREAS = [['Negril', /negril|seven mile/i], ['Montego Bay', /montego|mobay|rose hall|falmouth|sangster/i], ['Kingston', /kingston|blue mountain|norman manley/i], ['Ocho Rios', /ocho rios|ochi|st\.? ann|runaway bay/i]];
+function areaOf(text) {
+  const t = String(text || '');
+  if (AREAS[3][1].test(t)) return 'Ocho Rios';
+  const a = AREAS.find(x => x[1].test(t));
+  return a ? a[0] : 'Ocho Rios';
+}
+
+/* The estimate. overrides: private partner rates, { key: cost } or { key: { cost, seats, title } }.
+   Transfer keys can name the stay area, e.g. 'transfer6:Negril'. */
 function build(inq, overrides) {
   const ov = overrides || {};
-  const rate = k => { const r = RATES.find(x => x.key === k); return Object.assign({}, r, ov[k] != null && Number(ov[k]) >= 0 ? { cost: Number(ov[k]), partner: true } : {}); };
+  const pick = k => { const o = ov[k]; if (o == null) return null; const c = typeof o === 'object' ? Number(o.cost) : Number(o); return c >= 0 ? Object.assign({ cost: c, partner: true }, typeof o === 'object' ? { seats: o.seats, title: o.title } : {}) : null; };
+  const rate = k => { const base = RATES.find(x => x.key === k.split(':')[0]) || {}; const o = pick(k); return Object.assign({}, base, o ? Object.fromEntries(Object.entries(o).filter(e => e[1] !== undefined)) : {}); };
   const g = Math.max(1, Math.round(inq.guests || 1));
   const days = Math.min(21, Math.max(1, Math.round(inq.days || 4)));
   const daysAssumed = !(inq.days > 0);
@@ -93,9 +104,15 @@ function build(inq, overrides) {
   const lines = [];
   const add = (k, qty, qtyLabel) => { const r = rate(k); lines.push({ key: k, title: r.title, unitCost: r.cost, qty, qtyLabel, amount: r2(r.cost * qty), partner: !!r.partner }); };
 
-  const v = vans(g);
-  if (v.ten) add('transfer10', v.ten * 2, v.ten + ' van' + (v.ten > 1 ? 's' : '') + ' × 2 ways');
-  if (v.six) add('transfer6', v.six * 2, '1 van × 2 ways');
+  // airport transfers: the stay area's own route when a rate is saved for it, otherwise MBJ to Ocho Rios
+  const area = areaOf(inq.baseText);
+  const k6 = pick('transfer6:' + area) ? 'transfer6:' + area : 'transfer6';
+  /* a 10-seat van only when the same source prices it: with a rate book that lists 6-seaters only, the group goes in 6-seaters */
+  const k10 = pick('transfer10:' + area) ? 'transfer10:' + area : (pick(k6) ? (pick('transfer10') ? 'transfer10' : null) : 'transfer10');
+  const routeTitle = (k, seats) => { const o = pick(k); return o && o.title ? o.title : 'Airport transfer MBJ to ' + (k.indexOf(':') > 0 ? area : 'Ocho Rios') + ', van up to ' + seats + ', one way'; };
+  const addT = (k, n, seats) => { const r = rate(k); lines.push({ key: k, title: routeTitle(k, seats), unitCost: r.cost, qty: n * 2, qtyLabel: n + ' van' + (n > 1 ? 's' : '') + ' × 2 ways', amount: r2(r.cost * n * 2), partner: !!r.partner }); };
+  if (k10) { const v = vans(g); if (v.ten) addT(k10, v.ten, 10); if (v.six) addT(k6, v.six, 6); }
+  else addT(k6, Math.ceil(g / 6), 6);
 
   const rafts = Math.ceil(g / 2);
   let raftCount = 0;
@@ -106,8 +123,9 @@ function build(inq, overrides) {
   });
   // ground days: one driver-guide per 6 guests for each day with a land tour (a catamaran day needs a transfer, not a full day)
   const landDays = Math.min(days, Math.max(1, picked.filter(k => k !== 'clubArrive' && k !== 'clubDepart').length));
-  const drivers = Math.ceil(g / 6);
-  add('driver', drivers * landDays, drivers + ' driver' + (drivers > 1 ? 's' : '') + ' × ' + landDays + ' day' + (landDays > 1 ? 's' : ''));
+  const seats = Number(rate('driver').seats) || 6;
+  const drivers = Math.ceil(g / seats);
+  add('driver', drivers * landDays, drivers + ' vehicle' + (drivers > 1 ? 's' : '') + ' × ' + landDays + ' day' + (landDays > 1 ? 's' : ''));
   add('guideTip', drivers * landDays, drivers * landDays + ' guide-days');
   if (raftCount) add('raftTip', raftCount, raftCount + ' rafts');
 
@@ -131,7 +149,7 @@ function build(inq, overrides) {
 
   return {
     guests: g, days, daysAssumed, starter, flagship, lines, cost, costPerPerson: r2(cost / g),
-    country: inq.country || 'Jamaica', guestSaw: inq.guestSaw || null,
+    country: inq.country || 'Jamaica', guestSaw: inq.guestSaw || null, area,
     tiers, recommended: rec, plan, leaderFree, budgetFit, missing,
     cardNote: 'Card payments: add ' + (CARD_PCT * 100).toFixed(1) + '% + US$' + CARD_FIXED.toFixed(2) + ' per charge on top, so each payment nets in full.',
     ratesChecked: RATES_CHECKED,
@@ -141,8 +159,13 @@ function build(inq, overrides) {
 
 function isJamaica(c) { return !c || /jamaica|ocho rios|montego|negril|kingston|not sure|any/i.test(String(c)); }
 
+/* private rates: the owner's rate book, kept in the PARTNER_RATES setting on the host (never in code), then any saved in storage */
 async function load(db) {
-  try { const d = await db.getDoc('partner-rates'); return (d && d.rates) || {}; } catch (e) { return {}; }
+  let env = {};
+  try { env = JSON.parse(process.env.PARTNER_RATES || '{}') || {}; } catch (e) { console.error('PARTNER_RATES is not valid JSON'); }
+  let doc = {};
+  try { const d = await db.getDoc('partner-rates'); doc = (d && d.rates) || {}; } catch (e) { /* optional */ }
+  return Object.assign({}, env, doc);
 }
 
 /* Owner email */
@@ -168,7 +191,7 @@ function email(e, meta, trip) {
   }
   const body = `
     <p style="font-size:15px;margin:0 0 6px"><b>Quote ${$(r.perPerson)} per person</b> (${$(r.total)} for ${e.guests}). It costs us about ${$(e.costPerPerson)} per person, so you keep about ${$(r.profit)}.</p>
-    <p style="font-size:13px;color:#5a6b78;margin:0 0 14px">${esc(meta.label)} · ${e.guests} guests · ${e.days} days${e.flagship ? ' · flagship pricing' : ''}${e.starter ? ' · no activities named yet, so priced on a starter itinerary (Dunn\'s River, catamaran with lunch, Blue Hole)' : ''}</p>
+    <p style="font-size:13px;color:#5a6b78;margin:0 0 14px">${esc(meta.label)} · ${e.guests} guests · ${e.days} days · staying in ${esc(e.area || 'Ocho Rios')}${e.flagship ? ' · flagship pricing' : ''}${e.starter ? ' · no activities named yet, so priced on a starter itinerary (Dunn\'s River, catamaran with lunch, Blue Hole)' : ''}</p>
     ${trip.detailTable(meta.rows || [])}
     <h3 style="color:#063a63;margin:16px 0 6px;font-size:16px">What to charge</h3>
     <table style="border-collapse:collapse;width:100%"><tr style="color:#5a6b78;font-size:12px"><td style="${td}"></td><td style="${td};text-align:right">Per person</td><td style="${td};text-align:right">Group total</td><td style="${td};text-align:right">Profit</td></tr>${tierRows}</table>
@@ -182,7 +205,7 @@ function email(e, meta, trip) {
       <li>${esc(e.cardNote)}</li>
       <li>Supplier deposits go out from the 30% deposit, so cash stays ahead of costs.</li>
     </ul>
-    <p style="font-size:12px;color:#5a6b78;margin-top:14px"><b>Not included:</b> ${e.missing.map(esc).join('; ')}.<br>${e.partnerRates ? 'Uses your saved partner rates where marked; other lines' : 'All lines'} use public prices checked online on ${esc(e.ratesChecked)}. Treat this as a planning estimate, not a supplier quote.</p>`;
+    <p style="font-size:12px;color:#5a6b78;margin-top:14px"><b>Not included:</b> ${e.missing.map(esc).join('; ')}.<br>${e.partnerRates ? 'Lines marked "partner rate" are from your rate book, with its 30% taken off to show your cost. Other lines' : 'All lines'} use public prices checked online on ${esc(e.ratesChecked)}. Treat this as a planning estimate, not a supplier quote.</p>`;
   return {
     subject: '[' + meta.ref + '] Estimate for meeting: ' + e.guests + ' guests, quote ' + $(r.perPerson) + ' pp',
     html: trip.shell('Estimate for your meeting', body, 'For Sight Seers only. Do not forward to the guest.')
@@ -207,4 +230,4 @@ async function notifyOwner(kind, record, meta) {
   }
 }
 
-module.exports = { RATES, MARGIN, RATES_CHECKED, build, fromInquiry, email, notifyOwner, vans, isJamaica };
+module.exports = { RATES, MARGIN, RATES_CHECKED, build, fromInquiry, email, notifyOwner, vans, isJamaica, areaOf, load };

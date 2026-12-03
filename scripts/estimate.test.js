@@ -30,6 +30,20 @@ ok(b.starter && b.daysAssumed && !b.flagship && b.recommended.margin === 0.30 &&
 const p = est.build(inq, { dunns: 18 });
 ok(p.lines.find(l => l.key === 'dunns').unitCost === 18 && p.partnerRates && p.cost < e.cost, 'partner rates override');
 
+// a rate book: routes by stay area, and a bigger day vehicle (made-up numbers, not real rates)
+const book = { 'transfer6:Negril': 111, 'transfer6:Ocho Rios': 99, driver: { cost: 77, seats: 12, title: 'Van with driver, full day' } };
+ok(est.areaOf('Villa in Negril') === 'Negril' && est.areaOf('') === 'Ocho Rios' && est.areaOf('Negril day, staying Ocho Rios') === 'Ocho Rios', 'stay area');
+const n = est.build({ guests: 12, days: 3, text: "Rick's Cafe", baseText: 'Hotel in Negril' }, book);
+const nt = n.lines.filter(l => /^transfer/.test(l.key));
+ok(nt.length === 1 && nt[0].key === 'transfer6:Negril' && nt[0].qty === 4 && nt[0].amount === 444 && /Negril/.test(nt[0].title), 'Negril: two 6-seat vans each way at the book rate');
+const dv = n.lines.find(l => l.key === 'driver');
+ok(dv.unitCost === 77 && dv.qty === 1 && dv.title === 'Van with driver, full day', 'one 12-seat van for 12 guests');
+const o = est.build({ guests: 8, days: 2, text: "Dunn's River", baseText: '' }, book);
+ok(!o.lines.some(l => l.key === 'transfer10') && o.lines.find(l => l.key === 'transfer6:Ocho Rios').qty === 4 && o.area === 'Ocho Rios', 'with a book of 6-seaters, 8 guests take two 6-seat vans');
+ok(est.build({ guests: 8, days: 2, text: 'x' }).lines.some(l => l.key === 'transfer10'), 'without a book, the public 10-seat van');
+process.env.PARTNER_RATES = JSON.stringify({ dunns: 5 });
+est.load({ getDoc: async () => ({ rates: { bluehole: 6 } }) }).then(r => ok(r.dunns === 5 && r.bluehole === 6, 'private rates from the host setting and storage'));
+
 // group trip builder: Jamaica only, and the owner sees what the guest was shown
 const gt = est.fromInquiry('group-trip', { country: 'Jamaica', guests: 10, items: ['ATV, River Rafting & Blue Hole Combo'], audience: 'mba', quote: { subtotal: 4000, perPerson: 400 }, prefs: { budget: '9000' } });
 const g = est.build(gt);
