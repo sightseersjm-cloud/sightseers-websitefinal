@@ -51970,12 +51970,14 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
       {id:'ops',t:'Automations',show:function(){return S.user&&S.user.role==='admin';}},
       {id:'reviews',t:'Reviews',show:function(){return S.user&&S.user.role==='admin';}},
       {id:'visitors',t:'Visitors',show:function(){return S.user&&S.user.role==='admin';}}]},
+    {h:'Leadership',items:[
+      {id:'leadership',t:'Leadership team and approvals',show:function(){return isOwner();}}]},
     {h:'Settings',items:[
       {id:'backup',t:'Backup and site check',show:function(){return isOwner();}},
       {id:'team',t:'Team and access',show:function(){return isOwner();}},
       {id:'me',t:'My sign-in',show:function(){return true;}}]}
   ];
-  var TITLES={home:'Home',live:'Edit on the page',pages:'Pages and sections',photos:'Photo library',catalog:'Tours and experiences',packages:'Destination packages',stays:'Villas and stays',yachts:'Yacht charters',transfers:'Transfers',gallery:'Island Memories',blog:'Blog',trips:'Trips and Travel Club',inbox:'Enquiries and bookings',codes:'Leaders applications',invoices:'Invoices',receipts:'Receipts',aicalls:'AI calls',ops:'Automations',reviews:'Reviews',waivers:'Waivers',visitors:'Visitors',backup:'Backup and site check',team:'Team and access',me:'My sign-in'};
+  var TITLES={leadership:'Leadership team and approvals',home:'Home',live:'Edit on the page',pages:'Pages and sections',photos:'Photo library',catalog:'Tours and experiences',packages:'Destination packages',stays:'Villas and stays',yachts:'Yacht charters',transfers:'Transfers',gallery:'Island Memories',blog:'Blog',trips:'Trips and Travel Club',inbox:'Enquiries and bookings',codes:'Leaders applications',invoices:'Invoices',receipts:'Receipts',aicalls:'AI calls',ops:'Automations',reviews:'Reviews',waivers:'Waivers',visitors:'Visitors',backup:'Backup and site check',team:'Team and access',me:'My sign-in'};
   function viewApp(){
     var nav='';
     NAV.forEach(function(g){
@@ -54782,7 +54784,8 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
     ['referrals','Referral rewards','When a friend a member invited finishes a first trip, both get Travel Points (set the amount below). Switched off, the invite link still works but nobody is paid.'],
     ['digest','Morning summary to the team','One email each morning with new requests, calls, overdue and upcoming invoices, trips tomorrow and missing waivers. Mondays add last week\'s numbers.'],
     ['finance','Weekly finance brief to the owner','Every Monday: cash received (US$ and J$ kept separate), what is owed and how late, paid invoices with no receipt, confirmed bookings with no invoice and unsent drafts, with a short list of what to do. The first Monday of a month adds last month\'s close.'],
-    ['security','Weekly security brief to the owner','Every Monday: who can get into Admin and whether two-step sign-in is on, wrong passwords and lockouts on team accounts, sign-ins from a new country, new team accounts, and whether the website safety settings are in place. Nothing is changed automatically.']
+    ['security','Weekly security brief to the owner','Every Monday: who can get into Admin and whether two-step sign-in is on, wrong passwords and lockouts on team accounts, sign-ins from a new country, new team accounts, and whether the website safety settings are in place. Nothing is changed automatically.'],
+    ['leadership','Weekly leadership brief to the CEO','Every Monday: the C-suite\'s numbers (sales, marketing, operations, guest experience and strategy) and their proposals for the week. Each proposal waits in Admin, Leadership, for you to approve, decline or ask for changes. Nothing is done automatically.']
   ];
   var KIND_OF={followup1:'followups',followup2:'followups',payment_soon:'payments',payment_due:'payments',payment_late:'payments',waiver_week:'waivers',waiver_last:'waivers',arrival:'arrival',review:'review'};
   function load(){return api('ops-auto').then(function(d){OP.data=d;OP.err='';}).catch(function(e){OP.err=e.message||'Could not load Automations.';if(!OP.data)OP.data={settings:{},templates:{},sent:[],optouts:[],replies:[],preview:null};});}
@@ -54854,6 +54857,88 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
     if(d.opGive){run(b,'opMsg4',function(){return api('member',{action:'adjust',email:document.getElementById('opGe').value,points:document.getElementById('opGp').value,note:document.getElementById('opGn').value}).then(function(r){msg('opMsg4',(r.name||'The member')+' now has '+r.balance+' Travel Points.','ok');['opGp','opGn'].forEach(function(i){document.getElementById(i).value='';});});});return;}
     if(d.opOadd){var em=document.getElementById('opOpt').value;run(b,'opMsg3',function(){return api('ops-auto',{action:'optout-add',email:em}).then(load).then(rerender);});return;}
     if(d.opOrm){run(b,'opMsg3',function(){return api('ops-auto',{action:'optout-remove',email:d.opOrm}).then(load).then(rerender);});return;}
+  });
+})();
+</script>
+<script id="manage-leadership-script">
+/* Admin, Leadership: the C-suite org chart, this week's numbers from each department, and the CEO's approval queue.
+   The leadership team are AI advisers; a proposal is only recorded here, and nothing happens until the CEO approves it. */
+(function(){
+  'use strict';
+  var MG=window.MG,R=document.getElementById('mgRoot');if(!MG||!R)return;
+  var S=MG.S,esc=MG.esc,api=MG.api;
+  var LD={data:null,err:'',busy:false,loading:false,show:'pending'};
+  var ST={pending:'Waiting for you',approved:'Approved',declined:'Declined',changes:'Changes asked',done:'Done'};
+  var COL={pending:'#ef8731',approved:'#2f7d22',declined:'#8a8f94',changes:'#0d5371',done:'#2f7d22'};
+  function load(){return api('leadership').then(function(d){LD.data=d;LD.err='';}).catch(function(e){LD.err=e.message||'Could not load the leadership team.';if(!LD.data)LD.data={team:[],brief:null,approvals:[]};});}
+  function rerender(){var p=document.getElementById('mgPage');if(p&&S.screen==='leadership'){var y=window.scrollY;p.innerHTML=screen();window.scrollTo(0,y);}}
+  function msg(t,type){var e=document.getElementById('ldMsg');if(e){e.textContent=t;e.className='mg-msg on '+(type||'err');}}
+  function when(iso){if(!iso)return '';try{return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}catch(e){return iso;}}
+  function deptName(id){var d=(LD.data.team||[]).filter(function(x){return x.id===id;})[0];return d?d.name:id;}
+  function li(a){a=a.filter(Boolean);return a.length?'<ul style="margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6">'+a.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>':'';}
+  function ch(c){return c==null?'':' ('+(c>=0?'+':'')+c+'% on last week)';}
+  function card(a){
+    var p=a.status==='pending',ok=a.status==='approved';
+    return '<div style="border:1px solid var(--line);border-left:4px solid '+(a.priority==='high'&&p?'#d93025':COL[a.status]||'#ccc')+';border-radius:10px;padding:12px 14px;margin:0 0 10px;background:#fff">'+
+      '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b style="color:var(--navy)">'+esc(a.title)+'</b><small style="color:'+(COL[a.status]||'#555')+';font-weight:700">'+esc(ST[a.status]||a.status)+'</small></div>'+
+      '<small style="color:var(--grey)">'+esc(deptName(a.dept))+' &middot; '+esc(a.from||'')+' &middot; '+esc(when(a.createdAt))+(a.priority==='high'?' &middot; <b style="color:#d93025">Priority</b>':'')+'</small>'+
+      (a.why?'<p style="margin:8px 0 0;font-size:13.5px;line-height:1.6">'+esc(a.why)+'</p>':'')+
+      (a.note?'<p style="margin:8px 0 0;font-size:13px"><b>Your note:</b> '+esc(a.note)+'</p>':'')+
+      (p?'<div class="mg-fld" style="margin:10px 0 6px"><label for="ldNote_'+esc(a.id)+'">Note to the team (optional)</label><input id="ldNote_'+esc(a.id)+'" maxlength="1000" placeholder="For example: yes, but keep it under US$500"></div>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="mg-btn pri sm" data-ld-do="approved" data-ld-id="'+esc(a.id)+'">Approve</button><button type="button" class="mg-btn sm" data-ld-do="changes" data-ld-id="'+esc(a.id)+'">Ask for changes</button><button type="button" class="mg-btn sm" data-ld-do="declined" data-ld-id="'+esc(a.id)+'">Decline</button></div>':'')+
+      (ok?'<div style="margin-top:8px"><button type="button" class="mg-btn sm" data-ld-do="done" data-ld-id="'+esc(a.id)+'">Mark done</button></div>':'')+
+      '</div>';
+  }
+  function numbers(b){
+    if(!b)return '<p class="mg-hint">The numbers are not available right now.</p>';
+    var s=b.sales,m=b.marketing,o=b.operations,x=b.experience,g=b.strategy;
+    var box=function(t,inner){return '<div style="border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff"><b style="color:var(--navy)">'+esc(t)+'</b>'+inner+'</div>';};
+    return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">'+
+      box('Sales',li([s.requests+' new requests this week'+ch(s.change),s.conversion30==null?'No requests in 30 days':s.conversion30+'% of 30 days\' requests booked',s.waiting.length+' waiting 2+ days for a reply',s.bigGroups.length?s.bigGroups.length+' open groups of 10+ guests':''] ))+
+      box('Marketing',li([m.counted?m.visits+' visits this week'+ch(m.change):'Visitor counting is off',m.sources.length?'Top source: '+esc(m.sources[0][0]):'',m.reviews+' reviews'+(m.rating?', '+m.rating+' stars':''),m.pendingReviews?m.pendingReviews+' reviews waiting':'']))+
+      box('Operations',li([o.trips14.length+' confirmed trips in 14 days',o.noWaiver?o.noWaiver+' without a signed waiver':'',o.clubTrips.length?o.clubTrips.length+' Travel Club trips in 30 days':'']))+
+      box('Guest Experience',li([x.mostRequested.length?'Most requested: '+esc(x.mostRequested[0][0]):'No requests this month yet',x.lowRatings?x.lowRatings+' low ratings in 30 days':'No low ratings in 30 days']))+
+      box('Strategy',li([g.avgGroup?'Average group: '+g.avgGroup+' guests':'',g.byType.length?'By kind: '+g.byType.map(function(e){return esc(e[0])+' '+e[1];}).join(', '):'',g.months.length?'Requests by month: '+g.months.map(function(e){return esc(e[0])+' '+e[1];}).join(', '):'']))+
+      '</div>';
+  }
+  function chart(team){
+    return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">'+team.map(function(d){
+      return '<div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:'+(d.approves?'#fff8ef':'#fff')+'">'+
+        '<small style="text-transform:uppercase;letter-spacing:.06em;color:var(--grey);font-weight:700">'+esc(d.name)+'</small>'+
+        '<div style="font-size:16px;font-weight:800;color:var(--navy);margin:2px 0">'+esc(d.lead)+'</div><div style="font-size:13px;font-weight:700;color:#ef8731">'+esc(d.title)+'</div>'+
+        '<p style="margin:6px 0 8px;font-size:13px;line-height:1.55">'+esc(d.remit)+'</p>'+
+        '<ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.55">'+d.teams.map(function(t){return '<li><b>'+esc(t.name)+(t.who?' ('+esc(t.who)+')':'')+':</b> '+esc(t.does)+'</li>';}).join('')+'</ul></div>';
+    }).join('')+'</div>';
+  }
+  function screen(){
+    var d=LD.data;if(!d)return '<p class="mg-hint">Loading the leadership team...</p>';
+    var all=d.approvals||[],pend=all.filter(function(a){return a.status==='pending';});
+    var shown=LD.show==='pending'?pend:LD.show==='approved'?all.filter(function(a){return a.status==='approved';}):all.filter(function(a){return a.status!=='pending';});
+    var tab=function(k,t,n){return '<button type="button" class="mg-btn sm'+(LD.show===k?' pri':'')+'" data-ld-tab="'+k+'">'+esc(t)+(n!=null?' ('+n+')':'')+'</button>';};
+    var opts=(d.team||[]).filter(function(x){return !x.approves;}).map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name+' · '+x.lead)+'</option>';}).join('');
+    return '<div class="iv-wrap">'+
+      (LD.err?'<p class="mg-msg on err">'+esc(LD.err)+'</p>':'')+
+      '<div class="iv-card"><h3 style="margin:0 0 6px;color:var(--navy)">Your approvals</h3>'+
+      '<p class="mg-hint" style="margin:0 0 12px">Every proposal from the leadership team waits here for you, the CEO. Approving records your decision for the team to carry out; nothing is sent, spent or changed on the site automatically. The weekly brief (Automations) adds new proposals every Monday.</p>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px">'+tab('pending','Waiting for you',pend.length)+tab('approved','Approved, to do')+tab('history','All decisions')+'</div>'+
+      '<div id="ldMsg" class="mg-msg" role="status"></div>'+
+      (shown.length?shown.map(card).join(''):'<p class="mg-hint">'+(LD.show==='pending'?'Nothing is waiting for you.':'Nothing here yet.')+'</p>')+'</div>'+
+      '<div class="iv-card"><h3 style="margin:0 0 10px;color:var(--navy)">This week across the company</h3>'+numbers(d.brief)+'</div>'+
+      '<div class="iv-card"><h3 style="margin:0 0 6px;color:var(--navy)">The leadership team</h3><p class="mg-hint" style="margin:0 0 12px">AI advisers working to the standard of MBA-trained executives with 10+ years in their field, with a Caribbean tourism specialist leading guest experience. You approve everything.</p>'+chart(d.team||[])+'</div>'+
+      '<div class="iv-card"><h3 style="margin:0 0 10px;color:var(--navy)">Add a proposal</h3><p class="mg-hint" style="margin:0 0 10px">For a recommendation a department made outside the weekly brief, so it sits in the same queue.</p>'+
+      '<div class="iv-grid"><div class="mg-fld"><label for="ldDept">Department</label><select id="ldDept">'+opts+'</select></div><div class="mg-fld"><label for="ldPri">Priority</label><select id="ldPri"><option value="normal">Normal</option><option value="high">Priority</option></select></div></div>'+
+      '<div class="mg-fld"><label for="ldTitle">What is proposed</label><input id="ldTitle" maxlength="160"></div>'+
+      '<div class="mg-fld"><label for="ldWhy">Why, and what it costs</label><textarea id="ldWhy" rows="3" maxlength="1200"></textarea></div>'+
+      '<p><button type="button" class="mg-btn pri" data-ld-add="1">Add to my approvals</button></p></div></div>';
+  }
+  MG.screens.leadership=function(){return screen();};
+  MG.after.leadership=function(){if(!LD.loading&&LD.data===null){LD.loading=true;load().then(function(){LD.loading=false;if(S.screen==='leadership')rerender();});}};
+  function run(b,fn){if(LD.busy)return;LD.busy=true;if(b)b.disabled=true;Promise.resolve().then(fn).then(function(){LD.busy=false;if(b)b.disabled=false;},function(e){LD.busy=false;if(b)b.disabled=false;msg(e&&e.message||'Something went wrong.','err');});}
+  R.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b||S.screen!=='leadership')return;var d=b.dataset;
+    if(d.ldTab){LD.show=d.ldTab;rerender();return;}
+    if(d.ldDo){var n=document.getElementById('ldNote_'+d.ldId);run(b,function(){return api('leadership',{action:'decide',id:d.ldId,decision:d.ldDo,note:n?n.value:''}).then(load).then(function(){rerender();msg('Recorded: '+(ST[d.ldDo]||d.ldDo)+'.','ok');});});return;}
+    if(d.ldAdd){run(b,function(){return api('leadership',{action:'propose',dept:document.getElementById('ldDept').value,priority:document.getElementById('ldPri').value,title:document.getElementById('ldTitle').value,why:document.getElementById('ldWhy').value}).then(load).then(function(){LD.show='pending';rerender();msg('Added to your approvals.','ok');});});return;}
   });
 })();
 </script>

@@ -28,6 +28,7 @@ const handlers = {
   'inbox':           require('./_handlers/inbox'),
   'leaders-waiver':  require('./_handlers/leaders-waiver'),
   'invoices':        require('./_handlers/invoices'),
+  'leadership':      require('./_handlers/leadership'),
   'receipts':        require('./_handlers/receipts'),
   'receipt-verify':  require('./_handlers/receipt-verify'),
   'team-draw':       require('./_handlers/team-draw'),

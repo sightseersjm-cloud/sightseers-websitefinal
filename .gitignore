@@ -8,3 +8,6 @@ finance-reports/
 
 # private security reviews and findings (the repo is public)
 security-reports/
+
+# the leadership team's working notes (internal plans and figures), kept local only
+leadership-reports/

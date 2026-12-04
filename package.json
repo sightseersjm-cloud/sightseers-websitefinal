@@ -35,7 +35,8 @@
     "test:receipt": "node scripts/receipt.test.js",
     "test:finance": "node scripts/finance.test.js",
     "test:estimate": "node scripts/estimate.test.js",
-    "test:security": "node scripts/security.test.js"
+    "test:security": "node scripts/security.test.js",
+    "test:leadership": "node scripts/leadership.test.js"
   },
   "dependencies": {
     "@signpdf/placeholder-plain": "^3.2.4",
