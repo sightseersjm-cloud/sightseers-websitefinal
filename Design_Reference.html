@@ -10196,38 +10196,6 @@ body.theme-night .page .tag{
   </div>
 </section>
 
-<!-- TESTIMONIALS: hidden until real guest reviews replace the sample quotes; remove hidden and display:none to show again -->
-<hr class="sec-shimmer" hidden style="display:none">
-<section class="testi-sec" hidden style="display:none;position:relative;overflow:hidden">
-  <div class="depth-orb depth-orb--orange" style="top:-80px;right:-100px"></div>
-  <div class="depth-orb depth-orb--green" style="bottom:-60px;left:-80px"></div>
-  <div class="testi-wrap">
-    <div class="testi-layout">
-      <div class="reveal">
-        <span class="sec-pre">What Guests Share</span>
-        <h2 class="sec-title">Real Island Stories</h2>
-        <div class="testi-slider">
-          <div class="testi-item on"><p class="tq">Sight Seers made our Jamaica trip absolutely magical. The bamboo rafting and waterfall visit were the highlights of our entire vacation. Professional, fun, and incredibly knowledgeable!</p><div class="ta"><img src="https://i.pravatar.cc/80?img=5" alt=""><div><div class="ta-name">Melissa Thompson</div><div class="ta-loc">New York, USA</div><div class="ta-stars">★★★★★</div></div></div></div>
-          <div class="testi-item"><p class="tq">The MBA Experience felt completely different from a regular tour. The networking dinners, leadership sessions and curated company visits in Jamaica made the trip feel meaningful, polished and truly worth the time away.</p><div class="ta"><img src="https://i.pravatar.cc/80?img=8" alt=""><div><div class="ta-name">Alyssa Morgan</div><div class="ta-loc">Atlanta, USA</div><div class="ta-stars">★★★★★</div></div></div></div>
-          <div class="testi-item"><p class="tq">Booked a group ATV adventure and catamaran tour. Incredibly accommodating, super responsive on WhatsApp. The experience exceeded all expectations!</p><div class="ta"><img src="https://i.pravatar.cc/80?img=12" alt=""><div><div class="ta-name">Marcus Williams</div><div class="ta-loc">London, UK</div><div class="ta-stars">★★★★★</div></div></div></div>
-          <div class="testi-item"><p class="tq">The efoil surfboarding was unlike anything I've ever done. The team was so patient and helpful. Best travel experience I've had in the entire Caribbean!</p><div class="ta"><img src="https://i.pravatar.cc/80?img=20" alt=""><div><div class="ta-name">Priya Sharma</div><div class="ta-loc">Miami, USA</div><div class="ta-stars">★★★★★</div></div></div></div>
-        </div>
-        <div class="testi-nav" id="testiNav">
-          <div class="testi-dot on" onclick="goTesti(0)"></div>
-          <div class="testi-dot" onclick="goTesti(1)"></div>
-          <div class="testi-dot" onclick="goTesti(2)"></div>
-          <div class="testi-dot" onclick="goTesti(3)"></div>
-        </div>
-      </div>
-      <div class="testi-right reveal" style="transition-delay:.15s">
-        <div class="testi-stat"><strong>75+</strong><span>Happy Travelers</span></div>
-        <div class="testi-stat"><strong>7</strong><span>Destinations</span></div>
-        <div class="testi-stat"><strong>30+</strong><span>Experience Styles</span></div>
-        <div class="testi-stat"><strong>5★</strong><span>Avg Rating</span></div>
-      </div>
-    </div>
-  </div>
-</section>
 
 <!-- GOOGLE REVIEWS: real guest reviews from the Google Business profile, quoted word for word (trimmed only with an ellipsis) -->
 <section class="gr-sec" id="googleReviews">
@@ -28699,9 +28667,6 @@ refreshHeroAnimation(curSlide);
 scheduleHeroSlide();
 
 /* ── TESTIMONIALS ────────────────── */
-let curTesti=0;
-function goTesti(n){document.querySelectorAll('.testi-item').forEach((t,i)=>t.classList.toggle('on',i===n));document.querySelectorAll('.testi-dot').forEach((d,i)=>d.classList.toggle('on',i===n));curTesti=n;}
-setInterval(()=>goTesti((curTesti+1)%4),4200);
 
 /* ── ADMIN + ACCOUNT + CUSTOMER GALLERY ────────────────── */
 function loadSiteSettings(){
