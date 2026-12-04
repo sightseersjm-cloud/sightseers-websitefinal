@@ -3,6 +3,8 @@
  * GET  /api/leadership : the CEO only. The org chart, this week's numbers from each department and the approval queue.
  * POST /api/leadership : the CEO only. action = decide { id, decision: approved | declined | changes | done, note }
  *                                     | propose { dept, title, why, priority } (a proposal written in by hand)
+ *                                     | chat { text } (ask the team; see api/_lib/team-chat.js) | chat-clear
+ * GET  /api/leadership?view=chat : the CEO only. The conversation with the team, and whether the chat is switched on.
  * Nothing here sends, spends or changes anything on the site: a decision is recorded, and the team carries it out.
  */
 const db = require('../_lib/db');
@@ -15,6 +17,10 @@ module.exports = async function handler(req, res) {
     const user = await requireOwner(req, res);
     if (!user) return;
 
+    const chat = require('../_lib/team-chat');
+    if (req.method === 'GET' && (req.query || {}).view === 'chat') {
+      return res.status(200).json({ ok: true, ready: chat.ready(), messages: await chat.history() });
+    }
     if (req.method === 'GET') {
       const [list, data] = await Promise.all([db.getCollection(lead.APPROVALS), lead.gather(new Date())]);
       const b = lead.brief(data);
@@ -30,6 +36,20 @@ module.exports = async function handler(req, res) {
       const r = await lead.decide(String(body.id || ''), String(body.decision || ''), body.note, who);
       if (r.error) return res.status(400).json({ error: r.error });
       return res.status(200).json({ ok: true, item: r.item });
+    }
+    if (body.action === 'chat') {
+      let r;
+      try { r = await chat.ask(body.text, who); } catch (e) {
+        const st = e && e.status;
+        console.error('team chat', st, e && e.message);
+        return res.status(502).json({ error: st === 401 ? 'The AI key in the host settings was not accepted. Check ANTHROPIC_API_KEY in Vercel.' : st === 429 || st === 529 ? 'The team is busy right now. Please try again in a minute.' : 'The team could not answer just now. Please try again.' });
+      }
+      if (r.error) return res.status(400).json({ error: r.error });
+      return res.status(200).json({ ok: true, reply: r.reply });
+    }
+    if (body.action === 'chat-clear') {
+      await chat.clear();
+      return res.status(200).json({ ok: true });
     }
     if (body.action === 'propose') {
       if (!lead.DEPT[body.dept]) return res.status(400).json({ error: 'Choose a department.' });

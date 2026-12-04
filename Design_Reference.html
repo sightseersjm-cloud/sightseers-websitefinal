@@ -54942,6 +54942,104 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
   });
 })();
 </script>
+<style id="ss-team-chat-style">
+#tcBtn{position:fixed;right:20px;bottom:20px;z-index:9000;display:none;align-items:center;gap:8px;background:#063a63;color:#fff;border:none;border-radius:999px;padding:13px 18px;font:700 14px/1 inherit;box-shadow:0 10px 26px rgba(6,58,99,.3);cursor:pointer}
+#tcBtn:hover{background:#0d5371}
+#tcPanel{position:fixed;right:20px;bottom:20px;z-index:9001;width:420px;max-width:calc(100vw - 32px);height:min(640px,calc(100vh - 40px));display:none;flex-direction:column;background:#fff;border:1px solid #d9e3ea;border-radius:16px;box-shadow:0 24px 60px rgba(6,25,45,.28);overflow:hidden;font-family:inherit}
+#tcPanel.on{display:flex}
+.tc-head{background:#063a63;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:8px}
+.tc-head b{flex:1;font-size:15px}
+.tc-head small{display:block;font-weight:400;opacity:.8;font-size:11.5px;margin-top:2px}
+.tc-head button{background:rgba(255,255,255,.14);color:#fff;border:none;border-radius:8px;padding:6px 9px;font-size:12px;cursor:pointer}
+.tc-log{flex:1;overflow-y:auto;padding:14px;background:#f5f8fa}
+.tc-msg{max-width:88%;margin:0 0 12px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.55;word-wrap:break-word}
+.tc-ceo{margin-left:auto;background:#ef8731;color:#fff;border-bottom-right-radius:4px}
+.tc-team{background:#fff;border:1px solid #e2e9ee;color:#17323f;border-bottom-left-radius:4px}
+.tc-team ul{margin:4px 0;padding-left:18px}
+.tc-act{display:block;margin-top:8px;padding:6px 8px;border-radius:8px;background:#fff8ef;border:1px solid #f6d2b0;font-size:12px;color:#8a4a10}
+.tc-hint{font-size:12.5px;color:#5a6b78;line-height:1.5;margin:0 0 10px}
+.tc-ex{display:block;width:100%;text-align:left;margin:0 0 6px;padding:8px 10px;border:1px solid #d9e3ea;background:#fff;border-radius:8px;font-size:12.5px;color:#063a63;cursor:pointer}
+.tc-ex:hover{border-color:#ef8731}
+.tc-form{display:flex;gap:8px;padding:10px;border-top:1px solid #e2e9ee;background:#fff}
+.tc-form textarea{flex:1;resize:none;height:44px;max-height:120px;border:1px solid #cfdbe3;border-radius:10px;padding:10px;font:inherit;font-size:14px}
+.tc-form button{background:#ef8731;color:#fff;border:none;border-radius:10px;padding:0 16px;font-weight:700;cursor:pointer}
+.tc-form button:disabled{opacity:.5;cursor:default}
+.tc-wait{font-size:12.5px;color:#5a6b78;margin:0 0 12px}
+@media (max-width:520px){#tcPanel{right:8px;left:8px;bottom:8px;width:auto;max-width:none;height:calc(100vh - 16px)}#tcBtn{right:12px;bottom:12px}}
+</style>
+<button type="button" id="tcBtn" aria-label="Ask the team">&#128172; Ask the team</button>
+<div id="tcPanel" role="dialog" aria-label="Chat with your leadership team">
+  <div class="tc-head"><b>Your leadership team<small>Ask anything. The right person answers.</small></b><button type="button" id="tcNew">New chat</button><button type="button" id="tcClose" aria-label="Close">&#10005;</button></div>
+  <div class="tc-log" id="tcLog" aria-live="polite"></div>
+  <form class="tc-form" id="tcForm"><textarea id="tcText" maxlength="4000" placeholder="For example: how are sales this week?" aria-label="Your message"></textarea><button type="submit" id="tcSend">Send</button></form>
+</div>
+<script id="ss-team-chat-script">
+/* The CEO's chat with the leadership team, on every Admin screen (the owner only). The server decides who answers;
+   the team reads the records and can add proposals to the approval queue, but never sends, spends or changes anything. */
+(function(){
+  'use strict';
+  var btn=document.getElementById('tcBtn'),panel=document.getElementById('tcPanel'),log=document.getElementById('tcLog'),form=document.getElementById('tcForm'),box=document.getElementById('tcText'),send=document.getElementById('tcSend');
+  if(!btn||!panel)return;
+  var C={msgs:null,ready:true,busy:false,err:''};
+  var EX=['How are sales this week, and who is waiting for a reply?','What should we focus on this month to grow bookings?','Draft a follow-up email for our biggest open group request.','Which trips are coming up in the next two weeks, and is everything ready?','Plan an Instagram campaign for spring break groups.'];
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function md(t){
+    var lines=esc(t).split('\n'),out='',list=false;
+    lines.forEach(function(l){
+      var m=/^\s*(?:[-*]|\d+\.)\s+(.*)$/.exec(l);
+      l=(m?m[1]:l).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#{1,4}\s*(.*)$/,'<b>$1</b>');
+      if(m){if(!list){out+='<ul>';list=true;}out+='<li>'+l+'</li>';return;}
+      if(list){out+='</ul>';list=false;}
+      out+=l?l+'<br>':'<br>';
+    });
+    if(list)out+='</ul>';
+    return out.replace(/(<br>){3,}/g,'<br><br>');
+  }
+  function tok(){try{return localStorage.getItem('ss_auth_token')||'';}catch(e){return '';}}
+  function api(body){
+    var h={'Content-Type':'application/json',Authorization:'Bearer '+tok()};
+    return fetch('/api/leadership'+(body?'':'?view=chat'),body?{method:'POST',headers:h,body:JSON.stringify(body)}:{headers:h}).then(function(r){return r.json().catch(function(){return {};}).then(function(d){if(!r.ok)throw new Error(d.error||'Something went wrong. Please try again.');return d;});});
+  }
+  function draw(){
+    var h='';
+    if(!C.ready)h+='<p class="tc-hint"><b>The chat is not switched on yet.</b> It needs an AI key (ANTHROPIC_API_KEY) in the website\'s host settings.</p>';
+    if(C.msgs&&!C.msgs.length){
+      h+='<p class="tc-hint">Your C-suite is here: Marcus (Sales), Simone (Marketing), Andre (Operations), Nadine (Guest Experience), Jake (Finance), Priya (Strategy), Kofi (Technology), the security lead, and Morgan, your Chief of Staff. They read the business\'s records, give advice and write drafts. Anything that needs doing goes into your approvals first.</p>';
+      h+=EX.map(function(x){return '<button type="button" class="tc-ex">'+esc(x)+'</button>';}).join('');
+    }
+    (C.msgs||[]).forEach(function(m){
+      h+='<div class="tc-msg '+(m.role==='ceo'?'tc-ceo':'tc-team')+'">'+(m.role==='ceo'?esc(m.text).replace(/\n/g,'<br>'):md(m.text))+
+        ((m.actions||[]).map(function(a){return '<span class="tc-act">Added to your approvals: '+esc(a.title)+'</span>';}).join(''))+'</div>';
+    });
+    if(C.busy)h+='<p class="tc-wait">The team is looking into it. This can take up to a minute.</p>';
+    if(C.err)h+='<p class="tc-hint" style="color:#d93025">'+esc(C.err)+'</p>';
+    log.innerHTML=h;log.scrollTop=log.scrollHeight;
+    send.disabled=C.busy;
+  }
+  function open(){panel.classList.add('on');btn.style.display='none';if(C.msgs===null){draw();api().then(function(d){C.msgs=d.messages||[];C.ready=d.ready!==false;draw();}).catch(function(e){C.msgs=[];C.err=e.message;draw();});}else draw();setTimeout(function(){box.focus();},50);}
+  function close(){panel.classList.remove('on');watch();}
+  function ask(text){
+    text=String(text||'').trim();if(!text||C.busy)return;
+    C.msgs=C.msgs||[];C.msgs.push({role:'ceo',text:text});C.busy=true;C.err='';box.value='';draw();
+    api({action:'chat',text:text}).then(function(d){C.msgs.push(d.reply);}).catch(function(e){C.err=e.message;}).then(function(){C.busy=false;draw();});
+  }
+  btn.addEventListener('click',open);
+  document.getElementById('tcClose').addEventListener('click',close);
+  document.getElementById('tcNew').addEventListener('click',function(){if(C.busy||!window.confirm('Start a new conversation? The current one will be cleared.'))return;api({action:'chat-clear'}).then(function(){C.msgs=[];C.err='';draw();}).catch(function(e){C.err=e.message;draw();});});
+  form.addEventListener('submit',function(e){e.preventDefault();ask(box.value);});
+  box.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(box.value);}});
+  log.addEventListener('click',function(e){var b=e.target.closest('.tc-ex');if(b)ask(b.textContent);});
+  /* shown only to the owner, only inside Admin */
+  function watch(){
+    var MG=window.MG,S=MG&&MG.S,inAdmin=/^\/manage/.test(location.pathname)||(document.getElementById('p-manage')&&document.getElementById('p-manage').classList.contains('on'));
+    var show=!!(S&&S.state==='app'&&S.user&&S.user.role==='admin'&&inAdmin);
+    if(!show)panel.classList.remove('on');
+    btn.style.display=show&&!panel.classList.contains('on')?'inline-flex':'none';
+  }
+  setInterval(watch,1500);watch();
+})();
+</script>
+
 <style id="tc-sample-style">
 #p-travel-club #tcSample .cx-book{text-align:left}
 #p-travel-club #tcSample .tcs-grid{display:grid;grid-template-columns:1fr;gap:22px;align-items:start}

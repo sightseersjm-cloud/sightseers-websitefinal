@@ -36,9 +36,11 @@
     "test:finance": "node scripts/finance.test.js",
     "test:estimate": "node scripts/estimate.test.js",
     "test:security": "node scripts/security.test.js",
-    "test:leadership": "node scripts/leadership.test.js"
+    "test:leadership": "node scripts/leadership.test.js",
+    "test:team-chat": "node scripts/team-chat.test.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@signpdf/placeholder-plain": "^3.2.4",
     "@signpdf/signer-p12": "^3.2.4",
     "@signpdf/signpdf": "^3.2.4",
