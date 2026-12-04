@@ -24,7 +24,13 @@ const TEAM = [
     teams: [
       { name: 'Brand and Content', does: 'Website copy, blog, photos and video, social posts and the Sight Seers voice.' },
       { name: 'Growth and Digital', does: 'Search (SEO), paid ads, email campaigns, website visitors and what turns them into requests.' },
-      { name: 'Reviews and Community', does: 'Guest reviews, Island Memories, ambassadors and word of mouth.' }] },
+      { name: 'Reviews and Community', does: 'Guest reviews, Island Memories and word of mouth.' }] },
+  { id: 'communications', name: 'Public Relations and Communications', lead: 'Camille', title: 'Director of Public Relations and Communications',
+    remit: 'The company\'s public voice: press and media, announcements, partner and sponsor communications, and protecting the reputation when something goes wrong.',
+    teams: [
+      { name: 'Media and Press', does: 'Press releases, travel and business media, journalists and influencers, awards and features.' },
+      { name: 'Partner and Corporate Communications', does: 'Announcements with sponsors, universities, tourism boards and partners, and the company story.' },
+      { name: 'Crisis and Reputation', does: 'Statements and guest messages when something goes wrong (weather, safety, delays), and public replies to reviews.' }] },
   { id: 'operations', name: 'Operations', lead: 'Andre', title: 'Chief Operating Officer',
     remit: 'Delivers every trip safely and on time, with the right suppliers, transport, guides and paperwork.',
     teams: [

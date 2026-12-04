@@ -21,12 +21,13 @@ The CEO is **Daineroy Allen ("Daine")**, who approves everything. Reporting to t
 - **Morgan**, Chief of Staff (`chief-of-staff`): runs the leadership rhythm and the CEO's approval pack.
 - **Marcus**, Chief Revenue Officer (`chief-revenue-officer`): Sales. Teams: `sales-groups`, `sales-partnerships`.
 - **Simone**, Chief Marketing Officer (`chief-marketing-officer`): Marketing. Teams: `marketing-content`, `marketing-growth`.
+- **Camille**, Director of Public Relations and Communications (`pr-communications-director`): press and media, announcements, partner communications, crisis and reputation.
 - **Andre**, Chief Operating Officer (`chief-operating-officer`): Operations. Teams: `ops-trip-delivery`, `ops-suppliers`.
 - **Nadine**, Chief Experience Officer (`chief-experience-officer`): Guest Experience and Product, the tourism-sector lead. Team: `experience-designer`.
 - **Jake**, Chief Financial Officer (`accountant`): Finance. Team: `finance-analyst`.
 - **Priya**, Chief Strategy Officer (`chief-strategy-officer`): Strategy. Team: `strategy-analyst`.
 - **Kofi**, Chief Technology Officer (`chief-technology-officer`): Technology. Team: `web-engineer`.
-- **The CISO** (`security-lead`): Security. Teams: `security-appsec`, `security-ops`.
+- **Josh**, Chief Information Security Officer (`security-lead`): Security. Teams: `security-appsec`, `security-ops`.
 
 The same chart is in `api/_lib/leadership.js` (TEAM) and shows in Admin, Leadership. If a name or team changes, change it in both places.
 
