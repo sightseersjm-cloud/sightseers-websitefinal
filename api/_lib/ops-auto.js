@@ -17,8 +17,8 @@ const PHONE = '+1 (876) 465-0630';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_GUEST_EMAILS_PER_RUN = 40;
 
-const KINDS = ['followups', 'calendly', 'payments', 'waivers', 'arrival', 'review', 'digest', 'referrals', 'finance'];
-const DEFAULTS = { followups: false, calendly: false, payments: false, waivers: false, arrival: false, review: false, digest: false, referrals: false, finance: false, referralPoints: 100, reviewLink: '', templates: {}, lastRun: null };
+const KINDS = ['followups', 'calendly', 'payments', 'waivers', 'arrival', 'review', 'digest', 'referrals', 'finance', 'security'];
+const DEFAULTS = { followups: false, calendly: false, payments: false, waivers: false, arrival: false, review: false, digest: false, referrals: false, finance: false, security: false, referralPoints: 100, reviewLink: '', templates: {}, lastRun: null };
 
 /* ---------- the wording (an admin can change any of these in the Automations screen) ---------- */
 const DEFAULT_TEMPLATES = {
@@ -257,6 +257,8 @@ async function runDaily(opts) {
 
   /* 5c. the weekly finance brief to the owner: Mondays, once a week */
   if (on('finance')) { try { summary.finance = await sendFinance({ now, dryRun, invoices, bookings, sent, force: opts.force }); } catch (e) { console.error('finance brief', e && e.message); } }
+  /* 5d. the weekly security brief to the owner: Mondays, once a week */
+  if (on('security')) { try { summary.security = await sendSecurity({ now, dryRun, sent, force: opts.force }); } catch (e) { console.error('security brief', e && e.message); } }
 
   /* 6. the morning summary to the team */
   if (on('digest')) summary.digest = await sendDigest({ now, dryRun, bookings, invoices, waivers, aiCalls, signedEmails, summary });
@@ -354,6 +356,23 @@ async function sendFinance(ctx) {
   const site = (process.env.SITE_URL || 'https://www.sightseerscaribbean.com').replace(/\/+$/, '');
   mail.html += '<p data-admin-link style="margin:18px 0 0;font-family:sans-serif;font-size:13px;color:#555">Open invoices and receipts in <a href="' + site + '/manage" style="color:#d96f12;font-weight:bold">Admin</a>.</p>';
   await markSent(ctx.sent, key, 'finance', BUSINESS_EMAIL);
+  await sendEmail({ subject: mail.subject, html: mail.html });
+  return { actions: b.actions.length };
+}
+
+/* ---------- the weekly security brief (the owner only) ---------- */
+async function sendSecurity(ctx) {
+  const sec = require('./security'), monday = new Date(ctx.now.getTime() - 5 * 3600000).getUTCDay() === 1;
+  if (!monday && !ctx.force) return false;
+  const key = 'security:' + jamaicaDay(ctx.now);
+  if (ctx.sent.keys.has(key) && !ctx.dryRun) return false;
+  const [users, events] = await Promise.all([db.getCollection('users'), db.getCollection(sec.EVENTS)]);
+  const b = sec.brief({ users, events, env: process.env, now: ctx.now });
+  if (ctx.dryRun) return { actions: b.actions.length };
+  const mail = sec.email(b, { name: process.env.SECURITY_LEAD_NAME || '' });
+  const site = (process.env.SITE_URL || 'https://www.sightseerscaribbean.com').replace(/\/+$/, '');
+  mail.html += '<p data-admin-link style="margin:18px 0 0;font-family:sans-serif;font-size:13px;color:#555">Manage team accounts in <a href="' + site + '/manage" style="color:#d96f12;font-weight:bold">Admin</a>.</p>';
+  await markSent(ctx.sent, key, 'security', BUSINESS_EMAIL);
   await sendEmail({ subject: mail.subject, html: mail.html });
   return { actions: b.actions.length };
 }

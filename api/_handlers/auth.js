@@ -143,7 +143,16 @@ module.exports = async function handler(req, res) {
       }
     }
     const user = users.find(u => normEmail(u.email) === cleanIn);
+    /* team accounts (owner, admins, staff): every sign-in is recorded, and too many wrong passwords lock the account
+       for 15 minutes on every server, not just the one that was asked */
+    const sec = require('../_lib/security');
+    const team = sec.isTeam(user);
+    if (team && await sec.locked(cleanIn)) {
+      await sec.record({ type: 'lockout', email: cleanIn, country: geo(req).country || '' });
+      return res.status(429).json({ error: 'Too many sign-in attempts. Please try again in 15 minutes.' });
+    }
     if (!user || !verifyPassword(String(password), user.passwordHash)) {
+      if (team) await sec.record({ type: 'signin-fail', email: cleanIn, country: geo(req).country || '' });
       return res.status(401).json({ error: 'Invalid email or password' });
     }
     /* accounts made before countries were recorded get the country they sign in from */
@@ -158,6 +167,7 @@ module.exports = async function handler(req, res) {
       if (!totpOk(openSecret(user.totpSecret), code)) return res.status(401).json({ error: 'That code is not right. Try the newest one.', need2fa: true });
     }
     if (user.role === 'admin' || user.role === 'staff') {
+      await sec.record({ type: 'signin', email: cleanIn, country: geo(req).country || '' });
       user.lastSignInAt = new Date().toISOString();
       try { await db.setCollection('users', users); } catch (e) { /* best effort */ }
     }
