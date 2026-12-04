@@ -69,7 +69,7 @@ def _letter_pdf(c, blocks):
 
 
 def _overview_pdf(c):
-    """The programme overview, branded like the tent rental agreement PDF: glossy header band with the logo, green and orange
+    """The program overview, branded like the tent rental agreement PDF: glossy header band with the logo, green and orange
     accent bars, section headings with a green tab, shaded rows, and a navy footer band with the page numbers."""
     import io
     from PIL import Image
@@ -109,7 +109,7 @@ def _overview_pdf(c):
         cv.restoreState(); cv.saveState()
         lw = 158; lh = lw / ar
         cv.drawImage(logo, M, PH - 30 - lh, width=lw, height=lh, mask='auto')
-        cv.setFillColor(orange); cv.setFont('Helvetica-Bold', 9); cv.drawRightString(W - M, PH - 60, 'A SIGHT SEERS FLAGSHIP PROGRAMME')
+        cv.setFillColor(orange); cv.setFont('Helvetica-Bold', 9); cv.drawRightString(W - M, PH - 60, 'A SIGHT SEERS FLAGSHIP PROGRAM')
         cv.setFillColor(navy); cv.setFont('Helvetica-Bold', 18); cv.drawRightString(W - M, PH - 84, c.HERO['title'])
         cv.setFillColor(mut); cv.setFont('Helvetica', 9); cv.drawRightString(W - M, PH - 100, c.HERO['subtitle'])
         bar(cv, PH - BANDH)

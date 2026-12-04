@@ -17,7 +17,7 @@ All 130 titles were kept; every title matched a tour already on the site.
 | `more` | sections "What's not included", "Pickup and drop-off", "Confirm before booking" and "Request a quote" |
 | `facts` | "Minimum booking" (5 guests; the four private boats and Good Bajan Day have none) |
 
-Spelling follows the file (Caribbean English: snorkelling, personalised, programme). Apostrophes are typographic and the accents the file dropped
+Spelling follows the file (Caribbean English: snorkelling, personalised, program). Apostrophes are typographic and the accents the file dropped
 (Soufrière, Samaná, Bávaro, Chavón, Café) are put back.
 
 ## Prices

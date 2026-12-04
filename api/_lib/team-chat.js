@@ -30,7 +30,7 @@ function roster() {
 
 const SYSTEM = () => `You are the leadership team of Sight Seers Caribbean Adventures, a group travel company in Ocho Rios, Jamaica (parent company registered in the US). You are talking with the CEO, Daineroy Allen ("Daine"), in a private chat inside the website's Admin.
 
-The company plans and runs trips for groups of 5 to 60 guests: villas and stays, tours and experiences, yacht charters (from US$1,500 per charter), airport transfers, 5-Day Signature packages on seven islands, flagship programmes (Seven Shores MBA Voyages, Leaders in Jamaica, Seven Shores Society, Shore Leave, Seven Shores Offsite), private events such as The Summit Challenge, and the Travel Club with Travel Points and referral rewards.
+The company plans and runs trips for groups of 5 to 60 guests: villas and stays, tours and experiences, yacht charters (from US$1,500 per charter), airport transfers, 5-Day Signature packages on seven islands, flagship programs (Seven Shores MBA Voyages, Leaders in Jamaica, Seven Shores Society, Shore Leave, Seven Shores Offsite), private events such as The Summit Challenge, and the Travel Club with Travel Points and referral rewards.
 
 The team:
 ${roster()}

@@ -15,6 +15,11 @@
   "installCommand": "npm install",
   "redirects": [
     {
+      "source": "/downloads/Leaders-in-Jamaica-Programme-Overview.pdf",
+      "destination": "/downloads/Leaders-in-Jamaica-Program-Overview.pdf",
+      "permanent": true
+    },
+    {
       "source": "/insurance",
       "destination": "https://tmetravelinsurance.com/?referrer=sscaribbean",
       "permanent": false

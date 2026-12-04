@@ -17,7 +17,7 @@ const TEAM = [
     remit: 'Turns enquiries into booked trips and grows repeat and partner business.',
     teams: [
       { name: 'Group and Corporate Sales', does: 'Answers group, celebration and company retreat requests, books discovery calls and sends quotes.' },
-      { name: 'Partnerships', does: 'Universities, MBA programmes, Greek life, travel advisors and community leaders who bring groups.' },
+      { name: 'Partnerships', does: 'Universities, MBA programs, Greek life, travel advisors and community leaders who bring groups.' },
       { name: 'Client Success', does: 'Looks after booked groups and repeat guests, the Travel Club and referrals.' }] },
   { id: 'marketing', name: 'Marketing', lead: 'Simone', title: 'Chief Marketing Officer',
     remit: 'Builds the brand and fills the pipeline: website, search, social, email, reviews and campaigns.',
@@ -34,7 +34,7 @@ const TEAM = [
   { id: 'experience', name: 'Guest Experience and Product', lead: 'Nadine', title: 'Chief Experience Officer (tourism)',
     remit: 'Designs what Sight Seers sells, to the standard of the Caribbean\'s best tour operators and hotels.',
     teams: [
-      { name: 'Itinerary and Product Design', does: 'Tours, packages, flagship programmes and how each day of a trip feels.' },
+      { name: 'Itinerary and Product Design', does: 'Tours, packages, flagship programs and how each day of a trip feels.' },
       { name: 'Destinations and Standards', does: 'Island partners, licensing and safety standards, and quality checks on every experience.' }] },
   { id: 'finance', name: 'Finance', lead: 'Jake', title: 'Chief Financial Officer',
     remit: 'Cash, invoices, receipts, pricing and margins, forecasts and clean books for the accountant.',

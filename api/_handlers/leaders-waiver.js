@@ -29,14 +29,14 @@ const COLLECTION = 'leaders-waiver-codes';
 const APPS = 'leaders-applications';
 const SITE = () => String(process.env.SITE_URL || 'https://www.sightseerscaribbean.com').replace(/\/+$/, '');
 
-/* The four payments, in US cents. The application fee is separate from, and on top of, the US$1,895 programme fee,
+/* The four payments, in US cents. The application fee is separate from, and on top of, the US$1,895 program fee,
    which is paid in three parts: a 30% deposit, then two payments of 35%. */
 const PARTS = {
   fee:     { cents: 3500,  label: 'Application fee',            name: 'Leaders in Jamaica: application fee',            due: '' },
   deposit: { cents: 56850, label: 'Deposit (30%)',              name: 'Leaders in Jamaica: deposit (30%)',              due: 'after you apply, to secure your place. It is refundable' },
-  full:    { cents: 189500, label: 'Programme fee in full',      name: 'Leaders in Jamaica: programme fee in full',      due: 'in full, no later than 14 days before the programme. It is refundable' },
-  second:  { cents: 66325, label: 'Second payment (35%)',       name: 'Leaders in Jamaica: second payment (35%)',       due: 'no later than 35 days before the programme' },
-  third:   { cents: 66325, label: 'Third payment (35%)',        name: 'Leaders in Jamaica: third payment (35%)',        due: 'no later than 14 days before the programme' }
+  full:    { cents: 189500, label: 'Program fee in full',      name: 'Leaders in Jamaica: program fee in full',      due: 'in full, no later than 14 days before the program. It is refundable' },
+  second:  { cents: 66325, label: 'Second payment (35%)',       name: 'Leaders in Jamaica: second payment (35%)',       due: 'no later than 35 days before the program' },
+  third:   { cents: 66325, label: 'Third payment (35%)',        name: 'Leaders in Jamaica: third payment (35%)',        due: 'no later than 14 days before the program' }
 };
 const usd = cents => 'US$' + (cents / 100).toFixed(2).replace(/\.00$/, '');
 
@@ -207,11 +207,11 @@ module.exports = async function handler(req, res) {
       const a = (await db.getCollection(APPS)).find(x => x.id === body.id);
       if (!a) return res.status(404).json({ error: 'That application was not found.' });
       if ((a.payments || {})[part]) return res.status(400).json({ error: 'That payment has already been made.' });
-      if ((a.payments || {}).full && part !== 'full') return res.status(400).json({ error: 'This applicant has already paid the programme fee in full.' });
+      if ((a.payments || {}).full && part !== 'full') return res.status(400).json({ error: 'This applicant has already paid the program fee in full.' });
       const P = PARTS[part];
-      const rest = part === 'full' ? '<p>This covers the whole programme fee, so there are no further payments. The payment is refundable.</p>' : part === 'deposit' ? '<p>The rest of the programme fee is paid in two further payments of ' + usd(PARTS.second.cents) + ': the second ' + PARTS.second.due + ', and the third ' + PARTS.third.due + '. We will email you a link for each one.</p>' : '';
+      const rest = part === 'full' ? '<p>This covers the whole program fee, so there are no further payments. The payment is refundable.</p>' : part === 'deposit' ? '<p>The rest of the program fee is paid in two further payments of ' + usd(PARTS.second.cents) + ': the second ' + PARTS.second.due + ', and the third ' + PARTS.third.due + '. We will email you a link for each one.</p>' : '';
       const r = await mailTo(a, 'Your Leaders in Jamaica ' + P.label.toLowerCase(), P.label,
-        '<p>Hello ' + trip.esc(firstName(a)) + ',</p><p>' + (part === 'deposit' ? 'Your place in <b>Leaders in Jamaica</b> is ready to be secured. ' : (part === 'full' ? 'You can pay the whole <b>Leaders in Jamaica</b> programme fee in one payment. ' : 'Your next <b>Leaders in Jamaica</b> payment is ready. '))
+        '<p>Hello ' + trip.esc(firstName(a)) + ',</p><p>' + (part === 'deposit' ? 'Your place in <b>Leaders in Jamaica</b> is ready to be secured. ' : (part === 'full' ? 'You can pay the whole <b>Leaders in Jamaica</b> program fee in one payment. ' : 'Your next <b>Leaders in Jamaica</b> payment is ready. '))
         + 'The ' + trip.esc(P.label.toLowerCase()) + ' is <b>' + usd(P.cents) + '</b>, due ' + P.due + '. You can pay securely by card here:</p>'
         + payButton(payUrl(a, part), 'Pay ' + usd(P.cents)) + rest);
       if (r && r.ok === false) return res.status(502).json({ error: 'The email to ' + a.email + ' did not go through, so nothing was changed. Try again in a moment.' });
@@ -231,7 +231,7 @@ module.exports = async function handler(req, res) {
       let fee, subject, heading, html;
       if (action === 'app-waive') {
         fee = 'waived'; subject = 'Your Leaders in Jamaica application fee is waived'; heading = 'Application fee waived';
-        html = '<p>Hello ' + trip.esc(first) + ',</p><p>Your request to waive the US$35 application fee for <b>Leaders in Jamaica</b> has been approved. Nothing is due, and there is nothing more you need to do.</p><p>The programme director reviews every submission personally and typically responds within two working days.</p>';
+        html = '<p>Hello ' + trip.esc(first) + ',</p><p>Your request to waive the US$35 application fee for <b>Leaders in Jamaica</b> has been approved. Nothing is due, and there is nothing more you need to do.</p><p>The program director reviews every submission personally and typically responds within two working days.</p>';
       } else if (action === 'app-decline') {
         fee = 'pay-link-sent'; subject = 'About your Leaders in Jamaica application fee waiver'; heading = 'Your fee waiver request';
         html = '<p>Hello ' + trip.esc(first) + ',</p><p>Thank you for your interest in <b>Leaders in Jamaica</b> and for taking the time to apply.</p>'
@@ -274,9 +274,9 @@ module.exports = async function handler(req, res) {
         const pay = a.payments || {};
         let body2 = '<p>Hello ' + trip.esc(firstName(a)) + ',</p>';
         if (pay.full) {
-          body2 += '<p>Your <b>Leaders in Jamaica</b> programme fee has been paid in full. Thank you. There is nothing more to pay.</p>';
+          body2 += '<p>Your <b>Leaders in Jamaica</b> program fee has been paid in full. Thank you. There is nothing more to pay.</p>';
         } else {
-          body2 += '<p>Here are your secure links to pay the <b>Leaders in Jamaica</b> programme fee (US$1,895). You can pay it in full, or in three parts. Payments are refundable.</p>';
+          body2 += '<p>Here are your secure links to pay the <b>Leaders in Jamaica</b> program fee (US$1,895). You can pay it in full, or in three parts. Payments are refundable.</p>';
           body2 += '<p><b>Pay in full: US$1,895</b></p>' + payButton(payUrl(a, 'full'), 'Pay in full, US$1,895');
           body2 += '<p><b>Or pay in three parts</b></p>';
           [['deposit', 'Pay the deposit (30%), ' + usd(PARTS.deposit.cents)], ['second', 'Pay the second payment (35%), ' + usd(PARTS.second.cents)], ['third', 'Pay the third payment (35%), ' + usd(PARTS.third.cents)]].forEach(function (r) {
@@ -304,10 +304,10 @@ module.exports = async function handler(req, res) {
         html: '<h2 style="color:#0d5371">New Leaders in Jamaica application</h2>' + trip.detailTable(rows.map(r => [r[0], r[1] || "Not given"])) }));
       const fp = payUrl(item, 'fee');
       await safe(mailTo(item, 'We received your Leaders in Jamaica application', 'Application received',
-        '<p>Hello ' + trip.esc(firstName(item)) + ',</p><p>Thank you for your application to <b>Leaders in Jamaica</b>. The programme director reviews every submission personally and typically responds within two working days.</p>'
-        + '<p><b>Application fee.</b> The US$35 application fee is separate from the programme fee. If you have not paid it or asked for a fee waiver yet, you can pay it here at any time:</p>'
+        '<p>Hello ' + trip.esc(firstName(item)) + ',</p><p>Thank you for your application to <b>Leaders in Jamaica</b>. The program director reviews every submission personally and typically responds within two working days.</p>'
+        + '<p><b>Application fee.</b> The US$35 application fee is separate from the program fee. If you have not paid it or asked for a fee waiver yet, you can pay it here at any time:</p>'
         + payButton(fp, 'Pay the US$35 application fee') + '<p style="font-size:13px">The application fee is non-refundable. If you asked for a fee waiver, there is nothing to pay now and we will reply by email.</p>'
-        + '<p style="font-size:13px">When you are ready to pay the programme fee (US$1,895, in full or in three parts), go to <a href="' + SITE() + '/leaders-in-jamaica#pay">sightseerscaribbean.com/leaders-in-jamaica</a> and ask for your payment links.</p>'));
+        + '<p style="font-size:13px">When you are ready to pay the program fee (US$1,895, in full or in three parts), go to <a href="' + SITE() + '/leaders-in-jamaica#pay">sightseerscaribbean.com/leaders-in-jamaica</a> and ask for your payment links.</p>'));
       return res.status(200).json({ ok: true, id: item.id, payUrl: fp });
     }
 
@@ -400,7 +400,7 @@ module.exports.markPaid = async function markPaid(session) {
   const label = PARTS[part].label;
   await safe(mailTo(a, 'Payment received: ' + label, 'Payment received',
     '<p>Hello ' + trip.esc(firstName(a)) + ',</p><p>Thank you. We have received your <b>Leaders in Jamaica ' + trip.esc(label.toLowerCase()) + '</b> of <b>US$' + paid.toFixed(2) + '</b>.</p>'
-    + (part === 'fee' ? '<p>Your application fee is paid. The programme director reviews every submission personally and typically responds within two working days.</p>' : '<p>A receipt from Stripe is on its way to you separately.</p>')));
+    + (part === 'fee' ? '<p>Your application fee is paid. The program director reviews every submission personally and typically responds within two working days.</p>' : '<p>A receipt from Stripe is on its way to you separately.</p>')));
   await safe(sendEmail({ subject: 'Payment received: ' + a.name + ', ' + label + ' (Leaders in Jamaica)',
     html: '<h2 style="color:#0d5371">Payment received</h2><p style="font-family:sans-serif">' + trip.esc(a.name) + ' (' + trip.esc(a.email) + ') paid the <b>' + trip.esc(label) + '</b>: US$' + paid.toFixed(2) + '. It is marked paid in the admin under Leaders applications.</p>' }));
   return { ok: true };

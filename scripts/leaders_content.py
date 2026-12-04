@@ -3,7 +3,7 @@
 Leaders in Jamaica: the page copy, in one place.
 
   python3 scripts/leaders_content.py page       rewrites the #p-leaders-jamaica page in Design_Reference.html
-  python3 scripts/leaders_content.py downloads  writes the sponsor letter (.docx, .pdf) and the programme overview (.pdf)
+  python3 scripts/leaders_content.py downloads  writes the sponsor letter (.docx, .pdf) and the program overview (.pdf)
                                                 into public/downloads/
 
 The sponsor letter text lives in docs/leaders-sponsor-letter.txt and is the single source for the on-page letter, the
@@ -17,7 +17,7 @@ LETTER = os.path.join(ROOT, 'docs', 'leaders-sponsor-letter.txt')
 OUT = os.path.join(ROOT, 'public', 'downloads')
 STRIPE_FEE = 'https://buy.stripe.com/14A8wQf9M6cf910cvi5kk01'  # the existing US$35 payment link already on the page
 FILE_BASE = 'Leaders-in-Jamaica-Sponsor-Letter'
-OVERVIEW_FILE = 'Leaders-in-Jamaica-Programme-Overview.pdf'
+OVERVIEW_FILE = 'Leaders-in-Jamaica-Program-Overview.pdf'
 
 # ---------------------------------------------------------------- copy (as supplied) ----
 HERO = dict(
@@ -26,7 +26,7 @@ HERO = dict(
     value='Six days. Two student governments. One standard of leadership.',
     support='An annual, cross-border leadership institute that pairs a US student government with its Jamaican counterpart to strengthen governance, sharpen execution and build leaders who deliver measurable results.',
 )
-OVERVIEW = 'Leaders in Jamaica is the flagship leadership institute of Sight Seers Caribbean Adventures. Each year, a delegation of five student government executives and one advisor from a US university is paired with a counterpart delegation from a Jamaican university. Over six immersive days, the two delegations operate as peers, benchmarking governance practice, codifying policy and process, and building the systems that allow a student government to perform beyond a single term. Every delegate leaves with five ready-to-implement deliverables. The experience is anchored by a campus exchange, a Career Development Day at a Jamaican high school and a Pitch Night where community initiatives compete for funding. Before departure, both delegations convene for the Shore Briefing, a live online orientation. Programme dates will be announced once the pilot year is confirmed.'
+OVERVIEW = 'Leaders in Jamaica is the flagship leadership institute of Sight Seers Caribbean Adventures. Each year, a delegation of five student government executives and one advisor from a US university is paired with a counterpart delegation from a Jamaican university. Over six immersive days, the two delegations operate as peers, benchmarking governance practice, codifying policy and process, and building the systems that allow a student government to perform beyond a single term. Every delegate leaves with five ready-to-implement deliverables. The experience is anchored by a campus exchange, a Career Development Day at a Jamaican high school and a Pitch Night where community initiatives compete for funding. Before departure, both delegations convene for the Shore Briefing, a live online orientation. Program dates will be announced once the pilot year is confirmed.'
 # (big figure, label); a tile with no figure shows the whole phrase
 FACTS = [
     ('6', 'days, Tuesday to Sunday'),
@@ -39,9 +39,9 @@ FACTS = [
 ]
 SHORE = dict(
     title='Before you travel: The Shore Briefing',
-    intro='A live, facilitated online orientation for every delegate and advisor, held approximately two weeks before the programme once all places are confirmed. It sits outside the six days and ensures every participant arrives aligned, prepared and ready to contribute from the first session.',
+    intro='A live, facilitated online orientation for every delegate and advisor, held approximately two weeks before the program once all places are confirmed. It sits outside the six days and ensures every participant arrives aligned, prepared and ready to contribute from the first session.',
     items=[
-        'Programme orientation: a structured walk-through of the six days, the eight modules and the five deliverables',
+        'Program orientation: a structured walk-through of the six days, the eight modules and the five deliverables',
         'Operational briefing: travel logistics, arrival procedures, dress code, packing guidance and the code of conduct',
         'Safety and safeguarding briefing, including the Career Development Day protocols',
         'Delegation breakout rooms: US and Jamaican delegates meet their role counterparts in advance, for example treasurer with treasurer, to build rapport before arrival',
@@ -84,7 +84,7 @@ CAREER = dict(
     ],
 )
 SAFEGUARDING = [
-    "The school principal and the Ministry of Education's regional office approve the programme and the visitor list",
+    "The school principal and the Ministry of Education's regional office approve the program and the visitor list",
     'Teachers are present at every session, and there is no one-to-one contact with any student',
     "No identifiable images of students without the school's consent, and no posting of students on social media",
     'No exchange of personal phone numbers or social media details with students',
@@ -101,29 +101,29 @@ ADVISORS = [
     'Each delegation travels with one advisor from its university. The US advisor is accommodated at the villa with the US delegation; the Jamaican advisor joins each day from their own base',
     'Advisors have full access to every session, including the campus exchange, the Career Development Day and Pitch Night',
     "Sight Seers manages all logistics end to end, so the advisor's role is oversight and support, not coordination",
-    'Advisors enrol on the same terms as delegates: a US$35 application fee, a 30% deposit on selection and the balance in full 14 days before the programme. The place may be funded by the advisor or their university',
+    'Advisors enrol on the same terms as delegates: a US$35 application fee, a 30% deposit on selection and the balance in full 14 days before the program. The place may be funded by the advisor or their university',
 ]
 INVEST_ROWS = [
-    ('Programme fee', 'US$1,895', True),
+    ('Program fee', 'US$1,895', True),
 ]
 INVEST_NOTES = [
     'Each of the five delegates and the advisor holds an individual place',
     'Each place may be funded personally, by a sponsor, or by the university or student government',
-    'Inclusions: the Shore Briefing, the full six-day programme, all eight modules and materials, shared accommodation at a private villa in Montego Bay, all meals, airport transfers and ground transportation, the campus exchange, the Career Development Day, the Negril experience, Pitch Night, a dedicated Sight Seers host and a 24-hour incident line',
+    'Inclusions: the Shore Briefing, the full six-day program, all eight modules and materials, shared accommodation at a private villa in Montego Bay, all meals, airport transfers and ground transportation, the campus exchange, the Career Development Day, the Negril experience, Pitch Night, a dedicated Sight Seers host and a 24-hour incident line',
     'Exclusions: airfare to Montego Bay (Sangster International Airport, MBJ), which varies by departure city. Group air quotations and bookings are available on request',
     'Jamaican delegation: places are arranged directly with the Jamaican host university',
 ]
 PAY_ROWS = [
     ('1. Deposit (30%, refundable)', 'After you apply, to secure the place', 'US$568.50'),
-    ('2. Second payment (35%)', 'No later than 35 days before the programme', 'US$663.25'),
-    ('3. Third payment (35%)', 'No later than 14 days before the programme', 'US$663.25'),
+    ('2. Second payment (35%)', 'No later than 35 days before the program', 'US$663.25'),
+    ('3. Third payment (35%)', 'No later than 14 days before the program', 'US$663.25'),
 ]
-APPFEE_NOTE = 'The US$35 application fee is paid on application. It is separate from, and in addition to, the US$1,895 programme fee, which you can pay in full or in the three parts below.'
+APPFEE_NOTE = 'The US$35 application fee is paid on application. It is separate from, and in addition to, the US$1,895 program fee, which you can pay in full or in the three parts below.'
 PAY_NOTES = [
-    'Each delegate and the advisor is responsible for their own application fee and programme payments',
-    'The programme fee can be paid in full or in three parts, and must be paid in full no later than 14 days before the programme begins',
-    'After you apply you can pay the refundable deposit or the full programme fee online by card. A secure link for each later payment is emailed to you',
-    'Places not paid in full by that date are released, and any programme payments made are refunded',
+    'Each delegate and the advisor is responsible for their own application fee and program payments',
+    'The program fee can be paid in full or in three parts, and must be paid in full no later than 14 days before the program begins',
+    'After you apply you can pay the refundable deposit or the full program fee online by card. A secure link for each later payment is emailed to you',
+    'Places not paid in full by that date are released, and any program payments made are refunded',
     'A fee waiver can be requested when applying and is confirmed by email. Applicants who do not request one pay the application fee',
 ]
 FUNDING = [
@@ -136,10 +136,10 @@ SPONSOR_TITLE = 'Secure a sponsor'
 SPONSOR_INTRO = 'Many delegates fund their place through an employer, family business, church or local business. This letter presents your participation as a clear, professional business case. Complete the details in [brackets] and send it to your prospective sponsor.'
 CANCEL = [
     'The US$35 application fee is non-refundable',
-    'The programme fee, including the 30% deposit, is refundable. The application fee is the only payment that is not',
-    'If a confirmed delegate is unable to travel, the place may be transferred to another executive of the same student government at no charge, up to 14 days before the programme',
-    'Should Sight Seers cancel the programme for any reason, all fees paid, including the application fee, are refunded in full',
-    'The programme is confirmed once the full delegation has paid its deposits',
+    'The program fee, including the 30% deposit, is refundable. The application fee is the only payment that is not',
+    'If a confirmed delegate is unable to travel, the place may be transferred to another executive of the same student government at no charge, up to 14 days before the program',
+    'Should Sight Seers cancel the program for any reason, all fees paid, including the application fee, are refunded in full',
+    'The program is confirmed once the full delegation has paid its deposits',
 ]
 TRAVEL = [
     'A passport valid for at least six months beyond the travel dates',
@@ -150,30 +150,30 @@ TRAVEL = [
 CONDUCT = [
     'Delegates represent their university and student government at all times',
     'Business attire is expected for the campus exchange, the Career Development Day and Pitch Night',
-    'No alcohol at any programme activity',
+    'No alcohol at any program activity',
     "Delegates follow the host's direction on safety, curfew and off-site movement",
-    'Serious breaches may result in removal from the programme without refund',
+    'Serious breaches may result in removal from the program without refund',
 ]
 SAFETY = [
     'Licensed and insured operators only, with certificates on file',
     'Signed waivers for all activities',
-    'A dedicated Sight Seers host and a 24-hour incident line throughout the programme',
+    'A dedicated Sight Seers host and a 24-hour incident line throughout the program',
 ]
-DOWNLOAD_LABEL = 'Programme overview for student governments'
+DOWNLOAD_LABEL = 'Program overview for student governments'
 FAQ = [
     ('Who is eligible?', 'Student government executives at a registered university. Each annual cohort pairs one US university with one Jamaican university.'),
     ('How many people can attend from one university?', 'Each university sends five executives and one advisor.'),
     ('What is the investment?', 'US$1,895 per person, plus a US$35 application fee. Airfare is not included.'),
-    ('Does each participant pay individually?', 'Yes. Each delegate and the advisor is responsible for their own application fee and programme payments, whether funded personally, by a sponsor or by their university.'),
-    ('Is there any preparation before travel?', 'Yes. The Shore Briefing is a live online orientation held about two weeks before the programme, with a full programme walk-through, a safety briefing and breakout rooms to meet the other delegation.'),
+    ('Does each participant pay individually?', 'Yes. Each delegate and the advisor is responsible for their own application fee and program payments, whether funded personally, by a sponsor or by their university.'),
+    ('Is there any preparation before travel?', 'Yes. The Shore Briefing is a live online orientation held about two weeks before the program, with a full program walk-through, a safety briefing and breakout rooms to meet the other delegation.'),
     ('What happens on the Career Development Day?', 'Delegates spend the day at a high school in western Jamaica, leading a pathways panel, sector-based career circles, a professional skills workshop, a university insight session and a student council masterclass.'),
     ('Is airfare included?', 'No. Airfare varies by departure city. Group air quotations and bookings are available on request.'),
-    ('What is included?', 'The Shore Briefing, the full programme, villa accommodation, all meals, transfers and ground transportation, the campus exchange, the Career Development Day, the Negril experience and Pitch Night.'),
+    ('What is included?', 'The Shore Briefing, the full program, villa accommodation, all meals, transfers and ground transportation, the campus exchange, the Career Development Day, the Negril experience and Pitch Night.'),
     ('Can our student government fund our places?', 'Yes. Places may be funded by the university, a department, the student government or an external sponsor.'),
     ('Can the application fee be waived?', 'Yes. You can request a fee waiver when you apply, and we will reply by email. If you do not request one, the US$35 application fee is due with your application.'),
-    ('When is full payment due?', 'All fees must be paid in full no later than 14 days before the programme begins.'),
+    ('When is full payment due?', 'All fees must be paid in full no later than 14 days before the program begins.'),
     ('How is safety managed?', 'We work only with licensed and insured operators, a dedicated host remains with the group throughout, and a 24-hour incident line is in place.'),
-    ('Does the Jamaican delegation stay at the villa?', 'No. The Jamaican delegates and their advisor join each day\'s programme from their own base.'),
+    ('Does the Jamaican delegation stay at the villa?', 'No. The Jamaican delegates and their advisor join each day\'s program from their own base.'),
 ]
 SEO_TITLE = 'Leaders in Jamaica | Student Government Leadership Institute | Sight Seers Caribbean'
 SEO_DESC = 'An annual six-day leadership institute in Montego Bay pairing a US student government with a Jamaican counterpart. Eight applied modules, five deliverables, a campus exchange, a Career Development Day and Pitch Night.'
@@ -229,7 +229,7 @@ def build_page():
     # hero
     p.append('''  <section class="lj-hero">
     <div class="lj-hero-in">
-      <span class="lj-kicker">A Sight Seers Flagship Programme</span>
+      <span class="lj-kicker">A Sight Seers Flagship Program</span>
       <h1 class="lj-h1">%(title)s<span class="sub">%(subtitle)s</span></h1>
       <p class="lj-value">%(value)s</p>
       <p class="lj-lede">%(support)s</p>
@@ -277,11 +277,11 @@ def build_page():
     rows = ''.join('<tr><td data-label="Step">%s</td><td data-label="Timing">%s</td><td data-label="Amount" class="price">%s</td></tr>' % tuple(e(x) for x in r) for r in PAY_ROWS)
     p.append(sec('Payment schedule (per person)',
         '    <p class="lj-sub" style="margin-bottom:20px">' + e(APPFEE_NOTE) + '</p>\n    <div class="lj-price-card"><div class="lj-table-wrap"><table class="lj-table lj-stack"><thead><tr><th>Step</th><th>Timing</th><th>Amount</th></tr></thead><tbody>%s</tbody></table></div></div>\n    <div class="lj-card lj-listcard" style="margin-top:22px">%s</div>' % (rows, ul(PAY_NOTES))))
-    # pay the programme fee: the three parts (or in full) are paid from the page, with links emailed to the applicant
+    # pay the program fee: the three parts (or in full) are paid from the page, with links emailed to the applicant
     p.append('''  <section class="lj-sec" style="padding-top:0" id="pay"><div class="lj-wrap">
     <div class="lj-price-card lj-paycard">
       <div class="lj-eyebrow">Already applied?</div>
-      <h3>Pay your programme fee</h3>
+      <h3>Pay your program fee</h3>
       <p class="lj-sub lj-paysub">Enter the email address you applied with and we will email you secure links to pay the deposit, the second and third payments, or the full US$1,895. Payments are refundable.</p>
       <form class="lj-payform" id="ljPayForm" novalidate>
         <input type="email" id="ljPayEmail" placeholder="The email you applied with" autocomplete="email" aria-label="The email address you applied with" required>
@@ -349,7 +349,7 @@ def build_page():
     return ''.join(p)
 
 CSS_ADD = r'''
-  /* Leaders in Jamaica: 2027 programme redesign additions */
+  /* Leaders in Jamaica: 2027 program redesign additions */
   #p-leaders-jamaica .lj-value{margin:18px auto 0;max-width:30ch;font-family:'Playfair Display',serif;font-weight:700;font-size:clamp(22px,3.2vw,30px);line-height:1.25;color:#fff}
   #p-leaders-jamaica .lj-hero .lj-lede{margin-top:14px}
   #p-leaders-jamaica .lj-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:34px;text-align:center}
@@ -501,7 +501,7 @@ def patch_page():
     st1 = block.index('  </style>')
     style = block[st0:st1]
     # drop any earlier copy of the additions so the script can be re-run
-    style = style.split('\n  /* Leaders in Jamaica: 2027 programme redesign additions */')[0]
+    style = style.split('\n  /* Leaders in Jamaica: 2027 program redesign additions */')[0]
     # hero lede block no longer needs the fact tiles or the days grid of five
     style = style.replace('#p-leaders-jamaica .lj-days{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}',
                           '#p-leaders-jamaica .lj-days{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}')
