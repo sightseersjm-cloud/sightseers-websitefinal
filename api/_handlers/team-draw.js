@@ -253,6 +253,16 @@ module.exports = async function handler(req, res) {
       const sv2 = Object.assign({}, ev); delete sv2.roster; await db.setDoc(evKey(ev.id), sv2);
       return res.status(200).json({ sent: out.filter(o => o.sent).length, alreadySigned: out.filter(o => o.alreadySigned).length, report: ev.waiverReport });
     }
+    /* approved by the owner on 4 December: one week after Summit Day, a thank-you asking for a Google review goes to everyone
+       with an email, on Thursday 17 December at 11 AM Jamaica time (16:00 UTC), never earlier, only once, skipping anyone who said STOP */
+    if (q.finalise === '2026-12-17-summit-reviews' && ev.id === T.SUMMIT.id) {
+      if (Date.now() < Date.parse('2026-12-17T15:55:00Z')) return res.status(400).json({ error: 'Not yet: this goes out on Thursday 17 December at 11 AM Jamaica time.' });
+      if (ev.reviewsSentAt) return res.status(200).json({ already: true, sentAt: ev.reviewsSentAt, report: ev.reviewReport || null });
+      ev.reviewsSentAt = new Date().toISOString(); const sv = Object.assign({}, ev); delete sv.roster; await db.setDoc(evKey(ev.id), sv);
+      const out = await sendSummitReviews(ev);
+      ev.reviewReport = out; const sv2 = Object.assign({}, ev); delete sv2.roster; await db.setDoc(evKey(ev.id), sv2);
+      return res.status(200).json({ sent: out.filter(o => o.sent).length, report: out });
+    }
     /* one-time: link Chereece's board place to her account (no email), then, once approved, send her team email */
     /* the one-time owner steps of 1 to 3 December 2026 have run and were removed (security review, 4 December) */
     const who = auth.getUser(req) || (q.ref && q.email ? await spinner(req, { interestRef: q.ref, email: q.email }) : null);
@@ -375,6 +385,32 @@ module.exports = async function handler(req, res) {
 module.exports.teamMoveEmail = teamMoveEmail;
 module.exports.teamFinalEmail = teamFinalEmail;
 module.exports.wildCardEmail = wildCardEmail;
+
+/* the Summit review request (see the scheduled step in the GET handler); mail() builds the message so it can be previewed */
+const SUMMIT_REVIEW = { subject: 'Thank you for The Summit Challenge, {first}',
+  body: 'Hi {first},\n\nThank you for being part of The Summit Challenge on Thursday 10 December. Green Giants or Orange Blaze, you made the day what it was, and we loved hosting you.\n\nIf you have a minute, would you share a short review on Google? It helps other groups find us, and it means a great deal to our small team.\n\n{button:Write a Google review}\n\nDid you take photos? Reply to this email with any you are happy for us to share, and let us know if we may use your first name with them.\n\nThank you again,\nSight Seers Caribbean Adventures' };
+const GOOGLE_REVIEWS = 'https://share.google/Tn4G0PiYu9fpuSYIS';
+function summitReviewMail(first, link) {
+  const ops = require('../_lib/ops-auto');
+  return Object.assign({ replyTo: 'info@sightseerscaribbean.com' }, ops.render(SUMMIT_REVIEW, { first: first || 'there' }, link || GOOGLE_REVIEWS));
+}
+async function sendSummitReviews(ev) {
+  const ops = require('../_lib/ops-auto');
+  let link = GOOGLE_REVIEWS; try { const st = await ops.getSettings(); if (st && st.reviewLink) link = st.reviewLink; } catch (e) {}
+  let stop = new Set(); try { stop = new Set((await db.getCollection(ops.OPTOUT)).map(x => String(x.email || '').toLowerCase())); } catch (e) {}
+  const seen = new Set(), out = [];
+  for (const m of (ev.members || [])) {
+    const em = String(m.email || '').trim().toLowerCase();
+    if (!em || seen.has(em)) continue; seen.add(em);
+    const name = String(m.name || '').split(' ')[0];
+    if (stop.has(em)) { out.push({ name, sent: false, stopped: true }); continue; }
+    try { await sendEmail(Object.assign({ to: em }, summitReviewMail(name, link))); out.push({ name, sent: true }); }
+    catch (e) { console.error('summit review', e && e.message); out.push({ name, sent: false }); }
+  }
+  return out;
+}
 module.exports.finaliseSummit = finaliseSummit;
+module.exports.summitReviewMail = summitReviewMail;
+module.exports.sendSummitReviews = sendSummitReviews;
 module.exports.sendFinalEmails = sendFinalEmails;
 module.exports.wildCardUpdateEmail = wildCardUpdateEmail;
