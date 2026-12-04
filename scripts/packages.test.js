@@ -14,7 +14,8 @@ const vp = JSON.parse(fs.readFileSync(path.join(root, 'api/_data/vtours-products
 const builder = JSON.parse(fs.readFileSync(path.join(root, 'api/_data/builder-catalog.json'), 'utf8'));
 let fails = 0;
 const ok = (name, cond, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra ? '  ' + extra : '')); if (!cond) fails++; };
-const round = x => Math.floor(x + 0.5);
+const round = x => Math.round(x * 100) / 100;   // the "from" price is shown to the cent
+const cents = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const RISE = 1.082; // the December 2026 price rise across the site
 const JAMAICA_AIRPORT = Math.round(55 * 1.3 * RISE * 100) / 100;
 const STLUCIA_AIRPORT = Math.round(60 * RISE * 100) / 100; // round trip per guest (set by the owner at $60, plus the rise)
@@ -36,12 +37,12 @@ for (const [c, v] of Object.entries(pk)) {
   ok(c + ': no excursion claims a pickup', pickups === 0);
   ok(c + ': the server charges the same excursion price' + (inc ? ' and airport price' : ' and has no airport line'), vp[v.title] === v.acts && (inc ? vp[x.name] === x.price : !(x.name in vp)));
   ok(c + ': the group builder ' + (inc ? 'uses the same airport price' : 'offers no airport price'), builder.transfers[c] && builder.transfers[c].price === (inc ? x.price : null));
-  ok(c + ': the card on the page shows from $' + v.frm.toLocaleString('en-US'), html.includes('<h3>' + v.title + '</h3><span class="dur">5 days · from $' + v.frm.toLocaleString('en-US') + ' per person</span>'));
-  ok(c + ': the structured data shows the same price', offers.includes('"price":"' + v.frm + '"'));
+  ok(c + ': the card on the page shows from $' + cents(v.frm), html.includes('<h3>' + v.title + '</h3><span class="dur">5 days · from $' + cents(v.frm) + ' per person</span>'));
+  ok(c + ': the structured data shows the same price', offers.includes('"price":"' + v.frm.toFixed(2) + '"'));
 }
 ok('the home page says Jamaica includes Montego Bay airport transport and others enquire', /Jamaica \(Montego Bay\) and Saint Lucia packages include round-trip airport pickup and drop-off\. For other locations, enquire with us for a rate\./.test(html));
 ok('the dialog says what is and is not included', /round-trip airport pickup & drop-off \("\+\(_x\.where\|\|""\)\+"\) included\. No other transport is included\./.test(html) && /airport pickup & drop-off is not included: enquire with us for a rate\./.test(html));
-ok('the destinations description matches the lowest package', html.includes('5-day packages from US$' + Math.min(...Object.values(pk).map(v => v.frm))));
+ok('the destinations description matches the lowest package', html.includes('5-day packages from US$' + cents(Math.min(...Object.values(pk).map(v => v.frm)))));
 // every server file must at least parse (a stray quote once broke the Stripe webhook without any test noticing)
 const { spawnSync } = require('child_process');
 const apiFiles = [path.join(root, 'api/stripe-webhook.js'), path.join(root, 'api/[...route].js')]
