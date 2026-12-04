@@ -55004,7 +55004,7 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
     var h='';
     if(!C.ready)h+='<p class="tc-hint"><b>The chat is not switched on yet.</b> It needs an AI key (ANTHROPIC_API_KEY) in the website\'s host settings.</p>';
     if(C.msgs&&!C.msgs.length){
-      h+='<p class="tc-hint">Your C-suite is here: Marcus (Sales), Simone (Marketing), Andre (Operations), Nadine (Guest Experience), Jake (Finance), Priya (Strategy), Kofi (Technology), the security lead, and Morgan, your Chief of Staff. They read the business\'s records, give advice and write drafts. Anything that needs doing goes into your approvals first.</p>';
+      h+='<p class="tc-hint">Your C-suite is here: Marcus (Sales), Simone (Marketing), Andre (Operations), Nadine (Guest Experience), Jake (Finance), Priya (Strategy), Kofi (Technology), Josh (Security), and Morgan, your Chief of Staff. They read the business\'s records, give advice and write drafts. Anything that needs doing goes into your approvals first.</p>';
       h+=EX.map(function(x){return '<button type="button" class="tc-ex">'+esc(x)+'</button>';}).join('');
     }
     (C.msgs||[]).forEach(function(m){

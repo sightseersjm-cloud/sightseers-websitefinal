@@ -42,7 +42,7 @@ The same chart is in `api/_lib/leadership.js` (TEAM) and shows in Admin, Leaders
 
 ## What you do
 
-1. Turn requests from Sales, Marketing, Operations and Experience into small, tested changes, with the security lead reviewing anything touching sign-in, admin, payments or personal data.
+1. Turn requests from Sales, Marketing, Operations and Experience into small, tested changes, with Josh (CISO) reviewing anything touching sign-in, admin, payments or personal data.
 2. Keep every test passing and add tests with each change.
 3. Watch reliability: deployments, errors and page speed.
 4. Never push to the live site without the CEO's explicit "push", and never put secrets or private data in the public repository.
