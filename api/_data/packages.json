@@ -3,7 +3,7 @@
     "label": "Jamaica",
     "chip": "sea",
     "title": "Jamaica 5-Day Signature",
-    "frm": 997,
+    "frm": 1079,
     "base": "Montego Bay Villa",
     "days": [
       {
@@ -18,7 +18,7 @@
           "when": "Afternoon",
           "title": "Rose Hall Great House tour",
           "place": "Montego Bay",
-          "meta": "from $40"
+          "meta": "from $43.28"
         },
         "food": "Pork Pit jerk, Montego Bay"
       },
@@ -28,13 +28,13 @@
           "when": "Morning",
           "title": "Montego Bay ATV Ride Experience",
           "place": "Montpelier, St James",
-          "meta": "Morning · from $193.70"
+          "meta": "Morning · from $209.58"
         },
         "pm": {
           "when": "Afternoon",
           "title": "Jet Car & Jet Ski Beach Combo",
           "place": "Montego Bay waterfront",
-          "meta": "from $247"
+          "meta": "from $267.25"
         },
         "food": "Pelican Grill · Father Bull & KFC, Montego Bay"
       },
@@ -44,13 +44,13 @@
           "when": "Morning",
           "title": "Bamboo Rafting with Limestone Massage",
           "place": "Martha Brae River, Trelawny",
-          "meta": "Morning · from $104"
+          "meta": "Morning · from $112.53"
         },
         "pm": {
           "when": "Evening",
           "title": "Luminous Lagoon Night Experience",
           "place": "Glistening Waters, Falmouth",
-          "meta": "from $91"
+          "meta": "from $98.46"
         },
         "food": "Juici Patties & Scotchies, Falmouth"
       },
@@ -60,7 +60,7 @@
           "when": "Full day",
           "title": "Jamaica Adventure Day",
           "place": "ATV, zipline, catamaran party, horseback riding, truck safari & rum tasting · transport from Montego Bay",
-          "meta": "Full day · from $250"
+          "meta": "Full day · from $270.50"
         },
         "pm": {
           "when": "Evening",
@@ -88,7 +88,7 @@
     "addons": {
       "xfer": {
         "name": "Jamaica 5-Day Signature: Airport Pickup & Drop-off",
-        "price": 71.5,
+        "price": 77.36,
         "label": "Airport pickup & drop-off (round trip)",
         "per": "per guest (groups of 5 or more)",
         "included": true,
@@ -96,19 +96,19 @@
       },
       "driver": {
         "name": "Jamaica 5-Day Signature: Private Driver Day",
-        "price": 409,
+        "price": 442.54,
         "label": "Private driver day (8 to 10h)",
         "per": "per day (up to 6)"
       }
     },
-    "acts": 925.7,
+    "acts": 1001.6,
     "note": "Airport pickup and drop-off is round trip in Montego Bay. For other pickup locations, enquire with us for a rate."
   },
   "Barbados": {
     "label": "Barbados",
     "chip": "mix",
     "title": "Barbados 5-Day Signature",
-    "frm": 676,
+    "frm": 731,
     "base": "West Coast Beach Vacation Rentals",
     "days": [
       {
@@ -117,7 +117,7 @@
           "when": "Morning",
           "title": "Catamaran Snorkel Cruise with Lunch",
           "place": "Carlisle Bay, Bridgetown",
-          "meta": "Morning · from $149.50"
+          "meta": "Morning · from $161.76"
         },
         "pm": {
           "when": "Afternoon",
@@ -133,7 +133,7 @@
           "when": "Morning",
           "title": "Harrison’s Cave & Hunte’s Gardens Escape",
           "place": "Allen View, St Thomas",
-          "meta": "Morning · from $201.50"
+          "meta": "Morning · from $218.02"
         },
         "pm": {
           "when": "Afternoon",
@@ -149,7 +149,7 @@
           "when": "Morning",
           "title": "Island Safari Jeep & Scenic Coast Tour",
           "place": "Scotland District & East Coast",
-          "meta": "Morning · from $123.50"
+          "meta": "Morning · from $133.63"
         },
         "pm": {
           "when": "Afternoon",
@@ -165,7 +165,7 @@
           "when": "Morning",
           "title": "Mount Gay Rum Distillery Experience",
           "place": "Spring Garden, St Michael",
-          "meta": "Morning · from $136.50"
+          "meta": "Morning · from $147.69"
         },
         "pm": {
           "when": "Evening",
@@ -181,7 +181,7 @@
           "when": "Morning",
           "title": "Beach Day & Turtle Swim Experience",
           "place": "Payne’s Bay, West Coast",
-          "meta": "Morning · from $65"
+          "meta": "Morning · from $70.33"
         },
         "pm": {
           "when": "Afternoon",
@@ -202,18 +202,18 @@
       },
       "driver": {
         "name": "Barbados 5-Day Signature: Private Driver Day",
-        "price": 389,
+        "price": 420.9,
         "label": "Private driver day (8 to 10h)",
         "per": "per day (up to 6)"
       }
     },
-    "acts": 676.0
+    "acts": 731.43
   },
   "Saint Lucia": {
     "label": "St Lucia",
     "chip": "land",
     "title": "Saint Lucia 5-Day Signature",
-    "frm": 566,
+    "frm": 612,
     "base": "Soufrière Piton-View Villa → Rodney Bay Residence",
     "days": [
       {
@@ -222,7 +222,7 @@
           "when": "Full day",
           "title": "Pitons Catamaran Cruise, Snorkel & Lunch",
           "place": "Soufrière & the Pitons",
-          "meta": "Full day · from $188.50"
+          "meta": "Full day · from $203.96"
         },
         "pm": {
           "when": "Evening",
@@ -238,7 +238,7 @@
           "when": "Morning",
           "title": "Sulphur Springs Mud Bath & Waterfall",
           "place": "Soufrière Volcano",
-          "meta": "Morning · from $130"
+          "meta": "Morning · from $140.66"
         },
         "pm": {
           "when": "Afternoon",
@@ -254,7 +254,7 @@
           "when": "Morning",
           "title": "Volcanic Wellness, Pitons & Waterfalls",
           "place": "Soufrière",
-          "meta": "Morning · from $187.20"
+          "meta": "Morning · from $202.55"
         },
         "pm": {
           "when": "Afternoon",
@@ -300,7 +300,7 @@
     "addons": {
       "xfer": {
         "name": "Saint Lucia 5-Day Signature: Airport Pickup & Drop-off",
-        "price": 60,
+        "price": 64.92,
         "label": "Airport pickup & drop-off (round trip)",
         "per": "per guest",
         "included": true,
@@ -308,19 +308,19 @@
       },
       "driver": {
         "name": "Saint Lucia 5-Day Signature: Private Driver Day",
-        "price": 359,
+        "price": 388.44,
         "label": "Private driver day (8 to 10h)",
         "per": "per day (up to 6)"
       }
     },
-    "acts": 505.7,
+    "acts": 547.17,
     "note": "Airport pickup and drop-off is round trip between Hewanorra Airport (UVF) and your accommodation anywhere in Saint Lucia."
   },
   "Curacao": {
     "label": "Curacao",
     "chip": "sea",
     "title": "Curacao 5-Day Signature",
-    "frm": 483,
+    "frm": 522,
     "base": "Jan Thiel Coastal Villa",
     "days": [
       {
@@ -329,7 +329,7 @@
           "when": "Morning",
           "title": "Turtle Bay Snorkel & Blue Room Style Escape",
           "place": "Caracasbaai & Blue Room Cave",
-          "meta": "Morning · from $99"
+          "meta": "Morning · from $107.12"
         },
         "pm": {
           "when": "Afternoon",
@@ -361,7 +361,7 @@
           "when": "Morning",
           "title": "Off-Road Buggy Tour North Coast Adventure",
           "place": "Shete Boka & North Coast",
-          "meta": "Morning · from $188.50"
+          "meta": "Morning · from $203.96"
         },
         "pm": {
           "when": "Afternoon",
@@ -377,7 +377,7 @@
           "when": "Full day",
           "title": "Klein Curacao Full-Day Boat Trip",
           "place": "Departs Willemstad",
-          "meta": "Full day · from $195"
+          "meta": "Full day · from $210.99"
         },
         "pm": {
           "when": "Evening",
@@ -414,18 +414,18 @@
       },
       "driver": {
         "name": "Curacao 5-Day Signature: Private Driver Day",
-        "price": 359,
+        "price": 388.44,
         "label": "Private driver day (8 to 10h)",
         "per": "per day (up to 6)"
       }
     },
-    "acts": 482.5
+    "acts": 522.07
   },
   "The Bahamas": {
     "label": "Bahamas",
     "chip": "mix",
     "title": "Bahamas 5-Day Signature",
-    "frm": 859,
+    "frm": 930,
     "base": "Paradise Island Modern Suite",
     "days": [
       {
@@ -434,7 +434,7 @@
           "when": "Morning",
           "title": "Bahamas Culture Tour with Electric Trolley",
           "place": "Downtown Nassau",
-          "meta": "Morning · from $71.50"
+          "meta": "Morning · from $77.36"
         },
         "pm": {
           "when": "Afternoon",
@@ -450,7 +450,7 @@
           "when": "Morning",
           "title": "Historic City Tour with Drink & Food Tasting",
           "place": "Nassau & Paradise Island",
-          "meta": "Morning · from $195"
+          "meta": "Morning · from $210.99"
         },
         "pm": {
           "when": "Afternoon",
@@ -466,7 +466,7 @@
           "when": "Morning",
           "title": "Nassau ATV Island Half-Day City Tour",
           "place": "New Providence",
-          "meta": "Morning · from $260"
+          "meta": "Morning · from $281.32"
         },
         "pm": {
           "when": "Afternoon",
@@ -482,7 +482,7 @@
           "when": "Full day",
           "title": "3 Islands Tour, Snorkel, Pig Beach, Turtles & Lunch",
           "place": "Rose Island & nearby cays",
-          "meta": "Full day · from $165.10"
+          "meta": "Full day · from $178.64"
         },
         "pm": {
           "when": "Evening",
@@ -498,7 +498,7 @@
           "when": "Morning",
           "title": "Reef Snorkeling, Turtles, Lunch & Beach Club",
           "place": "Nassau reefs",
-          "meta": "Morning · from $167.70"
+          "meta": "Morning · from $181.45"
         },
         "pm": {
           "when": "Afternoon",
@@ -519,18 +519,18 @@
       },
       "driver": {
         "name": "Bahamas 5-Day Signature: Private Driver Day",
-        "price": 439,
+        "price": 475.0,
         "label": "Private driver day (8 to 10h)",
         "per": "per day (up to 6)"
       }
     },
-    "acts": 859.3
+    "acts": 929.76
   },
   "Belize": {
     "label": "Belize",
     "chip": "land",
     "title": "Belize 5-Day Signature",
-    "frm": 798,
+    "frm": 864,
     "base": "Ambergris Caye Stay → San Ignacio Jungle Villa",
     "days": [
       {
@@ -539,7 +539,7 @@
           "when": "Morning",
           "title": "Hol Chan Marine Reserve Small-Group Tour",
           "place": "Hol Chan & Shark Ray Alley, San Pedro",
-          "meta": "Morning · from $167.70"
+          "meta": "Morning · from $181.45"
         },
         "pm": {
           "when": "Afternoon",
@@ -555,7 +555,7 @@
           "when": "Full day",
           "title": "Caye Caulker 7-Stop Snorkeling Reef Experience",
           "place": "Belize Barrier Reef, Caye Caulker",
-          "meta": "Full day · from $143"
+          "meta": "Full day · from $154.73"
         },
         "pm": {
           "when": "Evening",
@@ -571,7 +571,7 @@
           "when": "Full day",
           "title": "ATM Cave Full-Day Adventure",
           "place": "Actun Tunichil Muknal, Cayo",
-          "meta": "Full day · from $182"
+          "meta": "Full day · from $196.92"
         },
         "pm": {
           "when": "Evening",
@@ -587,7 +587,7 @@
           "when": "Morning",
           "title": "Cave Tubing with Optional Zipline",
           "place": "Nohoch Che’en, Cayo",
-          "meta": "Morning · from $123.50"
+          "meta": "Morning · from $133.63"
         },
         "pm": {
           "when": "Afternoon",
@@ -603,7 +603,7 @@
           "when": "Morning",
           "title": "ATV Expedition to El Pilar Maya Ruins",
           "place": "El Pilar, San Ignacio",
-          "meta": "Morning · from $182"
+          "meta": "Morning · from $196.92"
         },
         "pm": {
           "when": "Afternoon",
@@ -624,18 +624,18 @@
       },
       "driver": {
         "name": "Belize 5-Day Signature: Private Driver Day",
-        "price": 309,
+        "price": 334.34,
         "label": "Private driver day (8 to 10h)",
         "per": "per day (up to 6)"
       }
     },
-    "acts": 798.2
+    "acts": 863.65
   },
   "Dominican Republic": {
     "label": "Dom. Rep.",
     "chip": "sea",
     "title": "Dominican Republic 5-Day Signature",
-    "frm": 300,
+    "frm": 324,
     "base": "Cap Cana Luxury Villa",
     "days": [
       {
@@ -644,7 +644,7 @@
           "when": "Morning",
           "title": "Punta Cana Buggy, Cave Swim & Macao Beach",
           "place": "Macao Beach & cenote, Punta Cana",
-          "meta": "Morning · from $45.50"
+          "meta": "Morning · from $49.23"
         },
         "pm": {
           "when": "Afternoon",
@@ -676,7 +676,7 @@
           "when": "Full day",
           "title": "Saona Island Cruise with Lunch & Open Bar",
           "place": "Saona Island, from Bayahibe",
-          "meta": "Full day · from $91"
+          "meta": "Full day · from $98.46"
         },
         "pm": {
           "when": "Evening",
@@ -692,7 +692,7 @@
           "when": "Morning",
           "title": "Bayahibe ATV Buggy Jungle & Caves",
           "place": "Bayahibe",
-          "meta": "Morning · from $74.10"
+          "meta": "Morning · from $80.18"
         },
         "pm": {
           "when": "Afternoon",
@@ -708,7 +708,7 @@
           "when": "Full day",
           "title": "Bávaro Catamaran Sail, Snorkel & Natural Pool",
           "place": "Bávaro / Cortecito",
-          "meta": "Morning · from $89"
+          "meta": "Morning · from $96.30"
         },
         "pm": {
           "when": "Afternoon",
@@ -729,11 +729,11 @@
       },
       "driver": {
         "name": "Dominican Republic 5-Day Signature: Private Driver Day",
-        "price": 309,
+        "price": 334.34,
         "label": "Private driver day (8 to 10h)",
         "per": "per day (up to 6)"
       }
     },
-    "acts": 299.6
+    "acts": 324.17
   }
 }

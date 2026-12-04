@@ -1,6 +1,7 @@
 /* The seven 5-Day Signature packages on the home page must add up.
    - the "from" price per person = the priced excursions per person (+ the airport pickup & drop-off on the Jamaica package)
-   - Jamaica (Montego Bay: the owner's $55 per guest + 30% = $71.50) and Saint Lucia ($60 per guest round trip, no markup) include airport pickup & drop-off;
+   - Jamaica (Montego Bay: the owner's $55 per guest + 30%, then the December 2026 price rise of 8.2% = $77.36) and Saint Lucia ($60 per guest round trip
+     + 8.2% = $64.92) include airport pickup & drop-off;
      on every other island the airport transfer is not included and guests enquire for a rate
    - the page, the embedded data, the structured data, the group builder catalog and the server's price list all agree
    Run with:  npm run test:packages */
@@ -14,8 +15,9 @@ const builder = JSON.parse(fs.readFileSync(path.join(root, 'api/_data/builder-ca
 let fails = 0;
 const ok = (name, cond, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra ? '  ' + extra : '')); if (!cond) fails++; };
 const round = x => Math.floor(x + 0.5);
-const JAMAICA_AIRPORT = Math.round(55 * 1.3 * 100) / 100;
-const STLUCIA_AIRPORT = 60; // round trip per guest, no markup (set by the owner)
+const RISE = 1.082; // the December 2026 price rise across the site
+const JAMAICA_AIRPORT = Math.round(55 * 1.3 * RISE * 100) / 100;
+const STLUCIA_AIRPORT = Math.round(60 * RISE * 100) / 100; // round trip per guest (set by the owner at $60, plus the rise)
 
 const embedded = (() => { const i = html.indexOf('window.CARIB='); const j = html.indexOf(';\n', i); return JSON.parse(html.slice(i + 'window.CARIB='.length, j)); })();
 ok('the data on the page is the same as api/_data/packages.json', JSON.stringify(embedded) === JSON.stringify(pk));

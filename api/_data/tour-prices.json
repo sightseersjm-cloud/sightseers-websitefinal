@@ -1,7 +1,7 @@
 {
   "1": {
     "title": "Bamboo Rafting Adventure",
-    "price": 75,
+    "price": 81.15,
     "optionLabel": "Tour Format",
     "options": [
       "Shared Experience",
@@ -10,7 +10,7 @@
   },
   "2": {
     "title": "ATV Mountain Expedition",
-    "price": 90,
+    "price": 97.38,
     "optionLabel": "Ride Type",
     "options": [
       "Shared Track Slot",
@@ -19,7 +19,7 @@
   },
   "3": {
     "title": "Zip-line Canopy Tour",
-    "price": 85,
+    "price": 91.97,
     "optionLabel": "Experience Type",
     "options": [
       "Standard Canopy Run",
@@ -28,7 +28,7 @@
   },
   "4": {
     "title": "Catamaran Sunset Cruise",
-    "price": 120,
+    "price": 129.84,
     "optionLabel": "Cruise Selection",
     "options": [
       "Shared Sunset Cruise",
@@ -37,7 +37,7 @@
   },
   "5": {
     "title": "Jamaica MBA Experience",
-    "price": 950,
+    "price": 1027.9,
     "optionLabel": "MBA Experience Format",
     "options": [
       "Leadership & Industry Edition",
@@ -48,7 +48,7 @@
   },
   "6": {
     "title": "Dunn's River Falls Hike",
-    "price": 65,
+    "price": 70.33,
     "optionLabel": "Entry Option",
     "options": [
       "Standard Entry",
@@ -57,7 +57,7 @@
   },
   "7": {
     "title": "Horseback Beach Ride",
-    "price": 95,
+    "price": 102.79,
     "optionLabel": "Ride Style",
     "options": [
       "Standard Beach Ride",
@@ -75,7 +75,7 @@
   },
   "9": {
     "title": "Efoil Surfboarding Session",
-    "price": 220,
+    "price": 238.04,
     "optionLabel": "Session Type",
     "options": [
       "Intro Session",
@@ -93,7 +93,7 @@
   },
   "11": {
     "title": "Barbados MBA Experience",
-    "price": 1250,
+    "price": 1352.5,
     "optionLabel": "MBA Experience Format",
     "options": [
       "Beachfront Leadership Retreat",
@@ -104,7 +104,7 @@
   },
   "12": {
     "title": "Saint Lucia MBA Experience",
-    "price": 1450,
+    "price": 1568.9,
     "optionLabel": "MBA Experience Format",
     "options": [
       "Pitons Luxury Retreat",
@@ -115,7 +115,7 @@
   },
   "13": {
     "title": "Power Snorkeling Tour",
-    "price": 70,
+    "price": 75.74,
     "optionLabel": "Experience Style",
     "options": [
       "Shared Snorkel Tour",
@@ -124,7 +124,7 @@
   },
   "14": {
     "title": "Parasailing Experience",
-    "price": 80,
+    "price": 86.56,
     "optionLabel": "Flight Option",
     "options": [
       "Single Flight",
@@ -133,7 +133,7 @@
   },
   "15": {
     "title": "Luxury Getaway Weekend",
-    "price": 1350,
+    "price": 1460.7,
     "optionLabel": "MBA Experience Format",
     "options": [
       "Yacht Social Escape",
@@ -154,7 +154,7 @@
   },
   "20": {
     "title": "MBA Lifestyle Voyage",
-    "price": 1800,
+    "price": 1947.6,
     "optionLabel": "Voyage Format",
     "options": [
       "Island-Hop Flotilla",
