@@ -26,7 +26,7 @@ const INVOICES = [{
   number: 'SS-2026-0002',
   verifyCode: 'SS-2026-0002-ygJed2vFQb',
   status: 'valid',
-  customerName: 'Shruti Ojha',
+  customerName: 'Shruti Kapoor',
   eventName: 'Yacht Sunset Sail, Ocho Rios · Group of 8 · 24 Dec 2026',
   currency: 'USD',
   total: 1500,
