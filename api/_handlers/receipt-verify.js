@@ -17,7 +17,7 @@ module.exports = async function handler(req, res) {
     try { list = await db.getCollection('receipts'); } catch (e) { list = []; }
     rec = list.find(r => r.verifyCode === code) || null;
     /* receipts issued before this page existed still check out when storage has not picked them up yet */
-    if (!rec) rec = R.LEGACY.find(r => r.verifyCode === code) || null;
+    if (!rec) rec = R.LEGACY.find(r => r.verifyCode === code) || R.INVOICES.find(r => r.verifyCode === code) || null;
   }
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');

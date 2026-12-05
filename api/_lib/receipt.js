@@ -20,6 +20,20 @@ const BIZ = {
 const CURRENCIES = { JMD: 'J$', USD: 'US$' };
 const METHODS = ['bank transfer', 'card', 'cash', 'cheque'];
 
+/* invoices issued outside the website, so the QR code printed on them verifies */
+const INVOICES = [{
+  kind: 'invoice',
+  number: 'SS-2026-0002',
+  verifyCode: 'SS-2026-0002-ygJed2vFQb',
+  status: 'valid',
+  customerName: 'Shruti Kapoor',
+  eventName: 'Yacht Sunset Sail, Ocho Rios · Group of 8 · 24 Dec 2026',
+  currency: 'USD',
+  total: 1545.11,
+  issuedOn: '2026-12-04',
+  dueOn: '2026-12-10'
+}];
+
 /* receipts already issued outside the website, kept so their printed QR codes keep working */
 const LEGACY = [{
   id: 'legacy-SS-2026-R0002',
@@ -170,6 +184,7 @@ function esc(x) {
 
 /* the public page a QR scan opens: only what is needed to check a printed receipt */
 function verifyPageHtml(rec) {
+  if (rec && rec.kind === 'invoice') return invoiceVerifyHtml(rec);
   const found = !!rec;
   const f = found ? figures(rec) : null;
   const isVoid = found && rec.status === 'void';
@@ -252,6 +267,28 @@ ${found ? `<dl${isVoid ? ' class="void"' : ''}>${rows}</dl>` : ''}
 </html>`;
 }
 
+
+/* the same page for an invoice: shows the invoice is genuine, not that it has been paid */
+function invoiceVerifyHtml(rec) {
+  const html = verifyPageHtml(Object.assign({}, rec, { kind: undefined, legacy: true, bookingCode: '', items: [{ description: 'x', qty: 1, unit: rec.total }], amountReceived: 0, previousPaid: 0, discount: 0, receivedOn: rec.issuedOn, issuedOn: rec.issuedOn, method: 'bank transfer', reference: '' }));
+  const rows = [
+    ['Invoice number', esc(rec.number)],
+    ['Billed to', esc(rec.customerName)],
+    ['For', esc(rec.eventName)],
+    ['Total due', esc(money(rec.total, rec.currency))],
+    ['Date issued', esc(fmtDate(rec.issuedOn, true))],
+    ['Payment due', esc(fmtDate(rec.dueOn, true))],
+    ['Issued by', esc(BIZ.name) + '<br><span class="sub">Reg. No. ' + esc(BIZ.regNo) + '</span>']
+  ].map((r, i) => '<div class="row"><dt>' + r[0] + '</dt><dd' + (i === 3 ? ' class="big"' : '') + '>' + r[1] + '</dd></div>').join('');
+  return html
+    .replace(/<dl[\s\S]*?<\/dl>/, '<dl>' + rows + '</dl>')
+    .replace('Receipt verified', 'Invoice verified')
+    .replace('This receipt was issued by Sight Seers Caribbean Adventures and matches our records.', 'This invoice was issued by Sight Seers Caribbean Adventures and matches our records.')
+    .replace(/VALID · [A-Z ]+/, 'VALID · INVOICE')
+    .replace('Receipt Verification', 'Invoice Verification')
+    .replace('if the receipt you have shows a different amount, date or receipt number', 'if the invoice you have shows a different amount, date or invoice number');
+}
+
 /* the email that goes with a receipt */
 function emailParts(rec) {
   const f = figures(rec);
@@ -289,4 +326,4 @@ function emailParts(rec) {
   return { subject, text, html };
 }
 
-module.exports = { BIZ, CURRENCIES, METHODS, LEGACY, money, nextNumber, makeVerifyCode, verifyUrl, nextBookingCode, previousPaid, figures, maskRef, fmtDate, cap, esc, verifyPageHtml, emailParts };
+module.exports = { BIZ, CURRENCIES, METHODS, LEGACY, INVOICES, money, nextNumber, makeVerifyCode, verifyUrl, nextBookingCode, previousPaid, figures, maskRef, fmtDate, cap, esc, verifyPageHtml, emailParts };
