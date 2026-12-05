@@ -29,7 +29,7 @@ const INVOICES = [{
   customerName: 'Shruti Kapoor',
   eventName: 'Yacht Sunset Sail, Ocho Rios · Group of 8 · 24 Dec 2026',
   currency: 'USD',
-  total: 1545.17,
+  total: 1545.11,
   issuedOn: '2026-12-04',
   dueOn: '2026-12-10'
 }];
