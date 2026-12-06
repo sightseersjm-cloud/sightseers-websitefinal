@@ -388,7 +388,7 @@ module.exports.wildCardEmail = wildCardEmail;
 
 /* the Summit review request (see the scheduled step in the GET handler); mail() builds the message so it can be previewed */
 const SUMMIT_REVIEW = { subject: 'Thank you for The Summit Challenge, {first}',
-  body: 'Hi {first},\n\nThank you for being part of The Summit Challenge on Thursday 10 December. Green Giants or Orange Blaze, you made the day what it was, and we loved hosting you.\n\nIf you have a minute, would you share a short review on Google? It helps other groups find us, and it means a great deal to our small team.\n\n{button:Write a Google review}\n\nDid you take photos? Reply to this email with any you are happy for us to share, and let us know if we may use your first name with them.\n\nThank you again,\nSight Seers Caribbean Adventures' };
+  body: 'Hi {first},\n\nThank you for being part of The Summit Challenge on Thursday 10 December. Green Giants or Orange Blaze, you made the day what it was, and we loved hosting you.\n\nYour passport stamp for The Summit Challenge is now in your Sight Seers Travel Club passport, with the date and the place. Sign in at sightseerscaribbean.com to see it and your Travel Points.\n\nIf you have a minute, would you share a short review on Google? It helps other groups find us, and it means a great deal to our small team.\n\n{button:Write a Google review}\n\nDid you take photos? Reply to this email with any you are happy for us to share, and let us know if we may use your first name with them.\n\nThank you again,\nSight Seers Caribbean Adventures' };
 const GOOGLE_REVIEWS = 'https://share.google/Tn4G0PiYu9fpuSYIS';
 function summitReviewMail(first, link) {
   const ops = require('../_lib/ops-auto');
