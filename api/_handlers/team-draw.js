@@ -388,11 +388,23 @@ module.exports.wildCardEmail = wildCardEmail;
 
 /* the Summit review request (see the scheduled step in the GET handler); mail() builds the message so it can be previewed */
 const SUMMIT_REVIEW = { subject: 'Thank you for The Summit Challenge, {first}',
-  body: 'Hi {first},\n\nThank you for being part of The Summit Challenge on Thursday 10 December. Green Giants or Orange Blaze, you made the day what it was, and we loved hosting you.\n\nYour passport stamp for The Summit Challenge is now in your Sight Seers Travel Club passport, with the date and the place. Sign in at sightseerscaribbean.com to see it and your Travel Points.\n\nIf you have a minute, would you share a short review on Google? It helps other groups find us, and it means a great deal to our small team.\n\n{button:Write a Google review}\n\nDid you take photos? Reply to this email with any you are happy for us to share, and let us know if we may use your first name with them.\n\nThank you again,\nSight Seers Caribbean Adventures' };
+  body: 'Hi {first},\n\nThank you for being part of The Summit Challenge on Thursday 10 December. Green Giants or Orange Blaze, you made the day what it was, and we loved hosting you.\n\nIf you have a minute, would you share a short review on Google? It helps other groups find us, and it means a great deal to our small team.\n\n{button:Write a Google review}\n\nDid you take photos? Reply to this email with any you are happy for us to share, and let us know if we may use your first name with them.\n\nThank you again,\nSight Seers Caribbean Adventures' };
 const GOOGLE_REVIEWS = 'https://share.google/Tn4G0PiYu9fpuSYIS';
 function summitReviewMail(first, link) {
   const ops = require('../_lib/ops-auto');
-  return Object.assign({ replyTo: 'info@sightseerscaribbean.com' }, ops.render(SUMMIT_REVIEW, { first: first || 'there' }, link || GOOGLE_REVIEWS));
+  const m = ops.render(SUMMIT_REVIEW, { first: first || 'there' }, link || GOOGLE_REVIEWS);
+  /* the passport stamp card sits right after the thank-you paragraph, with a button to the full stamp book */
+  const book = 'https://www.sightseerscaribbean.com/account';
+  const card = '<div style="margin:6px 0 22px;padding:20px 16px;text-align:center;background:#ffffff;border:1px solid #f3e1cc;border-radius:16px;box-shadow:0 8px 22px rgba(6,58,99,.14)">' +
+    '<img src="https://www.sightseerscaribbean.com/assets/email/summit-stamp.png" width="150" height="150" alt="The Summit Challenge passport stamp, 10 December 2026" style="display:block;margin:0 auto 10px;width:150px;height:150px">' +
+    '<p style="margin:0 0 4px;font-size:16px;font-weight:700;color:#063a63">Your passport stamp is in</p>' +
+    '<p style="margin:0 0 14px;font-size:14px;color:#5c6f82">Added to your Sight Seers Travel Club passport, with the date and the place.</p>' +
+    '<a href="' + book + '" style="background:#ef8731;color:#ffffff;padding:11px 22px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:700">See full book</a></div>';
+  let n = 0;
+  m.html = m.html.replace(/<\/p>/g, t => (++n === 2 ? t + card : t));
+  let k = 0;
+  m.text = m.text.replace(/\n\n/g, t => (++k === 2 ? t + 'Your passport stamp for The Summit Challenge is in your Sight Seers Travel Club passport. See full book: ' + book + t : t));
+  return Object.assign({ replyTo: 'info@sightseerscaribbean.com' }, m);
 }
 async function sendSummitReviews(ev) {
   const ops = require('../_lib/ops-auto');
