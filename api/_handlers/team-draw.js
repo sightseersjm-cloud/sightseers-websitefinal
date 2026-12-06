@@ -396,7 +396,7 @@ function summitReviewMail(first, link) {
   /* the passport stamp card sits right after the thank-you paragraph, with a button to the full stamp book */
   const book = 'https://www.sightseerscaribbean.com/account';
   const card = '<div style="margin:6px 0 22px;padding:14px;text-align:center;background:#ffffff;border:1px solid #f3e1cc;border-radius:16px;box-shadow:0 8px 22px rgba(6,58,99,.14)">' +
-    '<img src="https://www.sightseerscaribbean.com/assets/email/summit-stamp.png" width="500" alt="Your Travel Club passport page: a stamp for The Summit Challenge, Jamaica, 10 Dec 2026" style="display:block;margin:0 auto 12px;width:100%;max-width:500px;height:auto;border-radius:10px">' +
+    '<img src="https://www.sightseerscaribbean.com/assets/email/summit-stamp.png" width="500" alt="Your Travel Club passport stamp: The Summit Challenge, Jamaica, 10 Dec 2026" style="display:block;margin:0 auto 12px;width:100%;max-width:500px;height:auto;border-radius:10px">' +
     '<p style="margin:0 0 4px;font-size:16px;font-weight:700;color:#063a63">Your passport stamp is in</p>' +
     '<p style="margin:0 0 14px;font-size:14px;color:#5c6f82">Your Summit Challenge stamp has been added to your Travel Club passport. Sign in with this email to see it.</p>' +
     '<a href="' + book + '" style="background:#ef8731;color:#ffffff;padding:11px 22px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:700">View my passport</a>' +
