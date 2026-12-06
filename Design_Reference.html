@@ -55366,7 +55366,7 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
     var n=Math.max(1,Math.ceil(st.length/PER_PAGE));
     for(var i=0;i<n;i++){
       var chunk=st.slice(i*PER_PAGE,(i+1)*PER_PAGE);
-      pages.push('<div class="cx-paper"><div class="cx-ph">VISAS &amp; STAMPS</div>'+(chunk.length?'<div class="cx-sgrid">'+chunk.map(function(x,k){var idx=i*PER_PAGE+k,h=hash(x.title+'|'+x.on);return '<div class="cx-stamp" style="transform:translate('+(((h>>3)%9-4)*.8).toFixed(1)+'px,'+(((h>>7)%7-3)*.8).toFixed(1)+'px) rotate('+(((h%13)-6)*1.2).toFixed(1)+'deg);opacity:'+(.78+((h>>5)%20)/100).toFixed(2)+'">'+ssStampSvg(x,idx)+'</div>';}).join('')+'</div>':'<p class="cx-empty">Your first stamp arrives after your first finished trip.</p>')+'<div class="cx-pn">'+(i+3)+'</div></div>');
+      pages.push('<div class="cx-paper"><div class="cx-ph">TRAVEL STAMPS</div>'+(chunk.length?'<div class="cx-sgrid">'+chunk.map(function(x,k){var idx=i*PER_PAGE+k,h=hash(x.title+'|'+x.on);return '<div class="cx-stamp" style="transform:translate('+(((h>>3)%9-4)*.8).toFixed(1)+'px,'+(((h>>7)%7-3)*.8).toFixed(1)+'px) rotate('+(((h%13)-6)*1.2).toFixed(1)+'deg);opacity:'+(.78+((h>>5)%20)/100).toFixed(2)+'">'+ssStampSvg(x,idx)+'</div>';}).join('')+'</div>':'<p class="cx-empty">Your first stamp arrives after your first finished trip.</p>')+'<div class="cx-pn">'+(i+3)+'</div></div>');
     }
     return pages;
   }
@@ -55910,7 +55910,7 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
         /* the laminate over the ID page: a bright diagonal sheen and a thin lit border */
         (function(){var lg=ic.createLinearGradient(PW*.1,0,PW*.95,PH*.7);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.4,'rgba(255,255,255,.07)');lg.addColorStop(.5,'rgba(255,255,255,.3)');lg.addColorStop(.6,'rgba(255,255,255,.06)');lg.addColorStop(.8,'rgba(255,255,255,0)');ic.fillStyle=lg;ic.fillRect(0,0,PW,PH);
           ic.strokeStyle='rgba(255,255,255,.35)';ic.lineWidth=1.4*SC;ic.strokeRect(5*SC,5*SC,PW-10*SC,PH-10*SC);})();
-        var papers=pages.map(function(_,pi){var c=mk(PW,PH),x=c.getContext('2d');paper(x,PW,PH,pi%2===0);txt(x,'VISAS & STAMPS',PW/2,36*SC,'800 '+(9*SC)+'px Raleway, Arial, sans-serif','#8a7a52','center',4*SC);
+        var papers=pages.map(function(_,pi){var c=mk(PW,PH),x=c.getContext('2d');paper(x,PW,PH,pi%2===0);txt(x,'TRAVEL STAMPS',PW/2,36*SC,'800 '+(9*SC)+'px Raleway, Arial, sans-serif','#8a7a52','center',4*SC);
           if(logo){x.globalAlpha=.07;x.filter='brightness(0) saturate(100%) invert(14%) sepia(60%) saturate(1300%) hue-rotate(180deg)';var lw=PW*.5;x.drawImage(logo,PW/2-lw/2,PH-110*SC,lw,lw*logo.height/logo.width);x.filter='none';x.globalAlpha=1;}return c;});
         var blankL=mk(PW,PH);paper(blankL.getContext('2d'),PW,PH,true);var blankR=mk(PW,PH);paper(blankR.getContext('2d'),PW,PH,false);
         var nP=papers.length;
