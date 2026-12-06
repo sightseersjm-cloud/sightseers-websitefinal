@@ -398,12 +398,13 @@ function summitReviewMail(first, link) {
   const card = '<div style="margin:6px 0 22px;padding:14px;text-align:center;background:#ffffff;border:1px solid #f3e1cc;border-radius:16px;box-shadow:0 8px 22px rgba(6,58,99,.14)">' +
     '<img src="https://www.sightseerscaribbean.com/assets/email/summit-stamp.png" width="500" alt="Your Travel Club passport page: a stamp for The Summit Challenge, Jamaica, 10 Dec 2026" style="display:block;margin:0 auto 12px;width:100%;max-width:500px;height:auto;border-radius:10px">' +
     '<p style="margin:0 0 4px;font-size:16px;font-weight:700;color:#063a63">Your passport stamp is in</p>' +
-    '<p style="margin:0 0 14px;font-size:14px;color:#5c6f82">This is how it looks on the Visas and Stamps page of your Travel Club passport.</p>' +
-    '<a href="' + book + '" style="background:#ef8731;color:#ffffff;padding:11px 22px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:700">See full book</a></div>';
+    '<p style="margin:0 0 14px;font-size:14px;color:#5c6f82">Your Summit Challenge stamp has been added to your Travel Club passport. Sign in with this email to see it.</p>' +
+    '<a href="' + book + '" style="background:#ef8731;color:#ffffff;padding:11px 22px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:700">View my passport</a>' +
+    '<p style="margin:14px 0 0;font-size:13px;color:#5c6f82">New departures are added to the Travel Club first.</p></div>';
   let n = 0;
   m.html = m.html.replace(/<\/p>/g, t => (++n === 2 ? t + card : t));
   let k = 0;
-  m.text = m.text.replace(/\n\n/g, t => (++k === 2 ? t + 'Your passport stamp for The Summit Challenge is in your Sight Seers Travel Club passport. See full book: ' + book + t : t));
+  m.text = m.text.replace(/\n\n/g, t => (++k === 2 ? t + 'Your passport stamp for The Summit Challenge is in your Sight Seers Travel Club passport. View my passport: ' + book + t : t));
   return Object.assign({ replyTo: 'info@sightseerscaribbean.com' }, m);
 }
 async function sendSummitReviews(ev) {

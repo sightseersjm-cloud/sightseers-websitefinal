@@ -62,6 +62,13 @@ function call(body, token) {
   /* lists: the batch check agrees with the single check */
   const vs = await verified.verifiedSet(['one@example.com', 'TWO@example.com', 'five@example.com', 'club@example.com', 'info@sightseerscaribbean.com', 'nobody@example.com'], NOW);
   ok('the batch check marks the same people verified', vs.has('one@example.com') && vs.has('five@example.com') && vs.has('club@example.com') && vs.has('info@sightseerscaribbean.com') && !vs.has('two@example.com') && !vs.has('nobody@example.com'));
+  /* the Summit Challenge team: everyone on the team earns its stamp after 10 December 2026, even with no Travel Club record */
+  await db.setDoc('team-events/summit-challenge', { id: 'summit-challenge', members: [{ name: 'Alex Summit', email: 'Alex.Summit@example.com' }] });
+  const sumAfter = await verified.finishedFor(u('u9', 'alex.summit@example.com'), new Date('2026-12-11T15:00:00Z'));
+  ok('a Summit team member gets the Summit stamp from 11 December', sumAfter.length === 1 && sumAfter[0].title === 'The Summit Challenge' && sumAfter[0].end === '2026-12-10' && sumAfter[0].country === 'Jamaica');
+  ok('not before the day is over', (await verified.finishedFor(u('u9', 'alex.summit@example.com'), new Date('2026-12-10T15:00:00Z'))).length === 0);
+  ok('someone not on the team gets none', (await verified.finishedFor(u('u8', 'other@example.com'), new Date('2026-12-11T15:00:00Z'))).length === 0);
+  ok('the batch check agrees', (await verified.verifiedSet(['alex.summit@example.com', 'other@example.com'], new Date('2026-12-11T15:00:00Z'))).has('alex.summit@example.com'));
   const inboxH = require(root + 'api/_handlers/inbox');
   const ownerTok = (await call({ action: 'signin', email: 'owner@example.com', password: 'OwnerPass123!' })).body.token;
   const inboxRes = await new Promise(r => { const res = { headers: {}, status(c) { this.code = c; return this; }, json(x) { r({ code: this.code, body: x }); }, end(x) { r({ code: this.code, body: x }); }, setHeader() {} }; inboxH({ method: 'GET', url: '/api/inbox', query: {}, headers: { host: 'x', 'x-forwarded-for': '10.5.0.1', authorization: 'Bearer ' + ownerTok }, body: {} }, res); });

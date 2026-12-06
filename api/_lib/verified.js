@@ -16,6 +16,16 @@ function houseEmails() {
   return new Set([process.env.OWNER_EMAIL, process.env.BUSINESS_EMAIL, 'info@sightseerscaribbean.com', 'sightseersjm@gmail.com'].map(lower).filter(Boolean));
 }
 
+
+/* The Summit Challenge (10 December 2026): everyone on the Summit team earns its stamp, however they were added to the team */
+const SUMMIT_TEAM = { id: 'summit-challenge', title: 'The Summit Challenge', country: 'Jamaica', end: '2026-12-10' };
+async function summitEmails() {
+  try {
+    const ev = await db.getDoc('team-events/' + SUMMIT_TEAM.id);
+    return new Set(((ev && ev.members) || []).map(m => lower(m && m.email)).filter(Boolean));
+  } catch (e) { return new Set(); }
+}
+
 /* every finished trip a person has, oldest first: [{ refKey, kind, title, country, end }].
    A booking finishes after its last day (or when the team marks it completed); a Travel Club trip after its end date. */
 async function finishedFor(user, now) {
@@ -36,6 +46,9 @@ async function finishedFor(user, now) {
     const end = t ? ymd(t.endDate || t.startDate) : '';
     if (t && end && end < today) out.push({ refKey: 'club:' + i.id, kind: 'club', title: String(t.title || i.tripTitle || 'Travel Club trip'), country: String(t.country || ''), slug: String(t.slug || ''), end });
   });
+  if (SUMMIT_TEAM.end < today && (await summitEmails()).has(email) && !out.some(x => x.title === SUMMIT_TEAM.title && x.end === SUMMIT_TEAM.end)) {
+    out.push({ refKey: 'team:' + SUMMIT_TEAM.id, kind: 'club', title: SUMMIT_TEAM.title, country: SUMMIT_TEAM.country, slug: 'the-summit-challenge', end: SUMMIT_TEAM.end });
+  }
   return out.sort((x, y) => String(x.end).localeCompare(String(y.end)));
 }
 
@@ -74,6 +87,7 @@ async function verifiedSet(emails, now) {
     const t = trips.find(x => x.id === i.tripId); const end = t ? ymd(t.endDate || t.startDate) : '';
     if (end && end < today) out.add(e);
   });
+  if (SUMMIT_TEAM.end < today) { const sm = await summitEmails(); want.forEach(e => { if (sm.has(e)) out.add(e); }); }
   return out;
 }
 
