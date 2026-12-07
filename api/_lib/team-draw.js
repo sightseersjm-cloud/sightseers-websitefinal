@@ -286,6 +286,7 @@ function setPrivate(ev, i, body) {
   if (!m) return { error: 'That person was not found.' };
   if ('gender' in body) { const g = body.gender; if (g !== 'M' && g !== 'F' && g !== '') return { error: 'Choose male or female.' }; m.gender = g; }
   if ('level' in body) { const l = String(body.level || ''); if (['', '1', '2', '3'].indexOf(l) === -1) return { error: 'Choose a level from 1 to 3.' }; m.level = l; }
+  if ('shirtSize' in body) { const z = String(body.shirtSize || '').toUpperCase(); if (z && SIZES.indexOf(z) === -1) return { error: 'Choose a shirt size.' }; if (z) { m.shirtSize = z; m.sizeAt = new Date().toISOString(); } else { delete m.shirtSize; } }
   return { member: m };
 }
 /* applies a split the owner previewed: same people, teams within their places, Wild Card untouched */

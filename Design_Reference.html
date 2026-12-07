@@ -14795,7 +14795,7 @@ body.theme-night #p-flagship-programs{
     if(!adm){box.innerHTML='<div class="td-eyebrow">Owner panel · Private</div><p>'+esc(admMsg||'Loading…')+'</p>';return}
     var rows=adm.people.map(function(p){
       return '<tr><td>'+esc(p.name)+'</td><td data-l="Team">'+pill(p.team)+'</td>'+
-        '<td data-l="Shirt">'+(p.shirtSize?esc(p.shirtSize):'<span style="color:#5b6b76">–</span>')+'</td>'+
+        '<td data-l="Shirt"><select data-i="'+p.i+'" data-f="shirtSize" aria-label="Shirt size for '+esc(p.name)+'">'+['','XS','S','M','L','XL','2XL','3XL'].map(function(k){return '<option value="'+k+'"'+(String(p.shirtSize||'')===k?' selected':'')+'>'+(k||'–')+'</option>'}).join('')+'</select></td>'+
         '<td data-l="Athletic level"><select data-i="'+p.i+'" data-f="level" aria-label="Athletic level for '+esc(p.name)+'">'+Object.keys(LV).map(function(k){return '<option value="'+k+'"'+(String(p.level||'')===k?' selected':'')+'>'+LV[k]+'</option>'}).join('')+'</select></td>'+
         '<td>'+(p.team==='wc'?'':'<button type="button" class="td-mini" data-wild="'+p.i+'">Make Wild Card</button>')+'</td></tr>';
     }).join('');
