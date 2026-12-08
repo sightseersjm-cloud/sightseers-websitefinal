@@ -31,7 +31,8 @@ const INVOICES = [{
   currency: 'USD',
   total: 1545.11,
   issuedOn: '2026-12-04',
-  dueOn: '2026-12-10'
+  dueOn: '2026-12-10',
+  paidOn: '2026-12-08'
 }];
 
 /* receipts already issued outside the website, kept so their printed QR codes keep working */
@@ -275,7 +276,8 @@ function invoiceVerifyHtml(rec) {
     ['Invoice number', esc(rec.number)],
     ['Billed to', esc(rec.customerName)],
     ['For', esc(rec.eventName)],
-    ['Total due', esc(money(rec.total, rec.currency))],
+    ['Invoice total', esc(money(rec.total, rec.currency))],
+    ['Status', rec.paidOn ? 'Paid in full on ' + esc(fmtDate(rec.paidOn, true)) : 'Awaiting payment'],
     ['Date issued', esc(fmtDate(rec.issuedOn, true))],
     ['Payment due', esc(fmtDate(rec.dueOn, true))],
     ['Issued by', esc(BIZ.name) + '<br><span class="sub">Reg. No. ' + esc(BIZ.regNo) + '</span>']
