@@ -17,13 +17,13 @@
   function list(a) { return Array.isArray(a) ? a : []; }
 
   /* the row of small pictures under a card's text; a click opens them all (the page's property gallery handles the click) */
-  function gallery(title, images) {
+  function gallery(title, images, slide) {
     images = list(images).filter(Boolean);
     if (!images.length) return '';
     var t = title + ' Gallery', joined = images.join('|');
     return '<div class="stay-property-gallery">' + images.slice(0, 4).map(function (src, i) {
       var more = i === 3 && images.length > 4;
-      return '<button class="stay-property-thumb' + (more ? ' more' : '') + '" type="button" data-property-title="' + esc(t) + '" data-gallery-images="' + esc(joined) + '"' +
+      return '<button class="stay-property-thumb' + (more ? ' more' : '') + '" type="button" data-property-title="' + esc(t) + '" data-gallery-images="' + esc(joined) + '"' + (slide ? ' data-gallery-mode="slide"' : '') +
         (more ? ' data-more="+' + (images.length - 3) + ' More"' : '') + '><img src="' + esc(src) + '" alt="' + esc(t) + ' ' + (i + 1) + '" loading="lazy"></button>';
     }).join('') + '</div>';
   }
@@ -34,7 +34,7 @@
       '<div class="yacht-luxe-media"><img src="' + esc(c.img) + '" alt="' + esc(c.alt || c.name) + '"><span class="yacht-luxe-badge">' + esc(badge) + '</span>' +
       '<div class="yacht-luxe-overlay"><strong>' + esc(c.name) + '</strong>' + (c.sub ? '<span>' + esc(c.sub) + '</span>' : '') + '</div></div>' +
       '<div class="yacht-luxe-body">' + (list(c.pills).length ? '<div class="yacht-luxe-pills">' + list(c.pills).map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
-      '<p>' + esc(c.blurb) + '</p>' + gallery(c.name, c.gallery) +
+      '<p>' + esc(c.blurb) + '</p>' + gallery(c.name, c.gallery, c.slider) +
       (list(c.bullets).length ? '<ul class="yacht-luxe-list">' + list(c.bullets).map(function (b) { return '<li><span>' + esc(b) + '</span></li>'; }).join('') + '</ul>' : '') +
       (c.price ? '<div class="yacht-luxe-price">' + esc(c.price) + '</div>' : '') +
       '<div class="yacht-luxe-btns"><button class="btn-primary" type="button" onclick="openYachtBooking(\'' + js(c.name) + '\',\'Yacht Charter\',\'Interested in the ' + js(c.name) + ' package.\')">Book Charter</button>' +
