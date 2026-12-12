@@ -37,6 +37,7 @@
       '<p>' + esc(c.blurb) + '</p>' + gallery(c.name, c.gallery, c.slider) +
       (list(c.bullets).length ? '<ul class="yacht-luxe-list">' + list(c.bullets).map(function (b) { return '<li><span>' + esc(b) + '</span></li>'; }).join('') + '</ul>' : '') +
       (c.price ? '<div class="yacht-luxe-price">' + esc(c.price) + '</div>' : '') +
+      (c.avail ? '<div class="yacht-luxe-avail">' + esc(c.avail) + '</div>' : '') +
       '<div class="yacht-luxe-btns"><button class="btn-primary" type="button" onclick="openYachtBooking(\'' + js(c.name) + '\',\'Yacht Charter\',\'Interested in the ' + js(c.name) + ' package.\')">Book Charter</button>' +
       '<button class="btn-secondary" type="button" onclick="openLinkedStartPlanning();"><i class="fas fa-pen"></i>Custom Inquiry</button></div></div></article>';
   }

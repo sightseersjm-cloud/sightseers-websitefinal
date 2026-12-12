@@ -520,6 +520,14 @@
       "per": "group",
       "cap": 15
     },
+    "AQUARIUS Private Yacht Charter": {
+      "country": "Jamaica",
+      "area": "Ocho Rios",
+      "type": "water",
+      "price": 1400,
+      "per": "group",
+      "cap": 20
+    },
     "Bamboo Beach Club Day Pass with Lunch & Cocktails": {
       "country": "Jamaica",
       "area": "Ocho Rios",

@@ -21,7 +21,7 @@ function articles(page, cls) {
 }
 
 const yp = articles('p-yacht-charters', 'yacht-luxe-card');
-ok('the page has the yacht cards the data describes', yp.length === data.yachts.length && yp.length === 6, yp.length + ' on the page, ' + data.yachts.length + ' in the data');
+ok('the page has the yacht cards the data describes', yp.length === data.yachts.length && yp.length === 7, yp.length + ' on the page, ' + data.yachts.length + ' in the data');
 data.yachts.forEach((c, i) => ok('yacht card ' + (i + 1) + ' (' + c.name + ') is exactly what the data makes', norm(cards.yachtCard(c)) === norm(yp[i] || ''), norm(cards.yachtCard(c)) === norm(yp[i] || '') ? '' : '\n   data: ' + norm(cards.yachtCard(c)).slice(0, 400) + '\n   page: ' + norm(yp[i] || '').slice(0, 400)));
 const tp = articles('p-transfers', 'transfer-card');
 ok('the page has the transfer cards the data describes', tp.length === data.transfers.length && tp.length === 3, tp.length + ' on the page, ' + data.transfers.length + ' in the data');
