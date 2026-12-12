@@ -5043,6 +5043,7 @@ html body #p-yacht-charters .yacht-luxe-split-r .yacht-luxe-btns button:not(#ss-
 .yq-f input,.yq-f textarea{width:100%;box-sizing:border-box;border:1px solid rgba(6,58,99,.25);padding:11px 12px;font:inherit;font-size:14px;background:#fff}
 .yq-f textarea{min-height:70px;resize:vertical}
 .yq-total{background:#f3f8fb;border-left:3px solid #ef8731;padding:10px 12px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.yq-total span{font-size:12px;font-weight:700;color:#063a63}.yq-total b{font-size:1.15rem;color:#063a63;margin-left:auto}.yq-total small{flex:0 0 100%;font-size:11px;color:#5b6b76}
+.yq-pol{font-size:12px;color:#5b6b76;margin:0 0 12px}.yq-pol a{color:#063a63;text-decoration:underline}
 .yq-avail{color:#c62828;font-style:italic;font-size:12px;font-weight:700;margin:0 0 12px}
 .yq-go{width:100%;border:0;background:#ef8731;color:#fff;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:12px;padding:14px;cursor:pointer}
 .yq-go[disabled]{opacity:.6;cursor:default}
@@ -25532,7 +25533,7 @@ vtSessionAction=function(el,type){
         <span class="policy-eyebrow">Customer Support</span>
         <h2>Refunds, Cancellations &amp; Rescheduling</h2>
         <p>This page outlines when refunds are available, how rescheduling works, what happens during weather disruptions, how group bookings are handled, what items are non-refundable, and how long approved refunds usually take to post.</p>
-        <p>Group bookings of 5 or more guests follow the Group Bookings section. Individual tours follow the Individual Tours section. Where another section on this page differs, the Group Bookings section applies to group bookings.</p>
+        <p>Group bookings of 5 or more guests follow the Group Bookings section. Individual tours follow the Individual Tours section. Private yacht charters follow the Yacht Charters section, whatever the size of the group. Where another section on this page differs, the Group Bookings section applies to group bookings, and the Yacht Charters section applies to yacht charters.</p>
         <div class="policy-effective">Effective date: 24 June 2025</div>
       </div>
 
@@ -25612,6 +25613,42 @@ vtSessionAction=function(el,type){
                 </table>
               </div>
               <p><strong>The clock starts at 00:00 local time in Jamaica (GMT-5) on the Tour Date.</strong></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="policy-item reveal">
+          <button class="policy-trigger" type="button"><span>3A. Yacht Charters</span><span class="policy-icon"><i class="fas fa-chevron-down"></i></span></button>
+          <div class="policy-content">
+            <div class="policy-inner">
+              <p><strong>These terms apply to private yacht charters requested on or after 12 December 2026.</strong> A yacht charter is a private charter, so these terms apply whatever the size of your group.</p>
+              <p><strong>Confirming your charter</strong></p>
+              <ul>
+                <li>An inquiry is not a booking. A charter is confirmed only when we reply in writing and your deposit is received. All charters are subject to availability.</li>
+                <li>A 30% non-refundable deposit holds your date and the boat. The balance is due 14 days before the charter.</li>
+              </ul>
+              <p><strong>Cancellations</strong></p>
+              <ul>
+                <li>14 days or more before the charter: all payments beyond the deposit are refunded in full.</li>
+                <li>7 to 13 days before the charter: 50% of the balance paid is refunded.</li>
+                <li>Less than 7 days before the charter, or a no-show: payments are non-refundable.</li>
+              </ul>
+              <p><strong>Changing your date</strong></p>
+              <ul>
+                <li>One date change is free when requested 14 or more days before the charter, subject to availability.</li>
+                <li>Later changes carry a 20% fee and are subject to availability.</li>
+              </ul>
+              <p><strong>Weather and sea conditions</strong></p>
+              <ul>
+                <li>The captain's decision on safety is final.</li>
+                <li>If a charter cannot go ahead for weather or sea conditions, you may choose a new date or a full refund of everything paid, including the deposit.</li>
+                <li>If a charter has to be shortened after departure for weather or safety, we will offer a new date or a refund for the unused time.</li>
+              </ul>
+              <p><strong>Guests and extra time</strong></p>
+              <ul>
+                <li>The price covers the number of guests shown for each yacht. Additional guests, where the yacht allows them, are charged at the rate shown on the yacht's page. The final headcount is confirmed 7 days before the charter and the booking is charged at that number.</li>
+                <li>Time beyond the 3 hour minimum is agreed with the captain on the day and is not refundable once used.</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -39950,7 +39987,7 @@ function openYachtBooking(title, category, note){
       '<div class="yq-row"><div class="yq-f"><label for="yqPhone">WhatsApp or phone</label><input id="yqPhone" type="tel" autocomplete="tel"></div><div class="yq-f"><label for="yqGuests">Guests *</label><input id="yqGuests" type="number" min="1" step="1" inputmode="numeric"></div></div>'+
       '<div class="yq-f"><label for="yqDate">Preferred day *</label><input id="yqDate" type="date"></div>'+
       '<div class="yq-f"><label for="yqNotes">Anything else? (time of day, occasion)</label><textarea id="yqNotes"></textarea></div>'+
-      '<div class="yq-total" id="yqTotalBox" style="display:none"></div><p class="yq-avail">Subject to availability</p><button class="yq-go" type="submit" id="yqGo">Send inquiry</button><div class="yq-msg" id="yqMsg" role="status"></div>'+
+      '<div class="yq-total" id="yqTotalBox" style="display:none"></div><p class="yq-avail">Subject to availability</p><p class="yq-pol">A 30% deposit holds your date once we confirm. See the <a href="#" id="yqPol">yacht charter cancellation terms</a>.</p><button class="yq-go" type="submit" id="yqGo">Send inquiry</button><div class="yq-msg" id="yqMsg" role="status"></div>'+
       '<button type="button" class="yq-alt" id="yqFull">Prefer the full booking form?</button></form></div>';
     document.body.appendChild(ov);
     var close=function(){ov.classList.remove('open');document.body.style.overflow='';};
@@ -39958,6 +39995,7 @@ function openYachtBooking(title, category, note){
     document.getElementById('yqX').addEventListener('click',close);
     document.getElementById('yqGuests').addEventListener('input',yqShowTotal);
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('open'))close();});
+    document.getElementById('yqPol').addEventListener('click',function(e){e.preventDefault();close();if(typeof nav==='function')nav('refund-policy');});
     document.getElementById('yqFull').addEventListener('click',function(){close();yqFull();});
     document.getElementById('yqForm').addEventListener('submit',function(e){
       e.preventDefault();
