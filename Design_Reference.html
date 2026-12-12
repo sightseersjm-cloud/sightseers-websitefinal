@@ -5003,15 +5003,25 @@ body.theme-night .mba-getaway-kicker{color:#7ed8c7!important}
   border-radius:18px;
   display:block;
 }
-/* slide-style gallery (used by the AXSEAS yacht card) */
-.property-lightbox-grid.is-slide{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:18px}
-.property-lightbox-grid.is-slide::-webkit-scrollbar{display:none}
-.property-lightbox-grid.is-slide img{flex:0 0 100%;width:100%;height:min(68vh,560px);object-fit:cover;border-radius:0;scroll-snap-align:center}
-.pl-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:14px}
-.pl-nav button{width:44px;height:44px;border-radius:50%;border:0;background:#063a63;color:#fff;font-size:15px;cursor:pointer}
-.pl-nav button:hover{background:#ef8731}
-.pl-count{color:#063a63;font-weight:700;font-size:14px;min-width:54px;text-align:center}
-@media (max-width:768px){.property-lightbox-grid.is-slide img{height:min(56vh,420px)}}
+/* slide-style gallery (AXSEAS): the same coverflow slider as the MBA voyages page */
+.property-lightbox-grid.is-slide{display:none}
+#propertyLightbox .ax-sl{position:relative;user-select:none}
+#propertyLightbox .ax-sl-stage{position:relative;height:420px;overflow:hidden;touch-action:pan-y;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
+#propertyLightbox .ax-sl-slide{position:absolute;top:0;left:50%;height:100%;border:0;padding:0;background:#dfe9f1;overflow:hidden;cursor:pointer;border-radius:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s ease,filter .45s ease;will-change:transform}
+#propertyLightbox .ax-sl-slide img{width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block;pointer-events:none;border-radius:0}
+#propertyLightbox .ax-sl-slide.is-side{filter:saturate(.8) brightness(.9)}
+#propertyLightbox .ax-sl-slide.is-active{cursor:default;box-shadow:0 30px 60px rgba(6,46,75,.25)}
+#propertyLightbox .ax-sl-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;padding:0 4px}
+#propertyLightbox .ax-sl-cap{min-width:0}
+#propertyLightbox .ax-sl-cap b{display:block;color:#063a63;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#propertyLightbox .ax-sl-cap span{color:#5b6b76;font-size:13px;font-weight:600}
+#propertyLightbox .ax-sl-nav{display:flex;gap:10px;flex:0 0 auto}
+#propertyLightbox .ax-sl-btn{width:46px;height:46px;border:1px solid rgba(6,58,99,.18);background:#fff;color:#063a63;border-radius:0;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
+#propertyLightbox .ax-sl-btn:hover{background:#062e4b;color:#fff;border-color:#062e4b}
+#propertyLightbox .ax-sl-dots{display:flex;justify-content:center;gap:7px;margin-top:16px;flex-wrap:wrap}
+#propertyLightbox .ax-sl-dots i{width:24px;height:3px;background:rgba(6,58,99,.16);cursor:pointer;transition:background .2s}
+#propertyLightbox .ax-sl-dots i.on{background:#ef8731}
+@media (max-width:768px){#propertyLightbox .ax-sl-stage{height:290px}#propertyLightbox .ax-sl-btn{width:42px;height:42px}}
 .property-gallery-thumb,
 .stay-property-thumb{
   pointer-events:auto !important;
@@ -40042,28 +40052,54 @@ document.addEventListener('DOMContentLoaded', function(){
     document.body.style.overflow = 'hidden';
   }
 
-  /* slide mode: one photo at a time, swipe or use the arrows */
+  /* slide mode: the same coverflow as the MBA voyages slider, with arrows, dots, swipe and captions */
+  var AX_CAPTIONS={'AXSEAS Gallery':[['AXSEAS at sea','A 45 ft private yacht out of Ocho Rios'],['The aft deck','Open space at the back for the group'],['The flybridge','Shaded seating with the best view'],['The salon','Indoor seating and a TV'],['The galley','Kitchen on board'],['The master cabin','A double berth below deck'],['The bridge','Where the captain steers'],['The bunk cabin','Extra sleeping space']]};
+  var axSl=null;
   function buildSlider(refs){
     var inner = refs.lightbox.querySelector('.property-lightbox-inner'), g = refs.grid;
     if(!inner || !g.classList.contains('is-slide')) return;
-    var old = inner.querySelector('.pl-nav'); if(old) old.remove();
-    var n = g.children.length; if(n < 2) return;
-    var nav = document.createElement('div'); nav.className = 'pl-nav';
-    nav.innerHTML = '<button type="button" class="pl-prev" aria-label="Previous photo"><i class="fas fa-chevron-left"></i></button><span class="pl-count"></span><button type="button" class="pl-next" aria-label="Next photo"><i class="fas fa-chevron-right"></i></button>';
-    inner.appendChild(nav);
-    var count = nav.querySelector('.pl-count');
-    function idx(){ return Math.max(0, Math.min(n - 1, Math.round(g.scrollLeft / Math.max(1, g.clientWidth)))); }
-    function show(){ count.textContent = (idx() + 1) + ' / ' + n; }
-    function go(d){ g.scrollTo({ left: (idx() + d) * g.clientWidth, behavior: 'smooth' }); }
-    nav.querySelector('.pl-prev').addEventListener('click', function(){ go(-1); });
-    nav.querySelector('.pl-next').addEventListener('click', function(){ go(1); });
-    g.addEventListener('scroll', show); show();
+    var old = inner.querySelector('.ax-sl'); if(old) old.remove();
+    var imgs = [].map.call(g.querySelectorAll('img'), function(im){ return im.getAttribute('src'); });
+    var n = imgs.length; if(!n) return;
+    var caps = AX_CAPTIONS[refs.title.textContent] || [];
+    var root = document.createElement('div'); root.className = 'ax-sl';
+    root.innerHTML = '<div class="ax-sl-stage">' + imgs.map(function(s,k){ return '<button type="button" class="ax-sl-slide" data-k="'+k+'" aria-label="Photo '+(k+1)+'"><img src="'+String(s).replace(/"/g,'&quot;')+'" alt=""></button>'; }).join('') + '</div>' +
+      '<div class="ax-sl-bar"><div class="ax-sl-cap"><b></b><span></span></div><div class="ax-sl-nav"><button type="button" class="ax-sl-btn ax-prev" aria-label="Previous photo"><i class="fas fa-chevron-left"></i></button><button type="button" class="ax-sl-btn ax-next" aria-label="Next photo"><i class="fas fa-chevron-right"></i></button></div></div>' +
+      '<div class="ax-sl-dots">' + imgs.map(function(s,k){ return '<i data-k="'+k+'"></i>'; }).join('') + '</div>';
+    inner.appendChild(root);
+    var stage = root.querySelector('.ax-sl-stage'), cb = root.querySelector('.ax-sl-cap b'), cs = root.querySelector('.ax-sl-cap span'), dots = root.querySelector('.ax-sl-dots'), i = 0;
+    function layout(){
+      var W = stage.clientWidth; if(!W) return;
+      var small = W < 620, sw = Math.round(W*(small?.76:.54)), step = small ? W*.62 : W*.4;
+      [].forEach.call(stage.children, function(el,k){
+        var d = k - i, half = n/2; if(d > half) d -= n; else if(d < -half) d += n;
+        var ad = Math.abs(d), vis = ad <= 2, scale = ad===0?1:ad===1?.84:.7, op = ad===0?1:ad===1?.85:ad===2?.4:0;
+        el.style.width = sw+'px';
+        el.style.transform = 'translateX(calc(-50% + '+Math.round(d*step)+'px)) scale('+scale+')';
+        el.style.opacity = op; el.style.zIndex = String(10-ad); el.style.pointerEvents = vis?'auto':'none';
+        el.classList.toggle('is-active', ad===0); el.classList.toggle('is-side', ad!==0);
+      });
+      var c = caps[i] || ['Photo '+(i+1)+' of '+n, '']; cb.textContent = c[0]; cs.textContent = c[1] || (i+1)+' / '+n;
+      [].forEach.call(dots.children, function(d,k){ d.classList.toggle('on', k===i); });
+    }
+    function go(k){ i = ((k % n) + n) % n; layout(); }
+    root.querySelector('.ax-prev').addEventListener('click', function(){ go(i-1); });
+    root.querySelector('.ax-next').addEventListener('click', function(){ go(i+1); });
+    stage.addEventListener('click', function(e){ var b = e.target.closest ? e.target.closest('.ax-sl-slide') : null; if(b) go(+b.getAttribute('data-k')); });
+    dots.addEventListener('click', function(e){ var t = e.target; if(t && t.getAttribute && t.getAttribute('data-k') !== null) go(+t.getAttribute('data-k')); });
+    var x0 = null;
+    stage.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, {passive:true});
+    stage.addEventListener('touchend', function(e){ if(x0===null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if(Math.abs(dx) > 40) go(i + (dx<0?1:-1)); });
+    if(window.ResizeObserver) new ResizeObserver(layout).observe(stage);
+    axSl = { go: go, cur: function(){ return i; } };
+    layout();
   }
 
   function closePropertyGallery(){
     const refs = ensureLightbox();
     if(!refs.lightbox || !refs.grid) return;
-    var nv = refs.lightbox.querySelector('.pl-nav'); if(nv) nv.remove();
+    var nv = refs.lightbox.querySelector('.ax-sl'); if(nv) nv.remove();
+    axSl = null;
     refs.grid.classList.remove('is-slide');
     refs.lightbox.classList.remove('open');
     refs.lightbox.setAttribute('aria-hidden','true');
@@ -40107,10 +40143,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if(e.key === 'Escape'){
       closePropertyGallery();
     }
-    var sl = document.querySelector('#propertyLightboxGrid.is-slide');
-    if(sl && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')){
-      var nx = document.querySelector('.pl-nav .' + (e.key === 'ArrowRight' ? 'pl-next' : 'pl-prev')); if(nx) nx.click();
-    }
+    if(axSl && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')){ axSl.go(axSl.cur() + (e.key === 'ArrowRight' ? 1 : -1)); }
   });
 })();
 </script>
