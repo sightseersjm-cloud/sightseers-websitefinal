@@ -5033,6 +5033,7 @@ body.theme-night .mba-getaway-kicker{color:#7ed8c7!important}
 .yq-f{margin-bottom:12px}.yq-f label{display:block;font-size:12px;font-weight:700;color:#063a63;margin-bottom:5px}
 .yq-f input,.yq-f textarea{width:100%;box-sizing:border-box;border:1px solid rgba(6,58,99,.25);padding:11px 12px;font:inherit;font-size:14px;background:#fff}
 .yq-f textarea{min-height:70px;resize:vertical}
+.yq-total{background:#f3f8fb;border-left:3px solid #ef8731;padding:10px 12px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.yq-total span{font-size:12px;font-weight:700;color:#063a63}.yq-total b{font-size:1.15rem;color:#063a63;margin-left:auto}.yq-total small{flex:0 0 100%;font-size:11px;color:#5b6b76}
 .yq-avail{color:#c62828;font-style:italic;font-size:12px;font-weight:700;margin:0 0 12px}
 .yq-go{width:100%;border:0;background:#ef8731;color:#fff;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:12px;padding:14px;cursor:pointer}
 .yq-go[disabled]{opacity:.6;cursor:default}
@@ -39926,6 +39927,10 @@ function openYachtBookingFull(title, category, note){
 
 /* yacht charter inquiry: name, email, a day on the calendar, guests; goes to the same inbox as the Contact page (/api/contact) */
 var YQ_MAX={'AXSEAS':15,'AQUARIUS':25};
+/* base US$ for the 3 hour minimum, guests included in it, and US$ per extra guest */
+var YQ_PRICE={'AXSEAS':{base:1200,incl:15,extra:0},'AQUARIUS':{base:1400,incl:20,extra:70}};
+function yqTotal(t,g){var r=YQ_PRICE[t];if(!r||!(g>0))return null;return r.base+Math.max(0,g-r.incl)*r.extra;}
+function yqShowTotal(){var ov=document.getElementById('yqOverlay');if(!ov)return;var t=ov.getAttribute('data-title'),g=parseInt(document.getElementById('yqGuests').value,10),el=document.getElementById('yqTotalBox'),v=yqTotal(t,g);if(v==null){el.style.display='none';return;}var r=YQ_PRICE[t],x=Math.max(0,g-r.incl);el.style.display='block';el.innerHTML='<span>Estimated total for '+g+' guest'+(g>1?'s':'')+'</span><b>US$'+v.toLocaleString('en-US')+'</b><small>3 hour minimum'+(x?', includes '+x+' additional guest'+(x>1?'s':'')+' at US$'+r.extra+' each':'')+'. We confirm the final total with you.</small>';}
 function openYachtBooking(title, category, note){
   var ov=document.getElementById('yqOverlay');
   if(!ov){
@@ -39936,12 +39941,13 @@ function openYachtBooking(title, category, note){
       '<div class="yq-row"><div class="yq-f"><label for="yqPhone">WhatsApp or phone</label><input id="yqPhone" type="tel" autocomplete="tel"></div><div class="yq-f"><label for="yqGuests">Guests *</label><input id="yqGuests" type="number" min="1" step="1" inputmode="numeric"></div></div>'+
       '<div class="yq-f"><label for="yqDate">Preferred day *</label><input id="yqDate" type="date"></div>'+
       '<div class="yq-f"><label for="yqNotes">Anything else? (time of day, occasion)</label><textarea id="yqNotes"></textarea></div>'+
-      '<p class="yq-avail">Subject to availability</p><button class="yq-go" type="submit" id="yqGo">Send inquiry</button><div class="yq-msg" id="yqMsg" role="status"></div>'+
+      '<div class="yq-total" id="yqTotalBox" style="display:none"></div><p class="yq-avail">Subject to availability</p><button class="yq-go" type="submit" id="yqGo">Send inquiry</button><div class="yq-msg" id="yqMsg" role="status"></div>'+
       '<button type="button" class="yq-alt" id="yqFull">Prefer the full booking form?</button></form></div>';
     document.body.appendChild(ov);
     var close=function(){ov.classList.remove('open');document.body.style.overflow='';};
     ov.addEventListener('click',function(e){if(e.target===ov)close();});
     document.getElementById('yqX').addEventListener('click',close);
+    document.getElementById('yqGuests').addEventListener('input',yqShowTotal);
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('open'))close();});
     document.getElementById('yqFull').addEventListener('click',function(){close();yqFull();});
     document.getElementById('yqForm').addEventListener('submit',function(e){
@@ -39954,7 +39960,7 @@ function openYachtBooking(title, category, note){
       if(max&&g>max){msg.className='yq-msg err';msg.textContent=t+' takes up to '+max+' guests. Please reduce the group or tell us in the notes and we will advise.';return;}
       var d=v('yqDate');if(!d||d<new Date(Date.now()-864e5).toISOString().slice(0,10)){msg.className='yq-msg err';msg.textContent='Please choose a day on the calendar (today or later).';return;}
       var pretty=new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-      var text='Yacht charter inquiry: '+t+'\nPreferred day: '+pretty+' ('+d+')\nGuests: '+g+'\n'+(v('yqNotes')?'Notes: '+v('yqNotes')+'\n':'')+'\nSent from the Yacht Charters page. Subject to availability.';
+      var text='Yacht charter inquiry: '+t+'\nPreferred day: '+pretty+' ('+d+')\nGuests: '+g+(yqTotal(t,g)!=null?'\nEstimated total: US$'+yqTotal(t,g).toLocaleString('en-US')+' (3 hour minimum; final total to be confirmed)':'')+'\n'+(v('yqNotes')?'Notes: '+v('yqNotes')+'\n':'')+'\nSent from the Yacht Charters page. Subject to availability.';
       go.disabled=true;go.textContent='Sending...';
       fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v('yqName'),email:v('yqEmail'),phone:v('yqPhone'),subject:'Yacht charter: '+t+' on '+d,message:text})})
         .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
@@ -39971,7 +39977,7 @@ function openYachtBooking(title, category, note){
   var dt=document.getElementById('yqDate');dt.min=new Date().toISOString().slice(0,10);
   var go=document.getElementById('yqGo');go.disabled=false;go.textContent='Send inquiry';
   var gi=document.getElementById('yqGuests');if(YQ_MAX[title])gi.max=YQ_MAX[title];else gi.removeAttribute('max');
-  document.getElementById('yqMsg').textContent='';
+  document.getElementById('yqMsg').textContent='';gi.value='';yqShowTotal();
   ov.classList.add('open');document.body.style.overflow='hidden';
   setTimeout(function(){document.getElementById('yqName').focus();},60);
 }
