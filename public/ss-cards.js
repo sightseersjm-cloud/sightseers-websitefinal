@@ -36,11 +36,14 @@
       '<div class="yacht-luxe-overlay"><strong>' + esc(c.name) + '</strong>' + (c.sub ? '<span>' + esc(c.sub) + '</span>' : '') + '</div></div>' +
       '<div class="yacht-luxe-body">' + (list(c.pills).length ? '<div class="yacht-luxe-pills">' + list(c.pills).map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
       '<p>' + esc(c.blurb) + '</p>' + gallery(c.name, c.gallery, c.slider) +
+      (c.slider ? '<div class="yacht-luxe-split"><div class="yacht-luxe-split-l">' : '') +
       (list(c.bullets).length ? '<ul class="yacht-luxe-list">' + list(c.bullets).map(function (b) { return '<li><span>' + esc(b) + '</span></li>'; }).join('') + '</ul>' : '') +
+      (c.slider ? '</div><div class="yacht-luxe-split-r">' : '') +
       (c.price ? '<div class="yacht-luxe-price">' + esc(c.price) + '</div>' : '') +
       (c.avail ? '<div class="yacht-luxe-avail">' + esc(c.avail) + '</div>' : '') +
       '<div class="yacht-luxe-btns"><button class="btn-primary" type="button" onclick="openYachtBooking(\'' + js(c.name) + '\',\'Yacht Charter\',\'Interested in the ' + js(c.name) + ' package.\')">Book Charter</button>' +
-      '<button class="btn-secondary" type="button" onclick="openLinkedStartPlanning();"><i class="fas fa-pen"></i>Custom Inquiry</button></div></div></article>';
+      '<button class="btn-secondary" type="button" onclick="openLinkedStartPlanning();"><i class="fas fa-pen"></i>Custom Inquiry</button></div>' +
+      (c.slider ? '</div></div>' : '') + '</div></article>';
   }
 
   function transferCard(c) {
