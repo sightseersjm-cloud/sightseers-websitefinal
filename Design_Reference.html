@@ -5022,6 +5022,23 @@ body.theme-night .mba-getaway-kicker{color:#7ed8c7!important}
 .ax-sl-dots{display:flex;justify-content:center;gap:7px;margin-top:16px;flex-wrap:wrap}
 .ax-sl-dots i{width:24px;height:3px;background:rgba(6,58,99,.16);cursor:pointer;transition:background .2s}
 .ax-sl-dots i.on{background:#ef8731}
+.yq-ov{position:fixed;inset:0;z-index:100000;background:rgba(6,30,50,.62);display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.yq-ov.open{display:flex}
+.yq-box{background:#fff;width:100%;max-width:520px;padding:28px 26px 24px;box-shadow:0 30px 80px rgba(6,46,75,.35);position:relative;max-height:calc(100vh - 32px);overflow-y:auto}
+.yq-x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:26px;line-height:1;color:#063a63;cursor:pointer}
+.yq-eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#2e8b57;margin-bottom:6px}
+.yq-box h3{margin:0 0 4px;color:#063a63;font-size:1.35rem}
+.yq-sub{color:#5b6b76;font-size:13px;margin:0 0 16px}
+.yq-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yq-f{margin-bottom:12px}.yq-f label{display:block;font-size:12px;font-weight:700;color:#063a63;margin-bottom:5px}
+.yq-f input,.yq-f textarea{width:100%;box-sizing:border-box;border:1px solid rgba(6,58,99,.25);padding:11px 12px;font:inherit;font-size:14px;background:#fff}
+.yq-f textarea{min-height:70px;resize:vertical}
+.yq-avail{color:#c62828;font-style:italic;font-size:12px;font-weight:700;margin:0 0 12px}
+.yq-go{width:100%;border:0;background:#ef8731;color:#fff;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:12px;padding:14px;cursor:pointer}
+.yq-go[disabled]{opacity:.6;cursor:default}
+.yq-msg{font-size:13px;margin:10px 0 0;min-height:18px}.yq-msg.err{color:#c62828}.yq-msg.ok{color:#1b6b3a;font-weight:700}
+.yq-alt{display:block;text-align:center;margin-top:12px;font-size:12px;color:#063a63;text-decoration:underline;cursor:pointer;background:none;border:0;width:100%}
+@media(max-width:520px){.yq-row{grid-template-columns:1fr}}
 .ax-sl-inline{margin:4px 0 20px}.ax-sl-inline .ax-sl-stage{height:300px}.ax-sl-inline .ax-sl-btn{width:40px;height:40px}.ax-sl-inline .ax-sl-bar{margin-top:14px}.ax-sl-inline:not(.is-ready) .ax-sl-stage{background:#dfe9f1}
 .ax-sl-inline .ax-sl-stage>img{width:100%;height:100%;object-fit:cover;display:block}
 @media (max-width:768px){.ax-sl-stage{height:290px}.ax-sl-btn{width:42px;height:42px}.ax-sl-inline .ax-sl-stage{height:230px}}
@@ -39879,7 +39896,7 @@ document.addEventListener('DOMContentLoaded', function(){
   });
 });
 
-function openYachtBooking(title, category, note){
+function openYachtBookingFull(title, category, note){
   if (typeof nav === 'function') nav('booking');
   setTimeout(function(){
     var dest = document.getElementById('b_dest');
@@ -39906,6 +39923,59 @@ function openYachtBooking(title, category, note){
     }
   }, 140);
 }
+
+/* yacht charter inquiry: name, email, a day on the calendar, guests; goes to the same inbox as the Contact page (/api/contact) */
+var YQ_MAX={'AXSEAS':15,'AQUARIUS':25};
+function openYachtBooking(title, category, note){
+  var ov=document.getElementById('yqOverlay');
+  if(!ov){
+    ov=document.createElement('div');ov.id='yqOverlay';ov.className='yq-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','yqTitle');
+    ov.innerHTML='<div class="yq-box"><button type="button" class="yq-x" id="yqX" aria-label="Close">&times;</button>'+
+      '<div class="yq-eyebrow">Yacht charter inquiry</div><h3 id="yqTitle"></h3><p class="yq-sub">Choose your day and tell us about your group. We will reply to confirm availability and the details.</p>'+
+      '<form id="yqForm" novalidate><div class="yq-row"><div class="yq-f"><label for="yqName">Your name *</label><input id="yqName" autocomplete="name"></div><div class="yq-f"><label for="yqEmail">Email *</label><input id="yqEmail" type="email" autocomplete="email"></div></div>'+
+      '<div class="yq-row"><div class="yq-f"><label for="yqPhone">WhatsApp or phone</label><input id="yqPhone" type="tel" autocomplete="tel"></div><div class="yq-f"><label for="yqGuests">Guests *</label><input id="yqGuests" type="number" min="1" step="1" inputmode="numeric"></div></div>'+
+      '<div class="yq-f"><label for="yqDate">Preferred day *</label><input id="yqDate" type="date"></div>'+
+      '<div class="yq-f"><label for="yqNotes">Anything else? (time of day, occasion)</label><textarea id="yqNotes"></textarea></div>'+
+      '<p class="yq-avail">Subject to availability</p><button class="yq-go" type="submit" id="yqGo">Send inquiry</button><div class="yq-msg" id="yqMsg" role="status"></div>'+
+      '<button type="button" class="yq-alt" id="yqFull">Prefer the full booking form?</button></form></div>';
+    document.body.appendChild(ov);
+    var close=function(){ov.classList.remove('open');document.body.style.overflow='';};
+    ov.addEventListener('click',function(e){if(e.target===ov)close();});
+    document.getElementById('yqX').addEventListener('click',close);
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('open'))close();});
+    document.getElementById('yqFull').addEventListener('click',function(){close();yqFull();});
+    document.getElementById('yqForm').addEventListener('submit',function(e){
+      e.preventDefault();
+      var v=function(id){return document.getElementById(id).value.trim();},msg=document.getElementById('yqMsg'),go=document.getElementById('yqGo');
+      var t=ov.getAttribute('data-title')||'Yacht',max=YQ_MAX[t];
+      msg.className='yq-msg';msg.textContent='';
+      if(!v('yqName')||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('yqEmail'))){msg.className='yq-msg err';msg.textContent='Please add your name and a valid email.';return;}
+      var g=parseInt(v('yqGuests'),10);if(!(g>0)){msg.className='yq-msg err';msg.textContent='Please add the number of guests.';return;}
+      if(max&&g>max){msg.className='yq-msg err';msg.textContent=t+' takes up to '+max+' guests. Please reduce the group or tell us in the notes and we will advise.';return;}
+      var d=v('yqDate');if(!d||d<new Date(Date.now()-864e5).toISOString().slice(0,10)){msg.className='yq-msg err';msg.textContent='Please choose a day on the calendar (today or later).';return;}
+      var pretty=new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+      var text='Yacht charter inquiry: '+t+'\nPreferred day: '+pretty+' ('+d+')\nGuests: '+g+'\n'+(v('yqNotes')?'Notes: '+v('yqNotes')+'\n':'')+'\nSent from the Yacht Charters page. Subject to availability.';
+      go.disabled=true;go.textContent='Sending...';
+      fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v('yqName'),email:v('yqEmail'),phone:v('yqPhone'),subject:'Yacht charter: '+t+' on '+d,message:text})})
+        .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
+        .then(function(x){
+          if(!x.ok)throw new Error((x.j&&x.j.error)||'failed');
+          msg.className='yq-msg ok';msg.textContent='Thank you. We received your inquiry and will reply by email to confirm availability.';
+          document.getElementById('yqForm').reset();go.textContent='Sent';
+        }).catch(function(){msg.className='yq-msg err';msg.textContent='Sorry, that did not send. Please try again, or use the full booking form below.';go.disabled=false;go.textContent='Send inquiry';});
+    });
+  }
+  ov.setAttribute('data-title',title);ov._yq={title:title,category:category,note:note};
+  window.__yqLast=ov._yq;
+  document.getElementById('yqTitle').textContent=title;
+  var dt=document.getElementById('yqDate');dt.min=new Date().toISOString().slice(0,10);
+  var go=document.getElementById('yqGo');go.disabled=false;go.textContent='Send inquiry';
+  var gi=document.getElementById('yqGuests');if(YQ_MAX[title])gi.max=YQ_MAX[title];else gi.removeAttribute('max');
+  document.getElementById('yqMsg').textContent='';
+  ov.classList.add('open');document.body.style.overflow='hidden';
+  setTimeout(function(){document.getElementById('yqName').focus();},60);
+}
+function yqFull(){ var q=window.__yqLast||{}; openYachtBookingFull(q.title,q.category,q.note); }
 </script>
 
 <script id="assistant-smooth-experience-nav">
