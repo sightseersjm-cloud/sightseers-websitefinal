@@ -42,7 +42,7 @@
       (c.price ? '<div class="yacht-luxe-price">' + esc(c.price) + '</div>' : '') +
       (c.avail ? '<div class="yacht-luxe-avail">' + esc(c.avail) + '</div>' : '') +
       '<div class="yacht-luxe-btns"><button class="btn-primary" type="button" onclick="openYachtBooking(\'' + js(c.name) + '\',\'Yacht Charter\',\'Interested in the ' + js(c.name) + ' package.\')">Book Charter</button>' +
-      '<button class="btn-secondary" type="button" onclick="openLinkedStartPlanning();"><i class="fas fa-pen"></i>Custom Inquiry</button></div>' +
+      (c.slider ? '' : '<button class="btn-secondary" type="button" onclick="openLinkedStartPlanning();"><i class="fas fa-pen"></i>Custom Inquiry</button>') + '</div>' +
       (c.slider ? '</div></div>' : '') + '</div></article>';
   }
 
