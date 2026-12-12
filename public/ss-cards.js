@@ -21,6 +21,7 @@
     images = list(images).filter(Boolean);
     if (!images.length) return '';
     var t = title + ' Gallery', joined = images.join('|');
+    if (slide) return '<div class="ax-sl ax-sl-inline" data-ax-title="' + esc(t) + '" data-ax-images="' + esc(joined) + '"><div class="ax-sl-stage"><img src="' + esc(images[0]) + '" alt="' + esc(t) + '" loading="lazy"></div></div>';
     return '<div class="stay-property-gallery">' + images.slice(0, 4).map(function (src, i) {
       var more = i === 3 && images.length > 4;
       return '<button class="stay-property-thumb' + (more ? ' more' : '') + '" type="button" data-property-title="' + esc(t) + '" data-gallery-images="' + esc(joined) + '"' + (slide ? ' data-gallery-mode="slide"' : '') +

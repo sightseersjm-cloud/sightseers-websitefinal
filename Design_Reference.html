@@ -5006,23 +5006,25 @@ body.theme-night .mba-getaway-kicker{color:#7ed8c7!important}
 }
 /* slide-style gallery (AXSEAS): the same coverflow slider as the MBA voyages page */
 .property-lightbox-grid.is-slide{display:none}
-#propertyLightbox .ax-sl{position:relative;user-select:none}
-#propertyLightbox .ax-sl-stage{position:relative;height:420px;overflow:hidden;touch-action:pan-y;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
-#propertyLightbox .ax-sl-slide{position:absolute;top:0;left:50%;height:100%;border:0;padding:0;background:#dfe9f1;overflow:hidden;cursor:pointer;border-radius:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s ease,filter .45s ease;will-change:transform}
-#propertyLightbox .ax-sl-slide img{width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block;pointer-events:none;border-radius:0}
-#propertyLightbox .ax-sl-slide.is-side{filter:saturate(.8) brightness(.9)}
-#propertyLightbox .ax-sl-slide.is-active{cursor:default;box-shadow:0 30px 60px rgba(6,46,75,.25)}
-#propertyLightbox .ax-sl-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;padding:0 4px}
-#propertyLightbox .ax-sl-cap{min-width:0}
-#propertyLightbox .ax-sl-cap b{display:block;color:#063a63;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#propertyLightbox .ax-sl-cap span{color:#5b6b76;font-size:13px;font-weight:600}
-#propertyLightbox .ax-sl-nav{display:flex;gap:10px;flex:0 0 auto}
-#propertyLightbox .ax-sl-btn{width:46px;height:46px;border:1px solid rgba(6,58,99,.18);background:#fff;color:#063a63;border-radius:0;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
-#propertyLightbox .ax-sl-btn:hover{background:#062e4b;color:#fff;border-color:#062e4b}
-#propertyLightbox .ax-sl-dots{display:flex;justify-content:center;gap:7px;margin-top:16px;flex-wrap:wrap}
-#propertyLightbox .ax-sl-dots i{width:24px;height:3px;background:rgba(6,58,99,.16);cursor:pointer;transition:background .2s}
-#propertyLightbox .ax-sl-dots i.on{background:#ef8731}
-@media (max-width:768px){#propertyLightbox .ax-sl-stage{height:290px}#propertyLightbox .ax-sl-btn{width:42px;height:42px}}
+.ax-sl{position:relative;user-select:none}
+.ax-sl-stage{position:relative;height:420px;overflow:hidden;touch-action:pan-y;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
+.ax-sl-slide{position:absolute;top:0;left:50%;height:100%;border:0;padding:0;background:#dfe9f1;overflow:hidden;cursor:pointer;border-radius:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s ease,filter .45s ease;will-change:transform}
+.ax-sl-slide img{width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block;pointer-events:none;border-radius:0}
+.ax-sl-slide.is-side{filter:saturate(.8) brightness(.9)}
+.ax-sl-slide.is-active{cursor:default;box-shadow:0 30px 60px rgba(6,46,75,.25)}
+.ax-sl-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;padding:0 4px}
+.ax-sl-cap{min-width:0}
+.ax-sl-cap b{display:block;color:#063a63;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ax-sl-cap span{color:#5b6b76;font-size:13px;font-weight:600}
+.ax-sl-nav{display:flex;gap:10px;flex:0 0 auto}
+.ax-sl-btn{width:46px;height:46px;border:1px solid rgba(6,58,99,.18);background:#fff;color:#063a63;border-radius:0;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
+.ax-sl-btn:hover{background:#062e4b;color:#fff;border-color:#062e4b}
+.ax-sl-dots{display:flex;justify-content:center;gap:7px;margin-top:16px;flex-wrap:wrap}
+.ax-sl-dots i{width:24px;height:3px;background:rgba(6,58,99,.16);cursor:pointer;transition:background .2s}
+.ax-sl-dots i.on{background:#ef8731}
+.ax-sl-inline{margin:4px 0 20px}.ax-sl-inline .ax-sl-stage{height:300px}.ax-sl-inline .ax-sl-btn{width:40px;height:40px}.ax-sl-inline .ax-sl-bar{margin-top:14px}.ax-sl-inline:not(.is-ready) .ax-sl-stage{background:#dfe9f1}
+.ax-sl-inline .ax-sl-stage>img{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:768px){.ax-sl-stage{height:290px}.ax-sl-btn{width:42px;height:42px}.ax-sl-inline .ax-sl-stage{height:230px}}
 .property-gallery-thumb,
 .stay-property-thumb{
   pointer-events:auto !important;
@@ -11192,8 +11194,8 @@ fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},
           </div>
         </article>
 
-        <article class="yacht-luxe-card" data-yacht-category="group"><div class="yacht-luxe-media"><img src="/assets/yachts/axseas-at-sea.jpg" alt="AXSEAS yacht charter in Ocho Rios, Jamaica"><span class="yacht-luxe-badge">Group Charter</span><div class="yacht-luxe-overlay"><strong>AXSEAS</strong><span>45 ft Yacht • Ocho Rios, Jamaica</span></div></div><div class="yacht-luxe-body"><div class="yacht-luxe-pills"><span>45 ft Yacht</span><span>3 Hour Minimum</span><span>Up to 15 Guests</span></div><p>A 45 ft private yacht in Ocho Rios, with a covered flybridge, an open aft deck, an indoor salon and galley, and cabins on board. Slide through the photos to see her.</p><div class="stay-property-gallery"><button class="stay-property-thumb" type="button" data-property-title="AXSEAS Gallery" data-gallery-images="/assets/yachts/axseas-at-sea.jpg|/assets/yachts/axseas-aft-deck.jpg|/assets/yachts/axseas-flybridge.jpg|/assets/yachts/axseas-salon.jpg|/assets/yachts/axseas-galley.jpg|/assets/yachts/axseas-master-cabin.jpg|/assets/yachts/axseas-bridge.jpg|/assets/yachts/axseas-bunk-cabin.jpg" data-gallery-mode="slide"><img src="/assets/yachts/axseas-at-sea.jpg" alt="AXSEAS Gallery 1" loading="lazy"></button><button class="stay-property-thumb" type="button" data-property-title="AXSEAS Gallery" data-gallery-images="/assets/yachts/axseas-at-sea.jpg|/assets/yachts/axseas-aft-deck.jpg|/assets/yachts/axseas-flybridge.jpg|/assets/yachts/axseas-salon.jpg|/assets/yachts/axseas-galley.jpg|/assets/yachts/axseas-master-cabin.jpg|/assets/yachts/axseas-bridge.jpg|/assets/yachts/axseas-bunk-cabin.jpg" data-gallery-mode="slide"><img src="/assets/yachts/axseas-aft-deck.jpg" alt="AXSEAS Gallery 2" loading="lazy"></button><button class="stay-property-thumb" type="button" data-property-title="AXSEAS Gallery" data-gallery-images="/assets/yachts/axseas-at-sea.jpg|/assets/yachts/axseas-aft-deck.jpg|/assets/yachts/axseas-flybridge.jpg|/assets/yachts/axseas-salon.jpg|/assets/yachts/axseas-galley.jpg|/assets/yachts/axseas-master-cabin.jpg|/assets/yachts/axseas-bridge.jpg|/assets/yachts/axseas-bunk-cabin.jpg" data-gallery-mode="slide"><img src="/assets/yachts/axseas-flybridge.jpg" alt="AXSEAS Gallery 3" loading="lazy"></button><button class="stay-property-thumb more" type="button" data-property-title="AXSEAS Gallery" data-gallery-images="/assets/yachts/axseas-at-sea.jpg|/assets/yachts/axseas-aft-deck.jpg|/assets/yachts/axseas-flybridge.jpg|/assets/yachts/axseas-salon.jpg|/assets/yachts/axseas-galley.jpg|/assets/yachts/axseas-master-cabin.jpg|/assets/yachts/axseas-bridge.jpg|/assets/yachts/axseas-bunk-cabin.jpg" data-gallery-mode="slide" data-more="+5 More"><img src="/assets/yachts/axseas-salon.jpg" alt="AXSEAS Gallery 4" loading="lazy"></button></div><ul class="yacht-luxe-list"><li><span>45 ft private yacht</span></li><li><span>3 hour minimum charter</span></li><li><span>Up to 15 persons</span></li><li><span>Based in Ocho Rios, Jamaica</span></li></ul><div class="yacht-luxe-price">Starting at $1,200 USD</div><div class="yacht-luxe-avail">Subject to availability</div><div class="yacht-luxe-btns"><button class="btn-primary" type="button" onclick="openYachtBooking('AXSEAS','Yacht Charter','Interested in the AXSEAS package.')">Book Charter</button><button class="btn-secondary" type="button" onclick="openLinkedStartPlanning();"><i class="fas fa-pen"></i>Custom Inquiry</button></div></div></article>
-        <article class="yacht-luxe-card" data-yacht-category="group"><div class="yacht-luxe-media"><img src="/assets/yachts/aquarius-at-sea.jpg" alt="AQUARIUS yacht charter in Ocho Rios, Jamaica"><span class="yacht-luxe-badge">Group Charter</span><div class="yacht-luxe-overlay"><strong>AQUARIUS</strong><span>Yacht Charter • Ocho Rios, Jamaica</span></div></div><div class="yacht-luxe-body"><div class="yacht-luxe-pills"><span>3 Hour Minimum</span><span>Up to 20 Guests</span><span>Room for 25</span></div><p>A spacious private yacht in Ocho Rios, with a covered flybridge, a comfortable indoor salon with a TV, and cabins on board. Slide through the photos to see her.</p><div class="stay-property-gallery"><button class="stay-property-thumb" type="button" data-property-title="AQUARIUS Gallery" data-gallery-images="/assets/yachts/aquarius-at-sea.jpg|/assets/yachts/aquarius-marina.jpg|/assets/yachts/aquarius-bridge.jpg|/assets/yachts/aquarius-salon.jpg|/assets/yachts/aquarius-lounge.jpg|/assets/yachts/aquarius-cabin.jpg|/assets/yachts/aquarius-master-cabin.jpg" data-gallery-mode="slide"><img src="/assets/yachts/aquarius-at-sea.jpg" alt="AQUARIUS Gallery 1" loading="lazy"></button><button class="stay-property-thumb" type="button" data-property-title="AQUARIUS Gallery" data-gallery-images="/assets/yachts/aquarius-at-sea.jpg|/assets/yachts/aquarius-marina.jpg|/assets/yachts/aquarius-bridge.jpg|/assets/yachts/aquarius-salon.jpg|/assets/yachts/aquarius-lounge.jpg|/assets/yachts/aquarius-cabin.jpg|/assets/yachts/aquarius-master-cabin.jpg" data-gallery-mode="slide"><img src="/assets/yachts/aquarius-marina.jpg" alt="AQUARIUS Gallery 2" loading="lazy"></button><button class="stay-property-thumb" type="button" data-property-title="AQUARIUS Gallery" data-gallery-images="/assets/yachts/aquarius-at-sea.jpg|/assets/yachts/aquarius-marina.jpg|/assets/yachts/aquarius-bridge.jpg|/assets/yachts/aquarius-salon.jpg|/assets/yachts/aquarius-lounge.jpg|/assets/yachts/aquarius-cabin.jpg|/assets/yachts/aquarius-master-cabin.jpg" data-gallery-mode="slide"><img src="/assets/yachts/aquarius-bridge.jpg" alt="AQUARIUS Gallery 3" loading="lazy"></button><button class="stay-property-thumb more" type="button" data-property-title="AQUARIUS Gallery" data-gallery-images="/assets/yachts/aquarius-at-sea.jpg|/assets/yachts/aquarius-marina.jpg|/assets/yachts/aquarius-bridge.jpg|/assets/yachts/aquarius-salon.jpg|/assets/yachts/aquarius-lounge.jpg|/assets/yachts/aquarius-cabin.jpg|/assets/yachts/aquarius-master-cabin.jpg" data-gallery-mode="slide" data-more="+4 More"><img src="/assets/yachts/aquarius-salon.jpg" alt="AQUARIUS Gallery 4" loading="lazy"></button></div><ul class="yacht-luxe-list"><li><span>3 hour minimum charter</span></li><li><span>Up to 20 persons included</span></li><li><span>Up to 25 persons: $70 USD per additional guest</span></li><li><span>Based in Ocho Rios, Jamaica</span></li><li><span>Operated by Tight Lines Charters Limited</span></li></ul><div class="yacht-luxe-price">Starting at $1,400 USD</div><div class="yacht-luxe-avail">Subject to availability</div><div class="yacht-luxe-btns"><button class="btn-primary" type="button" onclick="openYachtBooking('AQUARIUS','Yacht Charter','Interested in the AQUARIUS package.')">Book Charter</button><button class="btn-secondary" type="button" onclick="openLinkedStartPlanning();"><i class="fas fa-pen"></i>Custom Inquiry</button></div></div></article>
+        <article class="yacht-luxe-card" data-yacht-category="group"><div class="yacht-luxe-media"><img src="/assets/yachts/axseas-at-sea.jpg" alt="AXSEAS yacht charter in Ocho Rios, Jamaica"><span class="yacht-luxe-badge">Group Charter</span><div class="yacht-luxe-overlay"><strong>AXSEAS</strong><span>45 ft Yacht • Ocho Rios, Jamaica</span></div></div><div class="yacht-luxe-body"><div class="yacht-luxe-pills"><span>45 ft Yacht</span><span>3 Hour Minimum</span><span>Up to 15 Guests</span></div><p>A 45 ft private yacht in Ocho Rios, with a covered flybridge, an open aft deck, an indoor salon and galley, and cabins on board. Slide through the photos to see her.</p><div class="ax-sl ax-sl-inline" data-ax-title="AXSEAS Gallery" data-ax-images="/assets/yachts/axseas-at-sea.jpg|/assets/yachts/axseas-aft-deck.jpg|/assets/yachts/axseas-flybridge.jpg|/assets/yachts/axseas-salon.jpg|/assets/yachts/axseas-galley.jpg|/assets/yachts/axseas-master-cabin.jpg|/assets/yachts/axseas-bridge.jpg|/assets/yachts/axseas-bunk-cabin.jpg"><div class="ax-sl-stage"><img src="/assets/yachts/axseas-at-sea.jpg" alt="AXSEAS Gallery" loading="lazy"></div></div><ul class="yacht-luxe-list"><li><span>45 ft private yacht</span></li><li><span>3 hour minimum charter</span></li><li><span>Up to 15 persons</span></li><li><span>Based in Ocho Rios, Jamaica</span></li></ul><div class="yacht-luxe-price">Starting at $1,200 USD</div><div class="yacht-luxe-avail">Subject to availability</div><div class="yacht-luxe-btns"><button class="btn-primary" type="button" onclick="openYachtBooking('AXSEAS','Yacht Charter','Interested in the AXSEAS package.')">Book Charter</button><button class="btn-secondary" type="button" onclick="openLinkedStartPlanning();"><i class="fas fa-pen"></i>Custom Inquiry</button></div></div></article>
+        <article class="yacht-luxe-card" data-yacht-category="group"><div class="yacht-luxe-media"><img src="/assets/yachts/aquarius-at-sea.jpg" alt="AQUARIUS yacht charter in Ocho Rios, Jamaica"><span class="yacht-luxe-badge">Group Charter</span><div class="yacht-luxe-overlay"><strong>AQUARIUS</strong><span>Yacht Charter • Ocho Rios, Jamaica</span></div></div><div class="yacht-luxe-body"><div class="yacht-luxe-pills"><span>3 Hour Minimum</span><span>Up to 20 Guests</span><span>Room for 25</span></div><p>A spacious private yacht in Ocho Rios, with a covered flybridge, a comfortable indoor salon with a TV, and cabins on board. Slide through the photos to see her.</p><div class="ax-sl ax-sl-inline" data-ax-title="AQUARIUS Gallery" data-ax-images="/assets/yachts/aquarius-at-sea.jpg|/assets/yachts/aquarius-marina.jpg|/assets/yachts/aquarius-bridge.jpg|/assets/yachts/aquarius-salon.jpg|/assets/yachts/aquarius-lounge.jpg|/assets/yachts/aquarius-cabin.jpg|/assets/yachts/aquarius-master-cabin.jpg"><div class="ax-sl-stage"><img src="/assets/yachts/aquarius-at-sea.jpg" alt="AQUARIUS Gallery" loading="lazy"></div></div><ul class="yacht-luxe-list"><li><span>3 hour minimum charter</span></li><li><span>Up to 20 persons included</span></li><li><span>Up to 25 persons: $70 USD per additional guest</span></li><li><span>Based in Ocho Rios, Jamaica</span></li><li><span>Operated by Tight Lines Charters Limited</span></li></ul><div class="yacht-luxe-price">Starting at $1,400 USD</div><div class="yacht-luxe-avail">Subject to availability</div><div class="yacht-luxe-btns"><button class="btn-primary" type="button" onclick="openYachtBooking('AQUARIUS','Yacht Charter','Interested in the AQUARIUS package.')">Book Charter</button><button class="btn-secondary" type="button" onclick="openLinkedStartPlanning();"><i class="fas fa-pen"></i>Custom Inquiry</button></div></div></article>
       </div>
 
     </div>
@@ -40065,10 +40067,14 @@ document.addEventListener('DOMContentLoaded', function(){
     var n = imgs.length; if(!n) return;
     var caps = AX_CAPTIONS[refs.title.textContent] || [];
     var root = document.createElement('div'); root.className = 'ax-sl';
+    inner.appendChild(root);
+    axSl = fillSlider(root, imgs, caps);
+  }
+  function fillSlider(root, imgs, caps){
+    var n = imgs.length;
     root.innerHTML = '<div class="ax-sl-stage">' + imgs.map(function(s,k){ return '<button type="button" class="ax-sl-slide" data-k="'+k+'" aria-label="Photo '+(k+1)+'"><img src="'+String(s).replace(/"/g,'&quot;')+'" alt=""></button>'; }).join('') + '</div>' +
       '<div class="ax-sl-bar"><div class="ax-sl-cap"><b></b><span></span></div><div class="ax-sl-nav"><button type="button" class="ax-sl-btn ax-prev" aria-label="Previous photo"><i class="fas fa-chevron-left"></i></button><button type="button" class="ax-sl-btn ax-next" aria-label="Next photo"><i class="fas fa-chevron-right"></i></button></div></div>' +
       '<div class="ax-sl-dots">' + imgs.map(function(s,k){ return '<i data-k="'+k+'"></i>'; }).join('') + '</div>';
-    inner.appendChild(root);
     var stage = root.querySelector('.ax-sl-stage'), cb = root.querySelector('.ax-sl-cap b'), cs = root.querySelector('.ax-sl-cap span'), dots = root.querySelector('.ax-sl-dots'), i = 0;
     function layout(){
       var W = stage.clientWidth; if(!W) return;
@@ -40093,9 +40099,19 @@ document.addEventListener('DOMContentLoaded', function(){
     stage.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, {passive:true});
     stage.addEventListener('touchend', function(e){ if(x0===null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if(Math.abs(dx) > 40) go(i + (dx<0?1:-1)); });
     if(window.ResizeObserver) new ResizeObserver(layout).observe(stage);
-    axSl = { go: go, cur: function(){ return i; } };
     layout();
+    return { go: go, cur: function(){ return i; } };
   }
+
+  /* a slider shown right on a card: <div class="ax-sl ax-sl-inline" data-ax-title data-ax-images> is filled in here, also for cards added later */
+  function mountInline(el){
+    if(el.getAttribute('data-ready')) return; el.setAttribute('data-ready','1');
+    var imgs = (el.getAttribute('data-ax-images')||'').split('|').filter(Boolean); if(!imgs.length) return;
+    el.classList.add('is-ready'); fillSlider(el, imgs, AX_CAPTIONS[el.getAttribute('data-ax-title')||''] || []);
+  }
+  function mountAll(root){ [].forEach.call((root||document).querySelectorAll('.ax-sl-inline'), mountInline); }
+  mountAll();
+  if(window.MutationObserver) new MutationObserver(function(){ mountAll(); }).observe(document.body,{childList:true,subtree:true});
 
   function closePropertyGallery(){
     const refs = ensureLightbox();
