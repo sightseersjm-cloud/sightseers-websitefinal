@@ -32,7 +32,7 @@
   function yachtCard(c) {
     var badge = YACHT_BADGES[c.category] || YACHT_BADGES.private;
     return '<article class="yacht-luxe-card" data-yacht-category="' + esc(c.category || 'private') + '">' +
-      '<div class="yacht-luxe-media"><img src="' + esc(c.img) + '" alt="' + esc(c.alt || c.name) + '"><span class="yacht-luxe-badge">' + esc(badge) + '</span>' +
+      '<div class="yacht-luxe-media"><img src="' + esc(c.img) + '"' + (c.focus ? ' style="object-position:' + esc(c.focus) + '"' : '') + ' alt="' + esc(c.alt || c.name) + '"><span class="yacht-luxe-badge">' + esc(badge) + '</span>' +
       '<div class="yacht-luxe-overlay"><strong>' + esc(c.name) + '</strong>' + (c.sub ? '<span>' + esc(c.sub) + '</span>' : '') + '</div></div>' +
       '<div class="yacht-luxe-body">' + (list(c.pills).length ? '<div class="yacht-luxe-pills">' + list(c.pills).map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
       '<p>' + esc(c.blurb) + '</p>' + gallery(c.name, c.gallery, c.slider) +
