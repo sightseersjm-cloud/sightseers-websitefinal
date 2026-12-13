@@ -25451,7 +25451,20 @@ vtSessionAction=function(el,type){
                       <span class="ac-fstatus" id="acPhotoStatus" role="status" aria-live="polite"></span></div>
                   </div>
                   <div class="ac-lfield"><label for="acPName">Full name</label><input type="text" id="acPName" autocomplete="name"></div>
-                  <div class="ac-lfield"><label for="acPEmail">Email address</label><input type="email" id="acPEmail" autocomplete="email" readonly><small>Your email is how you sign in. To change it, contact us.</small></div>
+                  <div class="ac-lfield"><label for="acPEmail">Email address</label><input type="email" id="acPEmail" autocomplete="email" readonly><small>Your email is how you sign in. <button type="button" class="ac-linkbtn" id="acEmChange">Change my email</button></small></div>
+                  <div class="ac-lfield" id="acEmBox" hidden>
+                    <div id="acEmStep1">
+                      <label for="acEmNew">New email address</label><input type="email" id="acEmNew" autocomplete="off" placeholder="you@example.com">
+                      <label for="acEmPw" style="margin-top:10px;display:block">Your current password</label><input type="password" id="acEmPw" autocomplete="current-password">
+                      <small>We send a 6-digit code to the new address. Your trips, waivers and team place move with you.</small>
+                      <div style="margin-top:10px"><button type="button" class="ac-sbtn" id="acEmSend">Send me a code</button> <button type="button" class="ac-linkbtn" id="acEmCancel">Cancel</button></div>
+                    </div>
+                    <div id="acEmStep2" hidden>
+                      <label for="acEmCode">6-digit code from your new email</label><input type="text" id="acEmCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+                      <div style="margin-top:10px"><button type="button" class="ac-sbtn" id="acEmConfirm">Confirm new email</button> <button type="button" class="ac-linkbtn" id="acEmBack">Back</button></div>
+                    </div>
+                    <div class="ac-fstatus" id="acEmStatus" role="status" aria-live="polite"></div>
+                  </div>
                   <div class="ac-lfield"><label for="acPPhone">Phone number <span>(optional)</span></label><input type="tel" id="acPPhone" autocomplete="tel"></div>
                   <div class="ac-lfield"><label for="acPPass">Country on your passport <span>(optional)</span></label><select id="acPPass"><option value="">Choose a country</option><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Jamaica</option><option value="__other">Another country</option></select><input type="text" id="acPPassOther" maxlength="60" placeholder="Which country?" hidden style="margin-top:8px"><small>Used to show the entry rules for your Travel Club trips. We only ask for the country, never a passport number.</small></div>
                   <div class="ac-lfield"><label for="acPPassExp">Passport expires <span>(optional)</span></label><input type="month" id="acPPassExp" placeholder="YYYY-MM"><small>Month and year only. We use it to tell you whether your passport covers a trip.</small></div>
@@ -48224,6 +48237,33 @@ body.theme-night #p-account .ac-rules span.ok{color:#9be8a8;background:rgba(111,
       }catch(err){fstat('acProfileStatus','We could not save that. Please try again.','err');}
     }
   });
+  /* change my email: a code goes to the new address, then the account (and every record under the old address) moves over */
+  (function(){
+    var open=$('acEmChange'),box=$('acEmBox');if(!open||!box)return;
+    function step(n){$('acEmStep1').hidden=n!==1;$('acEmStep2').hidden=n!==2;}
+    open.addEventListener('click',function(){box.hidden=false;step(1);fstat('acEmStatus','','');var f=$('acEmNew');if(f)f.focus();});
+    $('acEmCancel').addEventListener('click',function(){box.hidden=true;fstat('acEmStatus','','');});
+    $('acEmBack').addEventListener('click',function(){step(1);fstat('acEmStatus','','');});
+    $('acEmSend').addEventListener('click',function(){
+      var ne=($('acEmNew').value||'').trim(),pw=$('acEmPw').value||'';
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ne)){fstat('acEmStatus','Please enter a valid email address.','err');return;}
+      if(!apiAccount()){fstat('acEmStatus','Sign in with your account to change your email.','err');return;}
+      fstat('acEmStatus','Sending the code...','');
+      SS.api('auth','POST',{action:'email-change-request',newEmail:ne,password:pw}).then(function(){step(2);fstat('acEmStatus','We sent a code to '+ne+'. It can take a minute to arrive; please check your spam folder too.','ok');var c=$('acEmCode');if(c)c.focus();}).catch(function(err){fstat('acEmStatus',(err&&err.message)||'We could not send the code. Please try again.','err');});
+    });
+    $('acEmConfirm').addEventListener('click',function(){
+      var code=($('acEmCode').value||'').trim();
+      if(!/^\d{6}$/.test(code)){fstat('acEmStatus','Enter the 6-digit code.','err');return;}
+      fstat('acEmStatus','Changing your email...','');
+      SS.api('auth','POST',{action:'email-change-confirm',code:code}).then(function(res){
+        try{if(res.token)localStorage.setItem('ss_auth_token',res.token);if(res.user){localStorage.setItem('ss_current_user',JSON.stringify(res.user));if(typeof setCurrentUser==='function')setCurrentUser(res.user);}}catch(e){}
+        var pe=$('acPEmail');if(pe&&res.user)pe.value=res.user.email||'';
+        box.hidden=true;$('acEmCode').value='';$('acEmPw').value='';$('acEmNew').value='';
+        if(typeof updateAccountUI==='function')updateAccountUI();
+        fstat('acProfileStatus','Your email is now '+((res.user&&res.user.email)||'updated')+'. Use it to sign in from now on.','ok');
+      }).catch(function(err){fstat('acEmStatus',(err&&err.message)||'We could not change your email. Please try again.','err');});
+    });
+  })();
   var pp=$('acPassForm');
   if(pp)pp.addEventListener('submit',function(e){
     e.preventDefault();

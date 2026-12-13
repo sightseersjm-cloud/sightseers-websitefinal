@@ -262,6 +262,71 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
+  /* Change the email on my account. Step 1: a 6-digit code goes to the NEW address, to prove it is theirs.
+     Step 2: with the code, the account's address changes and every record kept under the old address moves with it. */
+  if (action === 'email-change-request') {
+    const caller = requireAuth(req, res);
+    if (!caller) return;
+    const newEmail = normEmail(req.body.newEmail);
+    if (!EMAIL_RE.test(newEmail) || newEmail.length > 200) return res.status(400).json({ error: 'Please enter a valid email address.' });
+    if (!checkRate('email-change:' + caller.id) || !checkRate('email-change-ip:' + clientIp)) return res.status(429).json({ error: 'Too many attempts. Please wait 15 minutes and try again.' });
+    const users = await db.getCollection('users');
+    const acct = users.find(u => u.id === caller.id);
+    if (!acct) return res.status(404).json({ error: 'Account not found' });
+    if (acct.role === 'admin') return res.status(403).json({ error: 'Please contact us to change the email on a team account.' });
+    if (acct.passwordHash && !acct.provider && !verifyPassword(String(req.body.password || ''), acct.passwordHash)) return res.status(401).json({ error: 'Your current password is not right.' });
+    if (newEmail === normEmail(acct.email)) return res.status(400).json({ error: 'That is already the email on your account.' });
+    if (users.some(u => u.id !== acct.id && normEmail(u.email) === newEmail)) return res.status(409).json({ error: 'Another account already uses that email address. Please use a different one.' });
+    const code = String(require('crypto').randomInt(100000, 1000000));
+    await db.updateInCollection('users', acct.id, { emailChange: { to: newEmail, code, expires: Date.now() + RESET_TTL, tries: 0 } });
+    const first = require('../_lib/auth').escapeHtml((acct.name || 'there').split(' ')[0]);
+    const mail = await sendEmail({
+      to: newEmail,
+      subject: 'Your Sight Seers email change code: ' + code,
+      html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;color:#1a2b3f">
+        <h2 style="color:#0a3557">Confirm your new email address</h2>
+        <p>Hi ${first}, use this code to make this address the email on your Sight Seers account. It expires in 30 minutes.</p>
+        <p style="font-size:32px;font-weight:800;letter-spacing:8px;color:#0d6e96;background:#f4f7fa;border-radius:12px;padding:18px;text-align:center">${code}</p>
+        <p style="color:#6b7a8d;font-size:13px">If you did not ask for this, you can ignore this email. Nothing changes until the code is entered.</p>
+      </div>`
+    });
+    if (!mail || mail.ok === false) return res.status(502).json({ error: 'We could not send the code just now. Please try again in a few minutes.' });
+    return res.status(200).json({ ok: true });
+  }
+
+  if (action === 'email-change-confirm') {
+    const caller = requireAuth(req, res);
+    if (!caller) return;
+    if (!checkRate('email-change-code:' + caller.id)) return res.status(429).json({ error: 'Too many attempts. Please wait 15 minutes and try again.' });
+    const users = await db.getCollection('users');
+    const acct = users.find(u => u.id === caller.id);
+    if (!acct) return res.status(404).json({ error: 'Account not found' });
+    const ch = acct.emailChange;
+    const WRONG = 'That code is not correct.';
+    if (!ch || !ch.code) return res.status(400).json({ error: WRONG });
+    if ((ch.tries || 0) >= MAX_RESET_TRIES) return res.status(400).json({ error: 'Too many wrong codes. Please ask for a new code.' });
+    if (!sameSecret(String(req.body.code || '').trim(), String(ch.code))) {
+      await db.updateInCollection('users', acct.id, { emailChange: Object.assign({}, ch, { tries: (ch.tries || 0) + 1 }) });
+      return res.status(400).json({ error: WRONG });
+    }
+    if (!ch.expires || Date.now() > ch.expires) return res.status(400).json({ error: 'That code has expired. Please ask for a new one.' });
+    const newEmail = normEmail(ch.to), oldEmail = normEmail(acct.email);
+    if (users.some(u => u.id !== acct.id && normEmail(u.email) === newEmail)) return res.status(409).json({ error: 'Another account now uses that email address. Please use a different one.' });
+    /* the records first (safe to repeat), then the account itself */
+    let moved = {};
+    try { moved = await require('../_lib/email-move').moveEmail(oldEmail, newEmail); } catch (e) { console.error('email move', e && e.message); return res.status(500).json({ error: 'We could not finish the change. Nothing was lost; please try again.' }); }
+    const u = await db.updateInCollection('users', acct.id, { email: newEmail, emailChange: undefined, sessionVersion: (acct.sessionVersion || 0) + 1 });
+    if (!u) return res.status(404).json({ error: 'Account not found' });
+    try {
+      await sendEmail({
+        to: oldEmail,
+        subject: 'The email on your Sight Seers account was changed',
+        html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;color:#1a2b3f"><h2 style="color:#0a3557">Your email was changed</h2><p>The email on your Sight Seers account is now <b>${require('../_lib/auth').escapeHtml(newEmail)}</b>. Your trips and details moved with it.</p><p style="color:#6b7a8d;font-size:13px">If this was not you, please contact us right away at info@sightseerscaribbean.com.</p></div>`
+      });
+    } catch (e) { console.error('email change notice', e && e.message); }
+    return res.status(200).json({ ok: true, token: tokenFor(u), user: publicUser(u), moved: Object.keys(moved).length });
+  }
+
   // Step 1 of self-service reset: email a 6-digit code. A guest who has no account yet but is known from a form
   // (trip request, application, booking, waiver, message, newsletter) gets a code too: entering it opens their account.
   /* Forgot password: only existing accounts get a code. The reply is always the same, so the form never says
