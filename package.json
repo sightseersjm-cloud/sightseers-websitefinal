@@ -37,7 +37,8 @@
     "test:estimate": "node scripts/estimate.test.js",
     "test:security": "node scripts/security.test.js",
     "test:leadership": "node scripts/leadership.test.js",
-    "test:team-chat": "node scripts/team-chat.test.js"
+    "test:team-chat": "node scripts/team-chat.test.js",
+    "test:email-change": "node scripts/email-change.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
