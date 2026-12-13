@@ -16,7 +16,7 @@ const edit = require('../_lib/siteEdit');
 const siteImages = require('../_lib/siteImages');
 
 const PREFIX = 'ss-admin/backups/';
-const KEEP = 12;
+const KEEP = 6;
 /* what a restore may put back, and what a backup keeps (the older keys are kept for safekeeping only) */
 const ACTIVE = ['ss_site_settings', 'ss_page_editor_settings', 'ss_stay_page_settings', 'ss_dynamic_sections_v1', 'ss_text_edits_v1', 'ss_catalog_v1'];
 const KEPT = ACTIVE.concat(['ss_customer_gallery', 'ss_master_tours_manager_v1', 'ss_ga4_id']);
@@ -24,7 +24,7 @@ const COLLECTIONS = ['blog-posts', 'sections', 'tours', 'stays', 'gallery', 'ima
 const MAX_RESPONSE = 4 * 1024 * 1024;       // a serverless response can be 4.5 MB
 const MAX_PHOTO = 4 * 1024 * 1024;
 const KINDS = ['manual', 'before-restore', 'before-lighten', 'weekly'];
-const KEEP_WEEKLY = 8;
+const KEEP_WEEKLY = 4;
 const PHOTO_NAMES = { heroImg1: 'Home hero photo 1', heroImg2: 'Home hero photo 2', heroImg3: 'Home hero photo 3', aboutImage: 'About photo', jamaicaImage: 'Jamaica photo' };
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg' };
 

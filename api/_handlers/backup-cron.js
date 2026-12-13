@@ -1,7 +1,7 @@
 /**
  * api/_handlers/backup-cron.js
  * GET /api/backup-cron: saves the weekly backup of the website's content (see vercel.json "crons").
- * Vercel calls it with "Authorization: Bearer <CRON_SECRET>"; anything else is refused. The newest 8 weekly backups are kept.
+ * Vercel calls it with "Authorization: Bearer <CRON_SECRET>"; anything else is refused. The newest 4 weekly backups are kept.
  */
 const crypto = require('crypto');
 const backup = require('./backup');
