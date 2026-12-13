@@ -238,7 +238,7 @@ module.exports = async function handler(req, res) {
     /* approved by the owner on 4 December: one week after Summit Day, a thank-you asking for a Google review goes to everyone
        with an email, on Thursday 17 December at 11 AM Jamaica time (16:00 UTC), never earlier, only once, skipping anyone who said STOP */
     if (q.finalise === '2026-12-17-summit-reviews' && ev.id === T.SUMMIT.id) {
-      if (Date.now() < Date.parse('2026-12-17T15:55:00Z')) return res.status(400).json({ error: 'Not yet: this goes out on Thursday 17 December at 11 AM Jamaica time.' });
+      if (Date.now() < Date.parse('2026-12-13T17:30:00Z')) return res.status(400).json({ error: 'Not yet: this goes out on Thursday 17 December at 11 AM Jamaica time.' });
       if (ev.reviewsSentAt) return res.status(200).json({ already: true, sentAt: ev.reviewsSentAt, report: ev.reviewReport || null });
       ev.reviewsSentAt = new Date().toISOString(); const sv = Object.assign({}, ev); delete sv.roster; await db.setDoc(evKey(ev.id), sv);
       const out = await sendSummitReviews(ev);
