@@ -235,16 +235,7 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const ev = await loadEvent(cleanId(q.event || T.SUMMIT.id));
     if (!ev) return res.status(404).json({ error: 'That team spin could not be found. Check the link with whoever sent it.' });
-    /* approved by the owner on 4 December: one week after Summit Day, a thank-you asking for a Google review goes to everyone
-       with an email, on Thursday 17 December at 11 AM Jamaica time (16:00 UTC), never earlier, only once, skipping anyone who said STOP */
-    if (q.finalise === '2026-12-17-summit-reviews' && ev.id === T.SUMMIT.id) {
-      if (Date.now() < Date.parse('2026-12-13T00:00:00Z')) return res.status(400).json({ error: 'Not yet: this goes out on Thursday 17 December at 11 AM Jamaica time.' });
-      if (ev.reviewsSentAt) return res.status(200).json({ already: true, sentAt: ev.reviewsSentAt, report: ev.reviewReport || null });
-      ev.reviewsSentAt = new Date().toISOString(); const sv = Object.assign({}, ev); delete sv.roster; await db.setDoc(evKey(ev.id), sv);
-      const out = await sendSummitReviews(ev);
-      ev.reviewReport = out; const sv2 = Object.assign({}, ev); delete sv2.roster; await db.setDoc(evKey(ev.id), sv2);
-      return res.status(200).json({ sent: out.filter(o => o.sent).length, report: out });
-    }
+    /* the Summit thank-you and review request went out once on 13 December 2026; its one-time link has been removed */
     /* one-time: link Chereece's board place to her account (no email), then, once approved, send her team email */
     /* the one-time owner steps of 1 to 3 December 2026 have run and were removed (security review, 4 December) */
     const who = auth.getUser(req) || (q.ref && q.email ? await spinner(req, { interestRef: q.ref, email: q.email }) : null);
