@@ -116,10 +116,10 @@ const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M8AAAM
   ok('a name that looks like a formula is made harmless, and quotes and line breaks survive', /"'=HYPERLINK\(""http:\/\/evil\.example"",""x""\)"/.test(lines[1]) && /Line one Line, two ""quoted""/.test(lines[1]));
   ok('only the owner can export', (await get({ action: 'export-enquiries' }, writer)).code === 403 && (await get({ action: 'export-content' })).code === 401);
 
-  // --- only the newest twelve are kept
+  // --- only the newest six are kept
   for (let i = 0; i < 14; i++) { await wait(3); await post({ action: 'save' }, owner); }
   r = await get({ action: 'list' }, owner);
-  ok('only the newest twelve backups are kept', r.body.backups.length === 12 && [...store.keys()].filter(k => k.startsWith('ss-admin/backups/')).length === 12);
+  ok('only the newest six backups are kept', r.body.backups.length === 6 && [...store.keys()].filter(k => k.startsWith('ss-admin/backups/')).length === 6);
   ok('the newest comes first', r.body.backups.every((b, i, a) => !i || String(a[i - 1].at) >= String(b.at)));
 
   // --- the weekly automatic backup
@@ -131,7 +131,7 @@ const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M8AAAM
   for (let i = 0; i < 10; i++) { await wait(3); await cron('cron-secret-for-test'); }
   r = await get({ action: 'list' }, owner);
   const wk = r.body.backups.filter(b => b.kind === 'weekly'), others = r.body.backups.filter(b => b.kind !== 'weekly');
-  ok('only the newest eight weekly backups are kept, and they never push out the saved ones', wk.length === 8 && others.length === 12);
+  ok('only the newest four weekly backups are kept, and they never push out the saved ones', wk.length === 4 && others.length === 6);
 
   console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASSED');
   process.exit(fails ? 1 : 0);
