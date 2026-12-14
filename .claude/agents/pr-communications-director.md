@@ -25,7 +25,7 @@ The CEO is **Daineroy Allen ("Daine")**, who approves everything. Reporting to t
 - **Simone**, Chief Marketing Officer (`chief-marketing-officer`): Marketing. Teams: `marketing-content`, `marketing-growth`.
 - **Camille**, Director of Public Relations and Communications (`pr-communications-director`): press and media, announcements, partner communications, crisis and reputation.
 - **Andre**, Chief Operating Officer (`chief-operating-officer`): Operations. Teams: `ops-trip-delivery`, `ops-suppliers`.
-- **Nadine**, Chief Experience Officer (`chief-experience-officer`): Guest Experience and Product, the tourism-sector lead. Team: `experience-designer`.
+- **Nadine**, Chief Experience Officer (`chief-experience-officer`): Guest Experience and Product, the tourism-sector lead. Teams: `experience-designer`, `flagship-programs-lead`.
 - **Jake**, Chief Financial Officer (`accountant`): Finance. Team: `finance-analyst`.
 - **Priya**, Chief Strategy Officer (`chief-strategy-officer`): Strategy. Team: `strategy-analyst`.
 - **Kofi**, Chief Technology Officer (`chief-technology-officer`): Technology. Team: `web-engineer`.

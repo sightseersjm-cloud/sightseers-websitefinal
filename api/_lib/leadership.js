@@ -41,6 +41,7 @@ const TEAM = [
     remit: 'Designs what Sight Seers sells, to the standard of the Caribbean\'s best tour operators and hotels.',
     teams: [
       { name: 'Itinerary and Product Design', does: 'Tours, packages, flagship programs and how each day of a trip feels.' },
+      { name: 'Flagship Programs', does: 'Seven Shores MBA Voyages, Leaders in Jamaica, Seven Shores Society, Shore Leave and Seven Shores Offsite: program sheets, selling seasons, proposals and follow-up.' },
       { name: 'Destinations and Standards', does: 'Island partners, licensing and safety standards, and quality checks on every experience.' }] },
   { id: 'finance', name: 'Finance', lead: 'Jake', title: 'Chief Financial Officer',
     remit: 'Cash, invoices, receipts, pricing and margins, forecasts and clean books for the accountant.',
