@@ -57,11 +57,11 @@ function render(raw, opts) {
   const unsub = opts.unsubUrl || (base + '/');
   const BG = { navy: '#062e4b', green: '#70c257', orange: '#ef8731', cream: '#f4f1ea' };
   const DISP = "Raleway,'Arial Black','Helvetica Neue',Arial,sans-serif";
-  const pill = (text, href, bg, fg) => '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="' + bg + '" style="background:' + bg + ';border-radius:999px"><a href="' + esc(href) + '" style="display:inline-block;padding:12px 24px;font:800 14px ' + BODY + ';color:' + fg + ';text-decoration:none;border-radius:999px">' + esc(text) + ' &rarr;</a></td></tr></table>';
-  const tag = (t, bg, fg) => '<span style="display:inline-block;background:' + bg + ';color:' + fg + ';font:800 11px ' + BODY + ';letter-spacing:2px;text-transform:uppercase;padding:6px 14px;border-radius:999px">' + esc(t) + '</span>';
+  const pill = (text, href, bg, fg) => '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="' + bg + '" style="background:' + bg + ';border-radius:999px"><a href="' + esc(href) + '" style="display:inline-block;padding:16px 28px;font:800 15px ' + BODY + ';color:' + fg + ';text-decoration:none;border-radius:999px">' + esc(text) + ' &rarr;</a></td></tr></table>';
+  const tag = (t, bg, fg) => '<span style="display:inline-block;white-space:nowrap;background:' + bg + ';color:' + fg + ';font:800 12px ' + BODY + ';letter-spacing:1.6px;text-transform:uppercase;padding:7px 14px;border-radius:999px">' + esc(t) + '</span>';
   const big = (t, color, size) => '<div style="font:900 ' + size + 'px/1.02 ' + DISP + ';color:' + color + ';text-transform:uppercase;letter-spacing:-1px">' + esc(t) + '</div>';
   /* last word of a headline in green, with an orange full stop */
-  const bigHead = t => { const w = clip(t, 120).split(/\s+/); const last = w.pop(); return '<div style="font:900 36px/1.02 ' + DISP + ';color:#ffffff;text-transform:uppercase;letter-spacing:-1.5px">' + esc(w.join(' ')) + (w.length ? ' ' : '') + '<span style="color:' + BG.green + '">' + esc(last) + '</span><span style="color:' + BG.orange + '">.</span></div>'; };
+  const bigHead = t => { const w = clip(t, 120).split(/\s+/); const last = w.pop(); return '<div class="nlh" style="font:900 36px/1.02 ' + DISP + ';color:#ffffff;text-transform:uppercase;letter-spacing:-1.5px">' + esc(w.join(' ')) + (w.length ? ' ' : '') + '<span style="color:' + BG.green + '">' + esc(last) + '</span><span style="color:' + BG.orange + '">.</span></div>'; };
 
   const blocks = [];                         /* each: { bg, html } stacked, with a diagonal cut between colours */
   /* header and headline */
@@ -73,7 +73,7 @@ function render(raw, opts) {
   if (i.intro) h += '<div style="margin:18px 0 0">' + paras(i.intro, 'font:400 15px/1.6 ' + BODY + ';color:#e3edf5') + '</div>';
   blocks.push({ bg: 'navy', pad: '24px 32px 18px', html: h });
   /* island strip */
-  blocks.push({ bg: 'green', pad: '8px 24px 10px', center: true, html: '<div style="font:900 11px/1.8 ' + DISP + ';letter-spacing:2px;color:' + BG.navy + ';text-transform:uppercase">Jamaica &bull; Barbados &bull; Saint Lucia &bull; Curacao<br>The Bahamas &bull; Belize &bull; Dominican Republic</div>' });
+  blocks.push({ bg: 'green', pad: '0', center: true, html: '<img src="' + esc(base) + '/newsletter-islands.gif" width="600" height="76" alt="Jamaica, Barbados, Saint Lucia, Curacao, The Bahamas, Belize and the Dominican Republic" style="display:block;width:100%;height:auto;border:0">' });
   /* offer */
   if (i.offer.title) blocks.push({ bg: 'orange', pad: '20px 32px 26px', html:
       (i.offer.label ? '<div style="margin:0 0 16px">' + tag(i.offer.label, BG.navy, BG.orange) + '</div>' : '')
@@ -100,7 +100,7 @@ function render(raw, opts) {
     g += '<tr>';
     i.gallery.items.slice(0, cols).forEach((x, k) => {
       const img = '<img src="' + esc(x.image) + '" width="' + w + '" height="' + ht + '" alt="' + esc(x.title) + '" style="display:block;width:100%;height:' + ht + 'px;object-fit:cover;border:0;border-radius:16px">';
-      g += '<td width="' + (100 / cols).toFixed(2) + '%" valign="top" style="padding:0 ' + (k < cols - 1 ? '8px' : '0') + ' 0 ' + (k ? '8px' : '0') + '">' + (x.url ? '<a href="' + esc(x.url) + '" style="text-decoration:none">' + img + '</a>' : img)
+      g += '<td class="nlg" width="' + (100 / cols).toFixed(2) + '%" valign="top" style="padding:0 ' + (k < cols - 1 ? '8px' : '0') + ' 0 ' + (k ? '8px' : '0') + '">' + (x.url ? '<a href="' + esc(x.url) + '" style="text-decoration:none">' + img + '</a>' : img)
         + '<div style="font:800 14px/1.3 ' + BODY + ';color:#ffffff;margin-top:8px">' + esc(x.title) + '</div>'
         + (x.label ? '<div style="font:800 10px ' + BODY + ';letter-spacing:2px;text-transform:uppercase;color:' + BG.green + ';margin-top:3px">' + esc(x.label) + '</div>' : '') + '</td>';
     });
@@ -114,15 +114,15 @@ function render(raw, opts) {
   if (i.band.title) blocks.push({ bg: 'green', pad: '22px 32px 28px', html: big(i.band.title, BG.navy, 28)
     + (i.band.url && i.band.text ? '<div style="margin:14px 0 0">' + pill(i.band.text, i.band.url, BG.navy, '#ffffff') + '</div>' : '') });
   /* footer */
-  blocks.push({ bg: 'navy', pad: '20px 32px 22px', html: '<div style="font:800 11px ' + BODY + ';letter-spacing:2px;color:' + BG.green + '">ISLANDS &middot; VILLAS &middot; YACHTS &middot; TOURS &middot; TRANSFERS</div>'
-    + '<div style="font:400 13px/1.7 ' + BODY + ';color:#9fb6c9;margin-top:10px">Sight Seers Caribbean Adventures &middot; Ocho Rios, Jamaica &middot; <a href="' + esc(SITE) + '" style="color:#9fb6c9">sightseerscaribbean.com</a><br>You are getting this because you subscribed on our website. <a href="' + esc(unsub) + '" style="color:' + BG.orange + '">Unsubscribe</a></div>' });
+  blocks.push({ bg: 'navy', pad: '20px 32px 22px', html: '<div style="font:800 12px ' + BODY + ';letter-spacing:1.8px;color:' + BG.green + '">ISLANDS &middot; VILLAS &middot; YACHTS &middot; TOURS &middot; TRANSFERS</div>'
+    + '<div style="font:400 13px/1.7 ' + BODY + ';color:#c9d8e4;margin-top:10px">Sight Seers Caribbean Adventures &middot; Ocho Rios, Jamaica &middot; <a href="' + esc(SITE) + '" style="color:#c9d8e4">sightseerscaribbean.com</a><br>You are getting this because you subscribed on our website. <a href="' + esc(unsub) + '" style="color:' + BG.orange + ';display:inline-block;padding:10px 4px;font-weight:800;text-decoration:underline">Unsubscribe</a></div>' });
 
   let body = '';
   blocks.forEach((bk, n) => {
     if (n && blocks[n - 1].bg !== bk.bg) body += '<tr><td bgcolor="' + BG[bk.bg] + '" style="background:' + BG[bk.bg] + ';font-size:0;line-height:0"><img src="' + esc(base) + '/nl-cut-' + blocks[n - 1].bg + '-' + bk.bg + '.png" width="600" alt="" width="600" height="26" style="display:block;width:100%;height:26px;border:0"></td></tr>';
     body += '<tr><td bgcolor="' + BG[bk.bg] + '" align="' + (bk.center ? 'center' : 'left') + '" style="background:' + BG[bk.bg] + ';padding:' + bk.pad + '">' + bk.html + '</td></tr>';
   });
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;800;900&family=Playfair+Display:ital@1&display=swap" rel="stylesheet"><title>' + esc(i.subject) + '</title></head>'
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media (max-width:480px){.nlg{display:block!important;width:100%!important;padding:0 0 14px!important}.nlg img{height:190px!important}.nlh{font-size:30px!important}}</style><link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;800;900&family=Playfair+Display:ital@1&display=swap" rel="stylesheet"><title>' + esc(i.subject) + '</title></head>'
     + '<body style="margin:0;padding:0;background:#04162a"><div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(i.preheader) + '&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#04162a"><tr><td align="center" style="padding:18px 8px"><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border-collapse:collapse">' + body + '</table></td></tr></table></body></html>';
 }
