@@ -57,7 +57,8 @@ const TEAM = [
     remit: 'The website, Admin, bookings and payments systems, data and automations.',
     teams: [
       { name: 'Website and Admin', does: 'The public site, booking and checkout, and the Admin screens the team uses.' },
-      { name: 'Data and Automation', does: 'Reports, automations and the AI assistants.' }] },
+      { name: 'Data and Automation', does: 'Reports, automations and the AI assistants.' },
+      { name: 'Product Design', does: 'How the website, Admin, booking flow, emails and newsletter look and feel: simple, calm, mobile first and on brand.' }] },
   { id: 'security', name: 'Security', lead: 'Josh', title: 'Chief Information Security Officer',
     remit: 'Keeps accounts, payments and guests\' data safe.',
     teams: [
