@@ -53,6 +53,14 @@ const issue = { subject: 'Hello islands', headline: 'Discover the Caribbean, not
   ok('the send is on record', sends.length === 1 && sends[0].status === 'sent' && sends[0].count === 2);
   const list = await call('GET', null, own, { admin: '1' });
   ok('the history shows without the email body', list.code === 200 && list.body.sends.length === 1 && !('html' in list.body.sends[0]) && !('hash' in list.body.sends[0]));
+  const uurl = batch[0].headers['List-Unsubscribe'].slice(1, -1).replace('https://www.sightseerscaribbean.com', ''), uq = Object.fromEntries(new URL(uurl, 'http://x').searchParams);
+  ok('the email carries the one-click header', batch[0].headers['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click');
+  const g = await call('GET', null, null, uq);
+  ok('opening the link only asks to confirm', g.code === 200 && /Yes, unsubscribe me/.test(g.body) && (await db.getCollection('newsletter-subscribers')).find(x => x.id === uq.unsub).status === 'subscribed');
+  ok('a forged link does nothing', (await call('GET', null, null, { unsub: uq.unsub, k: 'x'.repeat(32) })).code === 400);
+  ok('the button (or Gmail one-click) unsubscribes', (await call('POST', {}, null, uq)).code === 200 && (await db.getCollection('newsletter-subscribers')).find(x => x.id === uq.unsub).status === 'unsubscribed');
+  await db.setCollection('newsletter-sends', (await db.getCollection('newsletter-sends')).map(x => Object.assign(x, { status: 'failed' })));
+  ok('a failed send can be tried again', (await call('POST', { action: 'send', issue, confirm: 1 }, own)).code === 200);
   ok('a draft can be saved and read back', (await call('POST', { action: 'draft-save', issue }, own)).code === 200 && (await call('POST', { action: 'draft-get' }, own)).body.issue.headline === issue.headline);
 
   console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASSED');

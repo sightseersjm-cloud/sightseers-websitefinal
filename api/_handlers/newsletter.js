@@ -25,6 +25,10 @@ function allow(key, max, windowMs) {
   return rec.count <= max;
 }
 function ip(req) { return String((req.headers && (req.headers['x-forwarded-for'] || req.headers['x-real-ip'])) || '').split(',')[0].trim() || 'unknown'; }
+function confirmPage(res, href) {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  return res.status(200).end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sight Seers</title><body style="margin:0;font-family:Arial,sans-serif;background:#f4f8fb;color:#062e4b"><div style="max-width:520px;margin:12vh auto;padding:28px;background:#fff;border-top:4px solid #ef8731"><h1 style="font-size:22px;margin:0 0 12px">Unsubscribe from our newsletter?</h1><p style="line-height:1.6;color:#4a5d6e">Press the button and we will stop sending you the Sight Seers newsletter.</p><form method="post" action="' + escapeHtml(href) + '"><button style="background:#ef8731;color:#062e4b;border:0;border-radius:999px;padding:13px 26px;font:bold 15px Arial,sans-serif;cursor:pointer">Yes, unsubscribe me</button></form><p><a href="/" style="color:#d96f12;font-weight:bold">No, take me to sightseerscaribbean.com</a></p></div></body>');
+}
 function page(res, ok) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   const msg = ok ? 'You will not get the Sight Seers newsletter any more. You can subscribe again on our website at any time.' : 'That link did not work. Reply to any of our emails and we will take you off the list.';
@@ -38,13 +42,16 @@ module.exports = async function handler(req, res) {
     const q = Object.assign(Object.fromEntries(url.searchParams), req.query || {});
 
     if (req.method === 'GET') {
-      if (q.unsub) return page(res, (await news.unsubscribeLink(String(q.unsub).slice(0, 80), String(q.k || '').slice(0, 64))).ok);
+      /* opening the link only asks "are you sure?"; mail scanners that open links cannot unsubscribe anyone */
+      if (q.unsub) return news.checkSig(String(q.unsub).slice(0, 80), String(q.k || '').slice(0, 64)) ? confirmPage(res, '/api/newsletter?unsub=' + encodeURIComponent(String(q.unsub).slice(0, 80)) + '&k=' + encodeURIComponent(String(q.k || '').slice(0, 64))) : page(res, false);
       const admin = await requirePerm(req, res, 'inbox');
       if (!admin) return;
       const sends = (await db.getCollection(SENDS)).map(x => ({ id: x.id, at: x.at, subject: x.subject, count: x.count, sent: x.sent, failed: x.failed, status: x.status, by: x.by })).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 30);
       return res.status(200).json({ ok: true, subscribers: await news.list(), sends });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+    /* the real unsubscribe: the button on the page, or the one-click button in Gmail and Yahoo */
+    if (q.unsub) return page(res, (await news.unsubscribeLink(String(q.unsub).slice(0, 80), String(q.k || '').slice(0, 64))).ok);
     const body = req.body || {};
 
     if (body.action === 'subscribe') {
@@ -84,10 +91,10 @@ module.exports = async function handler(req, res) {
       if (Number(body.confirm) !== people.length) return res.status(400).json({ error: 'To send, type the number of people it will go to: ' + people.length + '.' });
       const hash = crypto.createHash('sha256').update(JSON.stringify(issue)).digest('hex').slice(0, 32);
       const prior = await db.getCollectionForWrite(SENDS);
-      if (prior.some(x => x.hash === hash)) return res.status(409).json({ error: 'This exact issue was already sent. Change something in it first.' });
+      if (prior.some(x => x.hash === hash && (x.status !== 'failed') && !(x.status === 'sending' && Date.now() - new Date(x.at).getTime() > 15 * 60 * 1000))) return res.status(409).json({ error: 'This exact issue was already sent (or is being sent right now). Change something in it first.' });
       const rec = { id: require('../_lib/auth').uid(), at: new Date().toISOString(), hash, subject: issue.subject, count: people.length, sent: 0, failed: 0, status: 'sending', by: owner.email || owner.id };
       await db.addToCollection(SENDS, rec);            /* recorded first, so a second click cannot send it twice */
-      const items = people.map(x => { const u = news.unsubUrl(x.id); return { to: x.email, subject: issue.subject, html: tpl.render(issue, { base: SITE, unsubUrl: u }), headers: { 'List-Unsubscribe': '<' + u + '>' } }; });
+      const items = people.map(x => { const u = news.unsubUrl(x.id); return { to: x.email, subject: issue.subject, html: tpl.render(issue, { base: SITE, unsubUrl: u }), headers: { 'List-Unsubscribe': '<' + u + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } }; });
       const r = await sendBatch(items);
       await db.updateInCollection(SENDS, rec.id, { sent: r.sent || 0, failed: r.failed || 0, status: r.ok ? 'sent' : ((r.sent || 0) ? 'partly sent' : 'failed') });
       return res.status(200).json({ ok: !!r.ok, sent: r.sent || 0, failed: r.failed || 0 });
