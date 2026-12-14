@@ -35,7 +35,7 @@ function clean(i) {
     offer: { label: clip(o.label, 40), title: clip(o.title, 100), text: clip(o.text, 300), url: url(o.url) },
     updates: (Array.isArray(i.updates) ? i.updates : []).slice(0, 5).map(u => ({ title: clip(u && u.title, 100), text: clip(u && u.text, 600) })).filter(u => u.title || u.text),
     gallery: { kicker: clip(g.kicker, 40), heading: clip(g.heading, 80),
-      items: (Array.isArray(g.items) ? g.items : []).slice(0, 2).map(x => ({ image: url(x && x.image), title: clip(x && x.title, 80), label: clip(x && x.label, 40), url: url(x && x.url) })).filter(x => x.image) },
+      items: (Array.isArray(g.items) ? g.items : []).slice(0, 3).map(x => ({ image: url(x && x.image), title: clip(x && x.title, 80), label: clip(x && x.label, 40), url: url(x && x.url) })).filter(x => x.image) },
     button: { text: clip(b.text, 40), url: url(b.url) },
     band: { title: clip(a.title, 80), text: clip(a.text, 40), url: url(a.url) },
     signoff: clip(i.signoff, 160)
@@ -96,17 +96,15 @@ function render(raw, opts) {
     g += (i.gallery.kicker ? '<div style="margin:0 0 12px">' + tag(i.gallery.kicker, BG.green, BG.navy) + '</div>' : '')
       + (i.gallery.heading ? '<div style="font:900 24px/1.05 ' + DISP + ';color:#ffffff;text-transform:uppercase;letter-spacing:-.5px;margin:0 0 14px">' + esc(i.gallery.heading) + '<span style="color:' + BG.orange + '">.</span></div>' : '')
       + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">';
-    for (let k = 0; k < i.gallery.items.length; k += 2) {
-      g += '<tr>';
-      [i.gallery.items[k], i.gallery.items[k + 1]].forEach((x, side) => {
-        if (!x) { g += '<td width="50%"></td>'; return; }
-        const img = '<img src="' + esc(x.image) + '" width="254" height="140" alt="' + esc(x.title) + '" style="display:block;width:100%;height:140px;object-fit:cover;border:0;border-radius:18px">';
-        g += '<td width="50%" valign="top" style="padding:0 ' + (side ? '0 18px 8px' : '8px 18px 0') + '">' + (x.url ? '<a href="' + esc(x.url) + '" style="text-decoration:none">' + img + '</a>' : img)
-          + '<div style="font:800 15px/1.3 ' + BODY + ';color:#ffffff;margin-top:10px">' + esc(x.title) + '</div>'
-          + (x.label ? '<div style="font:800 10px ' + BODY + ';letter-spacing:2px;text-transform:uppercase;color:' + BG.green + ';margin-top:3px">' + esc(x.label) + '</div>' : '') + '</td>';
-      });
-      g += '</tr>';
-    }
+    const cols = i.gallery.items.length >= 3 ? 3 : 2, w = cols === 3 ? 164 : 254, ht = cols === 3 ? 120 : 140;
+    g += '<tr>';
+    i.gallery.items.slice(0, cols).forEach((x, k) => {
+      const img = '<img src="' + esc(x.image) + '" width="' + w + '" height="' + ht + '" alt="' + esc(x.title) + '" style="display:block;width:100%;height:' + ht + 'px;object-fit:cover;border:0;border-radius:16px">';
+      g += '<td width="' + (100 / cols).toFixed(2) + '%" valign="top" style="padding:0 ' + (k < cols - 1 ? '8px' : '0') + ' 0 ' + (k ? '8px' : '0') + '">' + (x.url ? '<a href="' + esc(x.url) + '" style="text-decoration:none">' + img + '</a>' : img)
+        + '<div style="font:800 14px/1.3 ' + BODY + ';color:#ffffff;margin-top:8px">' + esc(x.title) + '</div>'
+        + (x.label ? '<div style="font:800 10px ' + BODY + ';letter-spacing:2px;text-transform:uppercase;color:' + BG.green + ';margin-top:3px">' + esc(x.label) + '</div>' : '') + '</td>';
+    });
+    g += '</tr>';
     g += '</table>';
   }
   if (i.button.text && i.button.url) g += '<div style="margin:16px 0 0">' + pill(i.button.text, i.button.url, BG.orange, BG.navy) + '</div>';
