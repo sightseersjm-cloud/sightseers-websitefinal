@@ -52226,6 +52226,7 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
       {id:'inbox',t:'Enquiries and bookings',show:function(){return can('inbox');},bd:'inbox'},
       {id:'codes',t:'Leaders applications',show:function(){return can('inbox');}},
       {id:'waivers',t:'Waivers',show:function(){return can('inbox');}},
+      {id:'newsletter',t:'Newsletter',show:function(){return S.user&&S.user.role==='admin';}},
       {id:'invoices',t:'Invoices',show:function(){return S.user&&S.user.role==='admin';}},
       {id:'receipts',t:'Receipts',show:function(){return S.user&&S.user.role==='admin';}},
       {id:'aicalls',t:'AI calls',show:function(){return S.user&&S.user.role==='admin';}},
@@ -52239,7 +52240,7 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
       {id:'team',t:'Team and access',show:function(){return isOwner();}},
       {id:'me',t:'My sign-in',show:function(){return true;}}]}
   ];
-  var TITLES={leadership:'Leadership team and approvals',home:'Home',live:'Edit on the page',pages:'Pages and sections',photos:'Photo library',catalog:'Tours and experiences',packages:'Destination packages',stays:'Villas and stays',yachts:'Yacht charters',transfers:'Transfers',gallery:'Island Memories',blog:'Blog',trips:'Trips and Travel Club',inbox:'Enquiries and bookings',codes:'Leaders applications',invoices:'Invoices',receipts:'Receipts',aicalls:'AI calls',ops:'Automations',reviews:'Reviews',waivers:'Waivers',visitors:'Visitors',backup:'Backup and site check',team:'Team and access',me:'My sign-in'};
+  var TITLES={leadership:'Leadership team and approvals',home:'Home',live:'Edit on the page',pages:'Pages and sections',photos:'Photo library',catalog:'Tours and experiences',packages:'Destination packages',stays:'Villas and stays',yachts:'Yacht charters',transfers:'Transfers',gallery:'Island Memories',blog:'Blog',trips:'Trips and Travel Club',inbox:'Enquiries and bookings',codes:'Leaders applications',invoices:'Invoices',receipts:'Receipts',aicalls:'AI calls',ops:'Automations',reviews:'Reviews',waivers:'Waivers',newsletter:'Newsletter',visitors:'Visitors',backup:'Backup and site check',team:'Team and access',me:'My sign-in'};
   function viewApp(){
     var nav='';
     NAV.forEach(function(g){
@@ -55969,6 +55970,87 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
       WV.busy=true;b.disabled=true;
       api('waiver',body).then(function(r){WV.busy=false;b.disabled=false;return load().then(function(){WV.tab='invites';rerender();var t=r.sent+' link'+(r.sent===1?'':'s')+' sent'+(r.alreadySigned?', '+r.alreadySigned+' had already signed':'')+(r.failed?', '+r.failed+' could not be emailed':'')+'.';msg(t,r.failed?'err':'ok');});}).catch(function(err){WV.busy=false;b.disabled=false;msg(err.message||'Could not send.','err');});
     }
+  });
+})();
+</script>
+<script id="manage-newsletter-script">
+(function(){
+  'use strict';
+  var MG=window.MG,R=document.getElementById('mgRoot');if(!MG||!R)return;
+  var S=MG.S,esc=MG.esc,api=MG.api;
+  var ORIGIN='https://www.sightseerscaribbean.com';
+  var PHOTOS=[['','No photo'],['/assets/packages/private-beach-club-snorkel-day.jpg','Friends on the beach swing'],['/assets/seven-shores/villa-dinner-dusk.jpg','Villa dinner at dusk'],['/assets/seven-shores/villa-pool-dusk.jpg','Villa pool at dusk'],['/assets/mba/mba-yacht-raft-up.jpg','Yacht raft-up'],['/assets/tours/pigs-snorkel-turtles-and-private-beach-club.jpg','Snorkel with turtles']];
+  function blank(){return {subject:'Discover the Caribbean, not only Jamaica',preheader:'Seven islands, one local team.',headline:'Discover the Caribbean, not only Jamaica',heroImage:ORIGIN+PHOTOS[1][0],heroAlt:PHOTOS[1][1],intro:'Thank you for travelling with Sight Seers. Now we invite you to see more of the Caribbean, with the same local team and the same warm care.',offer:{label:'',title:'',text:'',url:''},updates:[{title:'',text:''},{title:'',text:''},{title:'',text:''}],gallery:{kicker:'',heading:'',items:[{image:'',title:'',label:'',url:''},{image:'',title:'',label:'',url:''}]},button:{text:'Request your group quote',url:ORIGIN+'/'},band:{title:"Let's plan your trip.",text:'sightseerscaribbean.com',url:ORIGIN+'/'},signoff:'Warm regards,\nThe Sight Seers team'};}
+  var N={d:null,issue:blank(),err:'',loading:false,saved:'',timer:null,busy:false};
+  function load(){return api('newsletter?admin=1').then(function(d){N.d=d;N.err='';}).catch(function(e){N.err=e.message||'Could not load the newsletter.';if(!N.d)N.d={subscribers:[],sends:[]};});}
+  function loadDraft(){return api('newsletter',{action:'draft-get'}).then(function(r){if(r.issue&&r.issue.headline){var b=blank(),i=r.issue;i.updates=(i.updates||[]).concat(b.updates).slice(0,3);i.gallery=i.gallery||{};i.gallery.items=((i.gallery.items)||[]).concat(b.gallery.items).slice(0,2);i.offer=Object.assign(b.offer,i.offer);i.band=Object.assign(b.band,i.band);i.button=Object.assign(b.button,i.button);N.issue=Object.assign(b,i);}}).catch(function(){});}
+  function when(iso){try{return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}catch(e){return iso||'';}}
+  function rerender(){var p=document.getElementById('mgPage');if(p&&S.screen==='newsletter'){var y=window.scrollY;p.innerHTML=screen();window.scrollTo(0,y);preview();}}
+  function msg(t,type){var e=document.getElementById('nlMsg');if(e){e.textContent=t||'';e.className='mg-msg'+(t?' on '+(type||'err'):'');}}
+  function fld(id,label,val,o){o=o||{};return '<div class="mg-fld"><label for="'+id+'">'+label+'</label>'+(o.area?'<textarea id="'+id+'" rows="'+o.area+'" maxlength="'+(o.max||2000)+'" style="width:100%;border:1.5px solid var(--line);padding:11px 12px;font:inherit;border-radius:0">'+esc(val||'')+'</textarea>':'<input id="'+id+'" maxlength="'+(o.max||200)+'" value="'+esc(val||'')+'"'+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+'>')+'</div>';}
+  function photoSel(id,label,cur){return '<div class="mg-fld"><label for="'+id+'">'+label+'</label><select id="'+id+'">'+PHOTOS.map(function(p){var v=p[0]?ORIGIN+p[0]:'';return '<option value="'+esc(v)+'"'+(v===(cur||'')?' selected':'')+'>'+esc(p[1])+'</option>';}).join('')+'</select></div>';}
+  function stat(n,l,s){return '<div class="mg-card" style="padding:16px 18px"><div style="font:800 30px Georgia,serif;color:var(--navy)">'+n+'</div><b>'+l+'</b>'+(s?'<div style="font-size:12.5px;color:var(--mut);margin-top:2px">'+s+'</div>':'')+'</div>';}
+  function screen(){
+    var d=N.d;if(!d)return '<p class="mg-hint">Loading the newsletter...</p>';
+    var subs=d.subscribers||[],on=subs.filter(function(x){return x.status==='subscribed';}),off=subs.length-on.length;
+    var cut=Date.now()-30*86400000,fresh=on.filter(function(x){return new Date(x.createdAt).getTime()>cut;}).length;
+    var last=(d.sends||[])[0],i=N.issue;
+    var cards='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 18px">'+stat(on.length,'Subscribed','people who will get the next issue')+stat(fresh,'New in 30 days','joined from the website')+stat(off,'Unsubscribed','will never be emailed')+stat(last?when(last.at):'Not yet','Last sent',last?esc(last.subject)+' &middot; '+last.sent+' delivered'+(last.failed?', '+last.failed+' failed':''):'Nothing has been sent')+'</div>';
+    var hist=(d.sends||[]).length?'<div class="iv-card"><h3 style="margin:0 0 8px;color:var(--navy)">Sent so far</h3>'+d.sends.map(function(x){return '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)"><span><b>'+esc(x.subject)+'</b><br><small>'+esc(when(x.at))+'</small></span><span style="text-align:right"><b>'+x.sent+' of '+x.count+'</b><br><small>'+esc(x.status)+'</small></span></div>';}).join('')+'</div>':'';
+    var up='';for(var k=0;k<3;k++){up+=fld('nlUt'+k,'Update '+(k+1)+' title',i.updates[k].title,{max:100})+fld('nlUx'+k,'Update '+(k+1)+' text',i.updates[k].text,{area:2,max:600});}
+    var g=i.gallery,it=g.items;
+    var editor='<div class="iv-card"><h3 style="margin:0 0 4px;color:var(--navy)">Write the next issue</h3><p class="mg-hint" style="margin:0 0 10px">Keep it short: a headline, a photo, a few lines and one button. The preview below updates as you type.</p>'+
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px;align-items:start"><div>'+
+      fld('nlSubject','Subject line',i.subject,{max:120})+fld('nlPre','Preview line (shown next to the subject in the inbox)',i.preheader,{max:150})+fld('nlHead','Headline',i.headline,{max:120})+
+      photoSel('nlHero','Main photo',i.heroImage)+fld('nlIntro','Introduction',i.intro,{area:5})+
+      '<details'+(i.offer.title?' open':'')+'><summary style="cursor:pointer;font-weight:800;margin:6px 0">Orange offer box (optional)</summary>'+fld('nlOl','Small label (for example Now open)',i.offer.label,{max:40})+fld('nlOt','Offer title',i.offer.title,{max:100})+fld('nlOx','Offer text',i.offer.text,{max:300})+fld('nlOu','Offer link (https://)',i.offer.url,{max:400})+'</details>'+
+      '<details><summary style="cursor:pointer;font-weight:800;margin:6px 0">Up to three updates</summary>'+up+'</details>'+
+      '<details'+(it[0].image?' open':'')+'><summary style="cursor:pointer;font-weight:800;margin:6px 0">Two photos with captions</summary>'+fld('nlGh','Heading',g.heading,{max:80})+photoSel('nlGi0','Photo 1',it[0].image)+fld('nlGt0','Caption 1',it[0].title,{max:80})+photoSel('nlGi1','Photo 2',it[1].image)+fld('nlGt1','Caption 2',it[1].title,{max:80})+'</details>'+
+      fld('nlBt','Button words',i.button.text,{max:40})+fld('nlBu','Button link (https://)',i.button.url,{max:400})+fld('nlSign','Sign-off',i.signoff,{area:2,max:160})+fld('nlBand','Closing line',i.band.title,{max:80})+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="mg-btn" data-nl="save">Save draft</button><button type="button" class="mg-btn pri" data-nl="test">Send me a test</button></div>'+
+      '<div style="margin-top:16px;padding:14px;border:2px solid #ef8731"><b>Send to everyone subscribed</b><p class="mg-hint" style="margin:4px 0 8px">It goes to '+on.length+' people. Send yourself a test first and check it on your phone. To send, type '+on.length+' below.</p><div class="mg-fld" style="margin:0 0 8px"><input id="nlConfirm" inputmode="numeric" placeholder="Type '+on.length+'" style="max-width:140px"></div><button type="button" class="mg-btn pri" data-nl="send"'+(on.length?'':' disabled')+'>Send newsletter</button></div><span id="nlMsg" class="mg-msg" role="status"></span>'+
+      '</div><div><b style="display:block;margin:0 0 6px">Preview</b><iframe id="nlFrame" title="Newsletter preview" style="width:100%;height:1150px;border:1px solid var(--line);background:#04162a"></iframe></div></div></div>';
+    return '<div class="iv-wrap">'+(N.err?'<p class="mg-msg on err">'+esc(N.err)+'</p>':'')+cards+editor+hist+'</div>';
+  }
+  function val(id){var e=document.getElementById(id);return e?e.value:'';}
+  function altOf(u){var f=PHOTOS.filter(function(p){return u&&u===ORIGIN+p[0];})[0];return f?f[1]:'';}
+  function collect(){
+    var i=N.issue;if(!document.getElementById('nlSubject'))return i;
+    i.subject=val('nlSubject');i.preheader=val('nlPre');i.headline=val('nlHead');i.heroImage=val('nlHero');i.heroAlt=altOf(i.heroImage);i.intro=val('nlIntro');
+    i.offer={label:val('nlOl'),title:val('nlOt'),text:val('nlOx'),url:val('nlOu')};
+    i.updates=[0,1,2].map(function(k){return {title:val('nlUt'+k),text:val('nlUx'+k)};});
+    i.gallery={kicker:val('nlGh')?'Fresh from the islands':'',heading:val('nlGh'),items:[0,1].map(function(k){return {image:val('nlGi'+k),title:val('nlGt'+k),label:'',url:ORIGIN+'/'};})};
+    i.button={text:val('nlBt'),url:val('nlBu')};i.signoff=val('nlSign');
+    i.band={title:val('nlBand'),text:'sightseerscaribbean.com',url:ORIGIN+'/'};
+    return i;
+  }
+  function preview(){
+    clearTimeout(N.timer);
+    N.timer=setTimeout(function(){
+      if(S.screen!=='newsletter'||!document.getElementById('nlFrame'))return;
+      api('newsletter',{action:'preview',issue:collect()}).then(function(r){var f=document.getElementById('nlFrame');if(f)f.srcdoc=r.html;}).catch(function(e){msg(e.message,'err');});
+    },500);
+  }
+  MG.screens.newsletter=function(){return screen();};
+  MG.after.newsletter=function(){if(!N.loading&&N.d===null){N.loading=true;Promise.all([load(),loadDraft()]).then(function(){N.loading=false;if(S.screen==='newsletter')rerender();});}else preview();};
+  R.addEventListener('input',function(e){if(S.screen==='newsletter'&&e.target&&/^nl/.test(e.target.id||'')&&e.target.id!=='nlConfirm')preview();});
+  R.addEventListener('change',function(e){if(S.screen==='newsletter'&&e.target&&/^nl/.test(e.target.id||''))preview();});
+  R.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b||S.screen!=='newsletter'||!b.dataset.nl||N.busy)return;
+    var act=b.dataset.nl,issue=collect();
+    var body={action:act==='save'?'draft-save':act,issue:issue};
+    if(act==='send'){
+      var c=val('nlConfirm').trim(),n=(N.d.subscribers||[]).filter(function(x){return x.status==='subscribed';}).length;
+      if(String(n)!==c){msg('To send, type '+n+' in the box, the number of people it will go to.','err');return;}
+      body.confirm=Number(c);
+    }
+    N.busy=true;b.disabled=true;msg(act==='send'?'Sending...':'Working...','ok');
+    api('newsletter',body).then(function(r){
+      N.busy=false;b.disabled=false;
+      if(act==='save')msg('Draft saved.','ok');
+      else if(act==='test')msg('A test was sent to '+r.to+'. Check your inbox.','ok');
+      else{msg('Sent to '+r.sent+' people'+(r.failed?', '+r.failed+' failed':'')+'.','ok');return load().then(function(){var m=document.getElementById('nlMsg');rerender();});}
+    }).catch(function(er){N.busy=false;b.disabled=false;msg(er.message,'err');});
   });
 })();
 </script>
