@@ -4,11 +4,18 @@
  *   GET  ?admin=1                                      admin: the list (also in the Travel Club admin data)
  *   POST { action:'status', id, status }               admin: mark someone unsubscribed or subscribed again
  *   POST { action:'delete', id }                       admin: remove someone from the list entirely
+ *   POST { action:'draft-get' | 'draft-save' | 'preview' | 'test' | 'send' }   owner only: write, preview, send a test to yourself, send to everyone subscribed
  *   GET  ?unsub=<id>&k=<signature>                     the unsubscribe link for newsletters: takes that address off the list
  */
 const news = require('../_lib/newsletter');
 const { requireAdmin, getUser, escapeHtml, requirePerm } = require('../_lib/auth');
-const { sendEmail } = require('../_lib/email');
+const { sendEmail, sendBatch } = require('../_lib/email');
+const tpl = require('../_lib/newsletter-email');
+const db = require('../_lib/db');
+const crypto = require('crypto');
+
+const DRAFT = 'newsletter-draft', SENDS = 'newsletter-sends', MAX_SEND = 1000;
+const SITE = (process.env.SITE_URL || 'https://www.sightseerscaribbean.com').replace(/\/+$/, '');
 
 const hits = new Map();
 function allow(key, max, windowMs) {
@@ -34,7 +41,8 @@ module.exports = async function handler(req, res) {
       if (q.unsub) return page(res, (await news.unsubscribeLink(String(q.unsub).slice(0, 80), String(q.k || '').slice(0, 64))).ok);
       const admin = await requirePerm(req, res, 'inbox');
       if (!admin) return;
-      return res.status(200).json({ ok: true, subscribers: await news.list() });
+      const sends = (await db.getCollection(SENDS)).map(x => ({ id: x.id, at: x.at, subject: x.subject, count: x.count, sent: x.sent, failed: x.failed, status: x.status, by: x.by })).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 30);
+      return res.status(200).json({ ok: true, subscribers: await news.list(), sends });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
     const body = req.body || {};
@@ -51,6 +59,38 @@ module.exports = async function handler(req, res) {
         } catch (e) { console.error('newsletter notice', e && e.message); }
       }
       return res.status(200).json({ ok: true, already: !!r.already, back: !!r.back });
+    }
+
+    /* writing and sending the newsletter: the owner only */
+    if (['draft-get', 'draft-save', 'preview', 'test', 'send'].includes(body.action)) {
+      const owner = requireAdmin(req, res);
+      if (!owner) return;
+      if (body.action === 'draft-get') return res.status(200).json({ ok: true, issue: (await db.getDoc(DRAFT)) || null });
+      const issue = tpl.clean(body.issue);
+      if (body.action === 'draft-save') { await db.setDoc(DRAFT, issue); return res.status(200).json({ ok: true }); }
+      if (body.action === 'preview') return res.status(200).json({ ok: true, html: tpl.render(issue, { base: SITE, unsubUrl: SITE + '/' }), problems: tpl.problems(issue) });
+      const probs = tpl.problems(issue);
+      if (probs.length) return res.status(400).json({ error: probs.join(' ') });
+      if (body.action === 'test') {
+        if (!allow('newstest:' + owner.id, 10, 60 * 60 * 1000)) return res.status(429).json({ error: 'Too many tests. Please wait a little.' });
+        if (!owner.email) return res.status(400).json({ error: 'Your account has no email address.' });
+        const r = await sendEmail({ to: owner.email, subject: '[TEST] ' + issue.subject, html: tpl.render(issue, { base: SITE, unsubUrl: SITE + '/' }) });
+        return res.status(200).json({ ok: true, to: owner.email, result: r && r.ok !== false });
+      }
+      /* send to everyone subscribed */
+      const people = (await news.list()).filter(x => x.status === 'subscribed');
+      if (!people.length) return res.status(400).json({ error: 'There is nobody subscribed yet.' });
+      if (people.length > MAX_SEND) return res.status(400).json({ error: 'More than ' + MAX_SEND + ' people are subscribed. Ask the website team to raise the limit first.' });
+      if (Number(body.confirm) !== people.length) return res.status(400).json({ error: 'To send, type the number of people it will go to: ' + people.length + '.' });
+      const hash = crypto.createHash('sha256').update(JSON.stringify(issue)).digest('hex').slice(0, 32);
+      const prior = await db.getCollectionForWrite(SENDS);
+      if (prior.some(x => x.hash === hash)) return res.status(409).json({ error: 'This exact issue was already sent. Change something in it first.' });
+      const rec = { id: require('../_lib/auth').uid(), at: new Date().toISOString(), hash, subject: issue.subject, count: people.length, sent: 0, failed: 0, status: 'sending', by: owner.email || owner.id };
+      await db.addToCollection(SENDS, rec);            /* recorded first, so a second click cannot send it twice */
+      const items = people.map(x => { const u = news.unsubUrl(x.id); return { to: x.email, subject: issue.subject, html: tpl.render(issue, { base: SITE, unsubUrl: u }), headers: { 'List-Unsubscribe': '<' + u + '>' } }; });
+      const r = await sendBatch(items);
+      await db.updateInCollection(SENDS, rec.id, { sent: r.sent || 0, failed: r.failed || 0, status: r.ok ? 'sent' : ((r.sent || 0) ? 'partly sent' : 'failed') });
+      return res.status(200).json({ ok: !!r.ok, sent: r.sent || 0, failed: r.failed || 0 });
     }
 
     const admin = await requirePerm(req, res, 'inbox');
