@@ -15,8 +15,8 @@ function render({ firstName, code, base, minutes }) {
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">Your 6-digit code is inside. It works for ${mins} minutes.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f5f7" style="background:#f5f5f7"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px">
-<tr><td align="center" style="padding:6px 0 22px"><img src="${site}/newsletter-logo.png" width="132" alt="Sight Seers Caribbean Adventures" style="display:block;border:0;height:auto;border-radius:10px"></td></tr>
-<tr><td bgcolor="#ffffff" align="center" style="background:#ffffff;border-radius:28px;padding:44px 30px 38px;font-family:${F};box-shadow:0 10px 40px rgba(6,46,75,.10)">
+<tr><td bgcolor="#ffffff" align="center" style="background:#ffffff;border-radius:28px;padding:38px 30px 38px;font-family:${F};box-shadow:0 10px 40px rgba(6,46,75,.10)">
+<img src="${site}/newsletter-logo.png" width="150" alt="Sight Seers Caribbean Adventures" style="display:block;margin:0 auto 26px;border:0;height:auto;background:#ffffff">
 <div style="font:600 13px ${F};letter-spacing:.14em;color:#70c257;text-transform:uppercase">Password reset</div>
 <div style="margin:12px 0 0;font:700 36px/1.08 ${F};letter-spacing:-.025em;color:#1d1d1f">Your sign-in code.</div>
 <div style="margin:14px auto 0;max-width:380px;font:400 17px/1.5 ${F};color:#6e6e73">Hi ${name}. Enter this code to choose a new password. It works for ${mins}&nbsp;minutes.</div>
