@@ -10,8 +10,8 @@ let fails = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n
   let r = await call({ action: 'signup', name: 'Daine Allen', email: 'Daine.Allenn@Gmail.com', password: 'Passw0rdTest1', phone: '1' }); ok('an account exists', r.c === 201);
   sent.length = 0;
   r = await call({ action: 'request-reset', email: ' DAINE.ALLENN@gmail.com ' });
-  ok('a reset code is emailed, even with capitals and spaces', r.c === 200 && sent.some(m => /reset code/.test(m.subject) && (m.to || []).includes('daine.allenn@gmail.com')), JSON.stringify(r.b));
-  const code = (sent.find(m => /reset code/.test(m.subject)).subject.match(/(\d{6})/) || [])[1];
+  ok('a reset code is emailed, even with capitals and spaces', r.c === 200 && sent.some(m => /sign-in code/.test(m.subject) && (m.to || []).includes('daine.allenn@gmail.com')), JSON.stringify(r.b));
+  const code = (sent.find(m => /sign-in code/.test(m.subject)).text.match(/\n(\d{6})\n/) || [])[1];
   r = await call({ action: 'reset-password', email: 'daine.allenn@gmail.com', code, newPassword: 'NewPassw0rdTest9' });
   ok('the code sets a new password and signs them in', r.c === 200 && !!r.b.token, JSON.stringify(r.b).slice(0, 120));
   r = await call({ action: 'signin', email: 'daine.allenn@gmail.com', password: 'NewPassw0rdTest9' }); ok('the new password works', r.c === 200);
@@ -30,7 +30,7 @@ let fails = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n
   /* too many wrong codes stop the code working */
   sent.length = 0;
   r = await call({ action: 'request-reset', email: 'daine.allenn@gmail.com' });
-  const dcode = (sent.find(m => /code/.test(m.subject)).subject.match(/(\d{6})/) || [])[1];
+  const dcode = (sent.find(m => /sign-in code/.test(m.subject)).text.match(/\n(\d{6})\n/) || [])[1];
   const bad = dcode === '333333' ? '444444' : '333333';
   for (let i = 0; i < 5; i++) await call({ action: 'reset-password', email: 'daine.allenn@gmail.com', code: bad, newPassword: 'GuestPassw0rd9' });
   r = await call({ action: 'reset-password', email: 'daine.allenn@gmail.com', code: dcode, newPassword: 'GuestPassw0rd9' }); ok('after 5 wrong codes even the right one needs a new request', r.c === 400 && /new code/i.test(r.b.error), JSON.stringify(r.b));

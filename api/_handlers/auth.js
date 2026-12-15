@@ -347,19 +347,11 @@ module.exports = async function handler(req, res) {
     }
     const code = String(require('crypto').randomInt(100000, 1000000));
     await db.updateInCollection('users', acct.id, { resetCode: code, resetExpires: Date.now() + RESET_TTL, resetTries: 0 });
-    const firstName = require('../_lib/auth').escapeHtml((acct.name || 'there').split(' ')[0]);
+    const firstName = (acct.name || 'there').split(' ')[0];
     let mail = null;
     try {
-      mail = await sendEmail({
-        to: cleanEmail,
-        subject: `Your Sight Seers password reset code: ${code}`,
-        html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;color:#1a2b3f">
-          <h2 style="color:#0a3557">Password reset</h2>
-          <p>Hi ${firstName}, use this code to reset your Sight Seers Travel Club password. It expires in 30 minutes.</p>
-          <p style="font-size:32px;font-weight:800;letter-spacing:8px;color:#0d6e96;background:#f4f7fa;border-radius:12px;padding:18px;text-align:center">${code}</p>
-          <p style="color:#6b7a8d;font-size:13px">If you didn't request this, you can safely ignore this email. Your password stays the same.</p>
-        </div>`
-      });
+      const m = require('../_lib/reset-email').render({ firstName, code, base: process.env.SITE_URL, minutes: RESET_TTL / 60000 });
+      mail = await sendEmail({ to: cleanEmail, subject: m.subject, html: m.html, text: m.text, replyTo: BUSINESS_EMAIL });
     } catch (e) { console.error('Reset code email error:', e && e.message); }
     if (!mail || mail.ok === false) console.error('Reset code email failed:', mail ? (mail.status || mail.error) : 'no email service (RESEND_API_KEY missing)');
     return res.status(200).json({ ok: true });
