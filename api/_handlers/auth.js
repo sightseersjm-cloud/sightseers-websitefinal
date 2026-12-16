@@ -646,6 +646,44 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
+  /* Owner only: make a random one-off temporary password and email it straight to the account's own address, in the
+     branded layout. Nobody types or sees the password, so it cannot be mistyped or shared by accident. They must choose
+     their own at first sign-in. If the email cannot be sent, the old password is put back. */
+  if (action === 'admin-send-temp-password') {
+    const admin = await requireOwner(req, res);
+    if (!admin) return;
+    const mail = String(req.body.email || '').trim().toLowerCase();
+    if (!mail) return res.status(400).json({ error: 'Please type the account email.' });
+    const users = await db.getCollection('users');
+    const idx = users.findIndex(u => String(u.email || '').toLowerCase() === mail);
+    if (idx === -1) return res.status(404).json({ error: 'No account uses that email.' });
+    if (users[idx].id === admin.id) return res.status(400).json({ error: 'Please change your own password from your profile.' });
+    if (users[idx].role === 'admin' && !req.body.confirmTeam) return res.status(400).json({ error: 'That is a team account. Please use "Set new password" instead.' });
+    const crypto = require('crypto');
+    const U = 'ABCDEFGHJKLMNPQRSTUVWXYZ', L = 'abcdefghijkmnopqrstuvwxyz', D = '23456789', ALL = U + L + D;
+    const pick = set => set[crypto.randomInt(set.length)];
+    const chars = [pick(U), pick(L), pick(D)];
+    while (chars.length < 10) chars.push(pick(ALL));
+    for (let i = chars.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [chars[i], chars[j]] = [chars[j], chars[i]]; }
+    const temp = chars.slice(0, 4).join('') + '-' + chars.slice(4, 7).join('') + '-' + chars.slice(7).join('');
+    const before = { passwordHash: users[idx].passwordHash, mustChangePassword: users[idx].mustChangePassword, firstEmailUntil: users[idx].firstEmailUntil };
+    users[idx].passwordHash = hashPassword(temp);
+    users[idx].mustChangePassword = true;
+    delete users[idx].firstEmailUntil;
+    users[idx].updatedAt = new Date().toISOString();
+    await db.setCollection('users', users);
+    const first = String(users[idx].name || '').trim().split(/\s+/)[0] || 'there';
+    const msg = require('../_lib/temp-password-email').render({ firstName: first, email: users[idx].email, password: temp, base: process.env.SITE_URL });
+    const sent = await sendEmail({ to: users[idx].email, subject: msg.subject, html: msg.html, text: msg.text, replyTo: BUSINESS_EMAIL });
+    if (!sent || sent.ok === false) {
+      const again = await db.getCollection('users');
+      const k = again.findIndex(u => u.id === users[idx].id);
+      if (k !== -1) { again[k].passwordHash = before.passwordHash; if (before.mustChangePassword) again[k].mustChangePassword = before.mustChangePassword; else delete again[k].mustChangePassword; if (before.firstEmailUntil) again[k].firstEmailUntil = before.firstEmailUntil; await db.setCollection('users', again); }
+      return res.status(502).json({ error: 'We could not send the email, so nothing was changed. Please try again in a few minutes.' });
+    }
+    return res.status(200).json({ ok: true, sentTo: users[idx].email });
+  }
+
   if (action === 'admin-delete') {
     const admin = await requireOwner(req, res);
     if (!admin) return;
