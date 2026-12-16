@@ -28,5 +28,15 @@ let fails=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(x?'  '+x:''));
   r=await call({action:'signin',email:'test.guest@example.com',password:TEMP});
   const t2=r.b.token;r=await call({action:'update-password',currentPassword:TEMP,newPassword:'ViaProfile3Pass'},t2);
   r=await call({action:'signin',email:'test.guest@example.com',password:'ViaProfile3Pass'});ok('changing it from the profile also clears the flag',r.c===200&&!r.b.user.mustChangePassword);
+  /* the optional email switch right after choosing a password: no emailed code */
+  await call({action:'admin-reset-password',email:'test.guest@example.com',newPassword:TEMP},owner);
+  r=await call({action:'signin',email:'test.guest@example.com',password:TEMP});const t3=r.b.token;
+  r=await call({action:'set-first-email',newEmail:'me@personal.example'},t3);ok('no email switch before the password is chosen',r.c===400);
+  r=await call({action:'set-first-password',newPassword:MINE},t3);const t4=r.b.token;
+  r=await call({action:'set-first-email',newEmail:'not-an-email'},t4);ok('a bad address is refused',r.c===400);
+  r=await call({action:'set-first-email',newEmail:'me@personal.example'},t4);ok('the email switches with no code',r.c===200&&r.b.user.email==='me@personal.example');
+  r=await call({action:'signin',email:'me@personal.example',password:MINE});ok('they sign in with the new email',r.c===200);
+  r=await call({action:'signin',email:'test.guest@example.com',password:MINE});ok('the old email no longer signs in',r.c===401);
+  r=await call({action:'set-first-email',newEmail:'again@personal.example'},t4);ok('the switch works only once',r.c===400||r.c===401);
   console.log(fails?'\n'+fails+' FAILED':'\nALL PASSED');process.exit(fails?1:0);
 })();

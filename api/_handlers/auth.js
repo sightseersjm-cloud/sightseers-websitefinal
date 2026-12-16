@@ -258,6 +258,7 @@ module.exports = async function handler(req, res) {
 
     users[idx].passwordHash = hashPassword(String(newPassword));
     delete users[idx].mustChangePassword;
+    delete users[idx].firstEmailUntil;
     users[idx].updatedAt = new Date().toISOString();
     await db.setCollection('users', users);
     return res.status(200).json({ ok: true });
@@ -279,9 +280,40 @@ module.exports = async function handler(req, res) {
     if (verifyPassword(newPassword, users[idx].passwordHash)) return res.status(400).json({ error: 'Please choose a different password from the temporary one.' });
     users[idx].passwordHash = hashPassword(newPassword);
     delete users[idx].mustChangePassword;
+    users[idx].firstEmailUntil = Date.now() + 15 * 60 * 1000; /* a 15-minute window to pick a preferred email, no code */
     users[idx].updatedAt = new Date().toISOString();
     await db.setCollection('users', users);
     return res.status(200).json({ ok: true, token: tokenFor(users[idx]), user: publicUser(users[idx]) });
+  }
+
+  /* Right after choosing their own password (owner-reset accounts only), the person may switch to the address they prefer
+     with no emailed code: the code step is what was failing for them. Works once, within 15 minutes of setting the password. */
+  if (action === 'set-first-email') {
+    const caller = requireAuth(req, res);
+    if (!caller) return;
+    if (!checkRate('first-email:' + caller.id)) return res.status(429).json({ error: 'Too many attempts. Please wait 15 minutes and try again.' });
+    const newEmail = normEmail(req.body.newEmail);
+    if (!EMAIL_RE.test(newEmail) || newEmail.length > 200) return res.status(400).json({ error: 'Please enter a valid email address.' });
+    const users = await db.getCollection('users');
+    const acct = users.find(u => u.id === caller.id);
+    if (!acct) return res.status(404).json({ error: 'Account not found' });
+    if (acct.role === 'admin') return res.status(403).json({ error: 'Please contact us to change the email on a team account.' });
+    if (!acct.firstEmailUntil || Date.now() > acct.firstEmailUntil) return res.status(400).json({ error: 'This option has ended. You can still change your email from your profile.' });
+    const oldEmail = normEmail(acct.email);
+    if (newEmail === oldEmail) return res.status(400).json({ error: 'That is already the email on your account.' });
+    if (users.some(u => u.id !== acct.id && normEmail(u.email) === newEmail)) return res.status(409).json({ error: 'Another account already uses that email address. Please use a different one.' });
+    let moved = {};
+    try { moved = await require('../_lib/email-move').moveEmail(oldEmail, newEmail); } catch (e) { console.error('email move', e && e.message); return res.status(500).json({ error: 'We could not finish the change. Nothing was lost; please try again.' }); }
+    const u = await db.updateInCollection('users', acct.id, { email: newEmail, firstEmailUntil: undefined, emailChange: undefined, sessionVersion: (acct.sessionVersion || 0) + 1 });
+    if (!u) return res.status(404).json({ error: 'Account not found' });
+    try {
+      await sendEmail({
+        to: oldEmail,
+        subject: 'The email on your Sight Seers account was changed',
+        html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;color:#1a2b3f"><h2 style="color:#0a3557">Your email was changed</h2><p>The email on your Sight Seers account is now <b>${require('../_lib/auth').escapeHtml(newEmail)}</b>. Your trips and details moved with it.</p><p style="color:#6b7a8d;font-size:13px">If this was not you, please contact us right away at info@sightseerscaribbean.com.</p></div>`
+      });
+    } catch (e) { console.error('email change notice', e && e.message); }
+    return res.status(200).json({ ok: true, token: tokenFor(u), user: publicUser(u), moved: Object.keys(moved).length });
   }
 
   /* Change the email on my account. Step 1: a 6-digit code goes to the NEW address, to prove it is theirs.
@@ -401,7 +433,7 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: WRONG });
     }
     if (!acct.resetExpires || Date.now() > acct.resetExpires) return res.status(400).json({ error: 'That reset code has expired. Please request a new one.' });
-    const u = await db.updateInCollection('users', acct.id, { passwordHash: hashPassword(String(newPassword)), resetCode: undefined, resetExpires: undefined, resetTries: undefined, inviteCode: undefined, mustChangePassword: undefined });
+    const u = await db.updateInCollection('users', acct.id, { passwordHash: hashPassword(String(newPassword)), resetCode: undefined, resetExpires: undefined, resetTries: undefined, inviteCode: undefined, mustChangePassword: undefined, firstEmailUntil: undefined });
     if (!u) return res.status(404).json({ error: 'Account not found' });
     return res.status(200).json({ ok: true, token: tokenFor(u), user: publicUser(u) });
   }
@@ -608,6 +640,7 @@ module.exports = async function handler(req, res) {
 
     users[idx].passwordHash = hashPassword(String(newPassword));
     users[idx].mustChangePassword = true;   /* they pick their own at first sign-in */
+    delete users[idx].firstEmailUntil;
     users[idx].updatedAt = new Date().toISOString();
     await db.setCollection('users', users);
     return res.status(200).json({ ok: true });

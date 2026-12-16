@@ -55976,6 +55976,7 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
 <style id="ss-firstpw-css">
 .ssfp-ov{position:fixed;inset:0;background:rgba(6,30,48,.72);z-index:100001;display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}
 .ssfp-ov.on{display:flex}
+.ssfp-card [hidden]{display:none!important}
 .ssfp-card{background:#fff;width:100%;max-width:440px;border-top:4px solid #ef8731;padding:30px 28px 26px;font-family:Raleway,system-ui,sans-serif;color:#18334c;box-shadow:0 24px 70px rgba(0,0,0,.35)}
 .ssfp-card h3{font:700 25px/1.2 'Playfair Display',Georgia,serif;margin:0 0 8px;color:#063a63}
 .ssfp-card p{font-size:14.5px;line-height:1.55;color:#4d6071;margin:0 0 16px}
@@ -56006,6 +56007,10 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
       +'<button type="button" class="ssfp-btn" id="ssfpSave">Save my password</button></div>'
       +'<div id="ssfpB" hidden><div class="ssfp-step">Step 2 of 2</div><h3>All set. Update your email too?</h3>'
       +'<p>If the email on your account is a work address, you can switch to the one you prefer. Your trips, waiver and team place all move with you. It takes about a minute.</p>'
+      +'<div id="ssfpEmBox" hidden><label for="ssfpEm">New email address</label><input type="email" id="ssfpEm" autocomplete="email" placeholder="you@example.com">'
+      +'<div class="ssfp-hint">No code needed. We tell your old address about the change.</div>'
+      +'<div class="ssfp-msg" id="ssfpMsg2" role="alert"></div>'
+      +'<button type="button" class="ssfp-btn" id="ssfpEmSave">Save my email</button></div>'
       +'<button type="button" class="ssfp-btn" id="ssfpEmail">Update my email</button>'
       +'<button type="button" class="ssfp-btn alt" id="ssfpLater">Not now</button></div>'
       +'</div>';
@@ -56014,14 +56019,27 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
     $('ssfpNew2').addEventListener('keydown',function(e){if(e.key==='Enter')save();});
     $('ssfpLater').addEventListener('click',close);
     $('ssfpEmail').addEventListener('click',function(){
-      close();
-      try{var t=$('acTab-profile');if(t)t.click();}catch(e){}
-      setTimeout(function(){try{var b=$('acEmChange');if(b){b.scrollIntoView({block:'center'});b.click();}}catch(e){}},250);
+      $('ssfpEmail').hidden=true;$('ssfpEmBox').hidden=false;$('ssfpLater').textContent='Not now';
+      var i=$('ssfpEm');if(i)i.focus();
     });
+    $('ssfpEmSave').addEventListener('click',saveEmail);
+    $('ssfpEm').addEventListener('keydown',function(e){if(e.key==='Enter')saveEmail();});
     return ov;
   }
   function close(){if(ov)ov.classList.remove('on');document.documentElement.style.overflow='';}
   function msg(t){var m=$('ssfpMsg');if(m)m.textContent=t||'';}
+  function saveEmail(){
+    var v=($('ssfpEm').value||'').trim(),m=$('ssfpMsg2'),btn=$('ssfpEmSave');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){m.textContent='Please enter a valid email address.';return;}
+    btn.disabled=true;btn.textContent='Saving…';m.textContent='';
+    SS.api('auth','POST',{action:'set-first-email',newEmail:v}).then(function(res){
+      try{localStorage.setItem('ss_auth_token',res.token);localStorage.setItem('ss_current_user',JSON.stringify(res.user));}catch(e){}
+      try{if(typeof updateAccountUI==='function')updateAccountUI();}catch(e){}
+      $('ssfpB').innerHTML='<div class="ssfp-step">Done</div><h3>Your email is updated.</h3><p>You will now sign in with <b></b>. Your trips, waiver and team place moved with you.</p><button type="button" class="ssfp-btn" id="ssfpDone">Continue</button>';
+      $('ssfpB').querySelector('b').textContent=v;
+      $('ssfpDone').addEventListener('click',close);
+    }).catch(function(err){m.textContent=(err&&err.message)||'Could not save. Please try again.';btn.disabled=false;btn.textContent='Save my email';});
+  }
   function save(){
     var a=$('ssfpNew').value,b=$('ssfpNew2').value;
     if(!a){msg('Please choose a new password.');return;}
