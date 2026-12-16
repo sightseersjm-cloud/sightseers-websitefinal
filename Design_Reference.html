@@ -55973,6 +55973,81 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
   });
 })();
 </script>
+<style id="ss-firstpw-css">
+.ssfp-ov{position:fixed;inset:0;background:rgba(6,30,48,.72);z-index:100001;display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.ssfp-ov.on{display:flex}
+.ssfp-card{background:#fff;width:100%;max-width:440px;border-top:4px solid #ef8731;padding:30px 28px 26px;font-family:Raleway,system-ui,sans-serif;color:#18334c;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.ssfp-card h3{font:700 25px/1.2 'Playfair Display',Georgia,serif;margin:0 0 8px;color:#063a63}
+.ssfp-card p{font-size:14.5px;line-height:1.55;color:#4d6071;margin:0 0 16px}
+.ssfp-card label{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#063a63;margin:12px 0 5px}
+.ssfp-card input{width:100%;box-sizing:border-box;height:46px;border:1.5px solid #cfdbe5;padding:0 12px;font-size:15px;font-family:inherit;color:#18334c}
+.ssfp-card input:focus{outline:none;border-color:#063a63}
+.ssfp-hint{font-size:12.5px;color:#728197;margin-top:6px}
+.ssfp-btn{display:block;width:100%;height:50px;margin-top:18px;border:0;background:#ef8731;color:#fff;font:800 15px Raleway,sans-serif;letter-spacing:.04em;cursor:pointer}
+.ssfp-btn.alt{background:#fff;color:#063a63;border:1.5px solid #cfdbe5;margin-top:10px}
+.ssfp-msg{min-height:18px;margin-top:10px;font-size:13px;font-weight:600;color:#b23b2e}
+.ssfp-step{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#70c257;margin-bottom:8px}
+</style>
+<script id="ss-firstpw">
+(function(){
+  var ov=null;
+  function $(id){return document.getElementById(id);}
+  function user(){try{return typeof getCurrentUser==='function'?getCurrentUser():null;}catch(e){return null;}}
+  function build(){
+    if(ov)return ov;
+    ov=document.createElement('div');ov.id='ssFirstPw';ov.className='ssfp-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+    ov.innerHTML='<div class="ssfp-card">'
+      +'<div id="ssfpA"><div class="ssfp-step">Step 1 of 2</div><h3>Choose your own password</h3>'
+      +'<p>You signed in with a temporary password. For your security, please choose a new one that only you know.</p>'
+      +'<label for="ssfpNew">New password</label><input type="password" id="ssfpNew" autocomplete="new-password">'
+      +'<label for="ssfpNew2">Type it again</label><input type="password" id="ssfpNew2" autocomplete="new-password">'
+      +'<div class="ssfp-hint">At least 8 characters, with a capital letter, a small letter and a number.</div>'
+      +'<div class="ssfp-msg" id="ssfpMsg" role="alert"></div>'
+      +'<button type="button" class="ssfp-btn" id="ssfpSave">Save my password</button></div>'
+      +'<div id="ssfpB" hidden><div class="ssfp-step">Step 2 of 2</div><h3>All set. Update your email too?</h3>'
+      +'<p>If the email on your account is a work address, you can switch to the one you prefer. Your trips, waiver and team place all move with you. It takes about a minute.</p>'
+      +'<button type="button" class="ssfp-btn" id="ssfpEmail">Update my email</button>'
+      +'<button type="button" class="ssfp-btn alt" id="ssfpLater">Not now</button></div>'
+      +'</div>';
+    document.body.appendChild(ov);
+    $('ssfpSave').addEventListener('click',save);
+    $('ssfpNew2').addEventListener('keydown',function(e){if(e.key==='Enter')save();});
+    $('ssfpLater').addEventListener('click',close);
+    $('ssfpEmail').addEventListener('click',function(){
+      close();
+      try{var t=$('acTab-profile');if(t)t.click();}catch(e){}
+      setTimeout(function(){try{var b=$('acEmChange');if(b){b.scrollIntoView({block:'center'});b.click();}}catch(e){}},250);
+    });
+    return ov;
+  }
+  function close(){if(ov)ov.classList.remove('on');document.documentElement.style.overflow='';}
+  function msg(t){var m=$('ssfpMsg');if(m)m.textContent=t||'';}
+  function save(){
+    var a=$('ssfpNew').value,b=$('ssfpNew2').value;
+    if(!a){msg('Please choose a new password.');return;}
+    if(a!==b){msg('The two passwords do not match.');return;}
+    if(!window.SS||!SS.api){msg('Still loading. Please try again in a moment.');return;}
+    var btn=$('ssfpSave');btn.disabled=true;btn.textContent='Saving…';msg('');
+    SS.api('auth','POST',{action:'set-first-password',newPassword:a}).then(function(res){
+      try{localStorage.setItem('ss_auth_token',res.token);localStorage.setItem('ss_current_user',JSON.stringify(res.user));}catch(e){}
+      try{if(typeof updateAccountUI==='function')updateAccountUI();}catch(e){}
+      $('ssfpA').hidden=true;$('ssfpB').hidden=false;
+    }).catch(function(err){msg((err&&err.message)||'Could not save. Please try again.');})
+      .then(function(){btn.disabled=false;btn.textContent='Save my password';});
+  }
+  function check(){
+    var u=user();
+    if(!u||!u.mustChangePassword)return;
+    build();
+    if(!ov.classList.contains('on')){$('ssfpA').hidden=false;$('ssfpB').hidden=true;ov.classList.add('on');document.documentElement.style.overflow='hidden';setTimeout(function(){var i=$('ssfpNew');if(i)i.focus();},60);}
+  }
+  window.ssCheckFirstPassword=check;
+  /* run whenever the account display refreshes (after sign-in, on page load) */
+  var orig=window.updateAccountUI;
+  if(typeof orig==='function'){window.updateAccountUI=function(){var r=orig.apply(this,arguments);try{check();}catch(e){}return r;};}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check);else setTimeout(check,300);
+})();
+</script>
 <script id="manage-newsletter-script">
 (function(){
   'use strict';

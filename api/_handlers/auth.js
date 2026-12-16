@@ -257,9 +257,31 @@ module.exports = async function handler(req, res) {
     }
 
     users[idx].passwordHash = hashPassword(String(newPassword));
+    delete users[idx].mustChangePassword;
     users[idx].updatedAt = new Date().toISOString();
     await db.setCollection('users', users);
     return res.status(200).json({ ok: true });
+  }
+
+  /* First sign-in after the owner reset a password: the person must pick their own. They are already signed in with the
+     temporary one, so no current password is asked. The new one must differ from the temporary one. */
+  if (action === 'set-first-password') {
+    const caller = requireAuth(req, res);
+    if (!caller) return;
+    const newPassword = String(req.body.newPassword || '');
+    if (!newPassword) return res.status(400).json({ error: 'Please choose a new password.' });
+    const users = await db.getCollection('users');
+    const idx = users.findIndex(u => u.id === caller.id);
+    if (idx === -1) return res.status(404).json({ error: 'Account not found' });
+    if (!users[idx].mustChangePassword) return res.status(400).json({ error: 'Your password does not need changing right now.' });
+    const pwError = validatePassword(newPassword);
+    if (pwError) return res.status(400).json({ error: pwError });
+    if (verifyPassword(newPassword, users[idx].passwordHash)) return res.status(400).json({ error: 'Please choose a different password from the temporary one.' });
+    users[idx].passwordHash = hashPassword(newPassword);
+    delete users[idx].mustChangePassword;
+    users[idx].updatedAt = new Date().toISOString();
+    await db.setCollection('users', users);
+    return res.status(200).json({ ok: true, token: tokenFor(users[idx]), user: publicUser(users[idx]) });
   }
 
   /* Change the email on my account. Step 1: a 6-digit code goes to the NEW address, to prove it is theirs.
@@ -379,7 +401,7 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: WRONG });
     }
     if (!acct.resetExpires || Date.now() > acct.resetExpires) return res.status(400).json({ error: 'That reset code has expired. Please request a new one.' });
-    const u = await db.updateInCollection('users', acct.id, { passwordHash: hashPassword(String(newPassword)), resetCode: undefined, resetExpires: undefined, resetTries: undefined, inviteCode: undefined });
+    const u = await db.updateInCollection('users', acct.id, { passwordHash: hashPassword(String(newPassword)), resetCode: undefined, resetExpires: undefined, resetTries: undefined, inviteCode: undefined, mustChangePassword: undefined });
     if (!u) return res.status(404).json({ error: 'Account not found' });
     return res.status(200).json({ ok: true, token: tokenFor(u), user: publicUser(u) });
   }
@@ -585,6 +607,7 @@ module.exports = async function handler(req, res) {
     if (idx === -1) return res.status(404).json({ error: 'Account not found' });
 
     users[idx].passwordHash = hashPassword(String(newPassword));
+    users[idx].mustChangePassword = true;   /* they pick their own at first sign-in */
     users[idx].updatedAt = new Date().toISOString();
     await db.setCollection('users', users);
     return res.status(200).json({ ok: true });
