@@ -655,8 +655,17 @@ module.exports = async function handler(req, res) {
     const mail = String(req.body.email || '').trim().toLowerCase();
     if (!mail) return res.status(400).json({ error: 'Please type the account email.' });
     const users = await db.getCollection('users');
-    const idx = users.findIndex(u => String(u.email || '').toLowerCase() === mail);
-    if (idx === -1) return res.status(404).json({ error: 'No account uses that email.' });
+    let idx = users.findIndex(u => String(u.email || '').toLowerCase() === mail);
+    let created = false;
+    if (idx === -1) {
+      /* joined a trip as a traveller but never made a sign-in account: make a guest account on request (name from the form) */
+      const nm = String(req.body.createName || '').trim().slice(0, 100);
+      if (!nm) return res.status(404).json({ error: 'No account uses that email.', code: 'no-account' });
+      if (!EMAIL_RE.test(mail) || mail.length > 200) return res.status(400).json({ error: 'Please enter a valid email address.' });
+      users.push({ id: uid(), name: nm, email: mail, passwordHash: hashPassword(uid() + uid()), phone: '', style: 'Adventure', role: 'guest', createdAt: new Date().toISOString() });
+      idx = users.length - 1;
+      created = true;
+    }
     if (users[idx].id === admin.id) return res.status(400).json({ error: 'Please change your own password from your profile.' });
     if (users[idx].role === 'admin' && !req.body.confirmTeam) return res.status(400).json({ error: 'That is a team account. Please use "Set new password" instead.' });
     const crypto = require('crypto');
@@ -678,10 +687,11 @@ module.exports = async function handler(req, res) {
     if (!sent || sent.ok === false) {
       const again = await db.getCollection('users');
       const k = again.findIndex(u => u.id === users[idx].id);
-      if (k !== -1) { again[k].passwordHash = before.passwordHash; if (before.mustChangePassword) again[k].mustChangePassword = before.mustChangePassword; else delete again[k].mustChangePassword; if (before.firstEmailUntil) again[k].firstEmailUntil = before.firstEmailUntil; await db.setCollection('users', again); }
+      if (k !== -1 && created) { again.splice(k, 1); await db.setCollection('users', again); }
+      else if (k !== -1) { again[k].passwordHash = before.passwordHash; if (before.mustChangePassword) again[k].mustChangePassword = before.mustChangePassword; else delete again[k].mustChangePassword; if (before.firstEmailUntil) again[k].firstEmailUntil = before.firstEmailUntil; await db.setCollection('users', again); }
       return res.status(502).json({ error: 'We could not send the email, so nothing was changed. Please try again in a few minutes.' });
     }
-    return res.status(200).json({ ok: true, sentTo: users[idx].email });
+    return res.status(200).json({ ok: true, sentTo: users[idx].email, created });
   }
 
   if (action === 'admin-delete') {

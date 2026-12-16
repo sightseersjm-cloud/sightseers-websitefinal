@@ -51,5 +51,13 @@ let fails=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(x?'  '+x:''));
   mailOk=false;r=await call({action:'admin-send-temp-password',email:'me@personal.example'},owner);ok('if the email fails nothing changes',r.c===502);
   mailOk=true;r=await call({action:'signin',email:'me@personal.example',password:MINE});ok('their own password still works after a failed send',r.c===200&&!r.b.user.mustChangePassword);
   r=await call({action:'admin-send-temp-password',email:'nobody@example.com'},owner);ok('an unknown address is refused',r.c===404);
+  /* someone who joined a trip but has no account: the button can make one and email the password */
+  r=await call({action:'admin-send-temp-password',email:'traveller@example.com'},owner);ok('no account: asks for a name first',r.c===404&&r.b.code==='no-account');
+  lastMail=null;r=await call({action:'admin-send-temp-password',email:'Traveller@Example.com',createName:'Trav Eller'},owner);
+  const pw3=lastMail&&(lastMail.text.match(/\n([A-Za-z0-9]{4}-[A-Za-z0-9]{3}-[A-Za-z0-9]{3})\n/)||[])[1];
+  ok('it creates the account and emails the password',r.c===200&&r.b.created===true&&!!pw3&&lastMail.to[0]==='traveller@example.com');
+  r=await call({action:'signin',email:'traveller@example.com',password:pw3});ok('the new account signs in and is flagged',r.c===200&&r.b.user.mustChangePassword===true&&r.b.user.role==='guest');
+  mailOk=false;r=await call({action:'admin-send-temp-password',email:'ghost@example.com',createName:'Ghost'},owner);ok('a failed send leaves no account behind',r.c===502);
+  mailOk=true;r=await call({action:'signin',email:'ghost@example.com',password:'Whatever1Pass'});ok('so that address still has no account',r.c===401);
   console.log(fails?'\n'+fails+' FAILED':'\nALL PASSED');process.exit(fails?1:0);
 })();

@@ -52431,7 +52431,16 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
       if(!em2){rm2.textContent='Type the account email first.';rm2.className='mg-msg on err';return;}
       if(!confirm('Email a temporary password to '+em2+'? Their old password will stop working.'))return;
       t.disabled=true;rm2.textContent='Sending…';rm2.className='mg-msg on ok';
-      auth('admin-send-temp-password',{email:em2}).then(function(d){rm2.textContent='Sent to '+d.sentTo+'. They will be asked to choose their own password when they sign in.';rm2.className='mg-msg on ok';}).catch(function(err){rm2.textContent=err.message||'Could not send it.';rm2.className='mg-msg on err';}).then(function(){t.disabled=false;});return;}
+      var sendIt=function(extra){return auth('admin-send-temp-password',Object.assign({email:em2},extra||{})).then(function(d){rm2.textContent=(d.created?'Account created and ':'')+'Sent to '+d.sentTo+'. They will be asked to choose their own password when they sign in.';rm2.className='mg-msg on ok';});};
+      sendIt().catch(function(err){
+        if(err&&err.data&&err.data.code==='no-account'){
+          var guess=em2.split('@')[0].split(/[._-]+/).map(function(w){return w?w.charAt(0).toUpperCase()+w.slice(1):'';}).join(' ');
+          var nm=prompt('No account uses '+em2+' yet (they may have joined a trip without making one). Type their name to create an account and email them a temporary password:',guess);
+          if(nm&&nm.trim())return sendIt({createName:nm.trim()});
+          rm2.textContent='No account was created.';rm2.className='mg-msg on err';return;
+        }
+        rm2.textContent=err.message||'Could not send it.';rm2.className='mg-msg on err';
+      }).catch(function(err){rm2.textContent=err.message||'Could not send it.';rm2.className='mg-msg on err';}).then(function(){t.disabled=false;});return;}
     if(t.dataset.teamOff){auth('team-update',{id:t.dataset.teamOff,disabled:t.dataset.to==='1'}).then(loadTeam).catch(function(err){alert(err.message);});return;}
     if(t.dataset.teamRm){if(confirm('Remove this person from the team? They keep a normal account but lose all admin access.'))auth('team-remove',{id:t.dataset.teamRm}).then(loadTeam).catch(function(err){alert(err.message);});return;}
     if(t.dataset.teamEdit){openEdit(t.dataset.teamEdit);return;}
