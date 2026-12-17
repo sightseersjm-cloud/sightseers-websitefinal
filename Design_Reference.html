@@ -13919,6 +13919,26 @@ body.theme-night #p-summit-challenge{
 #p-summit-challenge .sc-ed-body li::before{content:'';position:absolute;left:0;top:.45em;width:8px;height:8px;border-radius:50%;background:var(--sc-green)}
 #p-summit-challenge .sc-ed-body .sc-btn{align-self:flex-start;margin-top:auto}
 @media (max-width:980px){#p-summit-challenge .sc-eds{grid-template-columns:1fr}}
+#p-summit-challenge .sc-teams{position:relative;overflow:hidden;text-align:center;color:#fff!important;padding:78px 0 84px;background:radial-gradient(120% 130% at 50% 0%,#0a4d73 0%,#062e4b 52%,#041f35 100%)}
+#p-summit-challenge .sc-teams::before{content:'';position:absolute;top:8%;left:-6%;width:46%;height:90%;background:radial-gradient(circle,rgba(112,194,87,.38),transparent 64%);filter:blur(26px);pointer-events:none}
+#p-summit-challenge .sc-teams::after{content:'';position:absolute;bottom:2%;right:-6%;width:46%;height:90%;background:radial-gradient(circle,rgba(239,135,49,.38),transparent 64%);filter:blur(26px);pointer-events:none}
+#p-summit-challenge .sc-teams .sc-wrap{position:relative;z-index:2}
+#p-summit-challenge .sc-teams .sc-eyebrow{justify-content:center;color:#8ed77e!important}
+#p-summit-challenge .sc-teams .sc-h2{color:#fff!important}
+#p-summit-challenge .sc-teams .sc-sub{color:rgba(255,255,255,.86)!important;margin:0 auto}
+#p-summit-challenge .sc-mark{display:block;width:min(420px,70%);height:auto;margin:0 auto 22px;filter:drop-shadow(0 10px 26px rgba(0,0,0,.45))}
+#p-summit-challenge .sc-duel{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;max-width:1000px;margin:34px auto 0}
+#p-summit-challenge .sc-team{display:flex;flex-direction:column;align-items:center}
+#p-summit-challenge .sc-team img{width:100%;max-width:400px;height:auto;display:block;animation:scFloat 6.5s ease-in-out infinite;will-change:transform}
+#p-summit-challenge .sc-team.g img{filter:drop-shadow(0 18px 30px rgba(112,194,87,.42));--r:-2.5deg}
+#p-summit-challenge .sc-team.o img{filter:drop-shadow(0 18px 30px rgba(239,135,49,.45));--r:2.5deg;animation-delay:-3.2s;animation-duration:7.4s}
+#p-summit-challenge .sc-team p{margin:12px 0 0;max-width:30ch;font-size:14.5px;line-height:1.65;color:rgba(255,255,255,.84)!important}
+#p-summit-challenge .sc-vs{width:58px;height:58px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);font-family:'Playfair Display',serif;font-weight:700;font-size:20px;color:#fff!important;animation:scPulse 3.4s ease-in-out infinite}
+#p-summit-challenge .sc-wild{margin:34px auto 0;max-width:62ch;font-size:15px;line-height:1.7;color:rgba(255,255,255,.86)!important}
+@keyframes scFloat{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-14px) rotate(calc(var(--r,0deg) * -1))}}
+@keyframes scPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.22)}50%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){#p-summit-challenge .sc-team img,#p-summit-challenge .sc-vs{animation:none}}
+@media (max-width:760px){#p-summit-challenge .sc-duel{grid-template-columns:1fr;gap:6px}#p-summit-challenge .sc-vs{margin:0 auto}#p-summit-challenge .sc-team img{max-width:320px}#p-summit-challenge .sc-teams{padding:58px 0 62px}}
 </style>
 <section class="sc-hero">
   <div class="sc-hero-in">
@@ -13941,6 +13961,7 @@ body.theme-night #p-summit-challenge{
 <nav class="sc-jump" aria-label="On this page">
   <button type="button" onclick="scGo('scHow')">How it works</button>
   <button type="button" onclick="scGo('scMix')">The formats</button>
+  <button type="button" onclick="scGo('scTeams')">The teams</button>
   <button type="button" onclick="scGo('scFlow')">A sample day</button>
   <button type="button" onclick="scGo('scFaq')">Questions</button>
 </nav>
@@ -13975,6 +13996,21 @@ body.theme-night #p-summit-challenge{
     </div>
     <p class="sc-all">Every Summit Challenge is shaped around your team. Your planner confirms the format, location and inclusions in one clear proposal, and branded team shirts and coach transport can be added.</p>
     <p style="margin:26px 0 0"><a href="#" class="sc-btn primary" onclick="return scPlan();">Request a proposal</a></p>
+  </div>
+</section>
+
+<section class="sc-teams" id="scTeams">
+  <div class="sc-wrap">
+    <img class="sc-mark" src="/assets/summit/summit-challenge-wordmark.webp" alt="The Summit Challenge" width="900" height="414" loading="lazy">
+    <div class="sc-eyebrow">The teams</div>
+    <h2 class="sc-h2">Two teams. One trophy.</h2>
+    <p class="sc-sub">Colleagues are drawn into two rival teams, so people work with someone new and the whole company mixes. Every point counts until the final round.</p>
+    <div class="sc-duel">
+      <div class="sc-team g"><img src="/assets/summit/green-giants.webp" alt="Green Giants team logo" width="720" height="438" loading="lazy"><p>Steady, strategic and strong together.</p></div>
+      <div class="sc-vs" aria-hidden="true">VS</div>
+      <div class="sc-team o"><img src="/assets/summit/orange-blaze.webp" alt="Orange Blaze team logo" width="720" height="444" loading="lazy"><p>Fast, fiery and hungry for the comeback.</p></div>
+    </div>
+    <p class="sc-wild">When the teams are uneven, the last person to join the draw becomes the Wild Card.</p>
   </div>
 </section>
 
