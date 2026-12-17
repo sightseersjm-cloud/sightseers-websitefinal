@@ -13939,6 +13939,26 @@ body.theme-night #p-summit-challenge{
 @keyframes scPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.22)}50%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
 @media (prefers-reduced-motion:reduce){#p-summit-challenge .sc-team img,#p-summit-challenge .sc-vs{animation:none}}
 @media (max-width:760px){#p-summit-challenge .sc-duel{grid-template-columns:1fr;gap:6px}#p-summit-challenge .sc-vs{margin:0 auto}#p-summit-challenge .sc-team img{max-width:320px}#p-summit-challenge .sc-teams{padding:58px 0 62px}}
+#p-summit-challenge .sc-spin{position:relative;max-width:760px;margin:58px auto 0;padding-top:46px;border-top:1px solid rgba(255,255,255,.16)}
+#p-summit-challenge .sc-spin h3{font-family:'Playfair Display',serif;font-size:clamp(24px,3.4vw,32px);margin:0 0 10px;color:#fff!important}
+#p-summit-challenge .sc-spin>p{margin:0 auto;max-width:56ch;font-size:15px;line-height:1.7;color:rgba(255,255,255,.86)!important}
+#p-summit-challenge .sc-wheelbox{position:relative;width:min(320px,78vw);aspect-ratio:1;margin:40px auto 0}
+#p-summit-challenge .sc-rim{position:absolute;inset:-12px;border-radius:50%;background:conic-gradient(from 20deg,#f6f9fc,#c9d6e2,#ffffff,#9fb3c6,#f2f6fa,#c4d2df,#ffffff,#a9bccd,#f6f9fc);box-shadow:0 26px 50px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.9),inset 0 -3px 6px rgba(6,58,99,.25)}
+#p-summit-challenge .sc-wheel{position:relative;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),0 0 0 2px rgba(6,58,99,.25);transition:transform 4.2s cubic-bezier(.12,.7,.16,1)}
+#p-summit-challenge .sc-wheel svg{width:100%;height:100%;display:block}
+#p-summit-challenge .sc-gloss{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(120% 80% at 30% 12%,rgba(255,255,255,.62) 0,rgba(255,255,255,.22) 28%,rgba(255,255,255,0) 46%),radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 58%,rgba(6,30,52,.28) 100%)}
+#p-summit-challenge .sc-pin{position:absolute;top:-26px;left:50%;transform:translateX(-50%);width:34px;height:44px;z-index:3;background:linear-gradient(160deg,#ffb46b,#ef8731 45%,#b9560f);clip-path:polygon(50% 100%,0 28%,12% 6%,50% 0,88% 6%,100% 28%);filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+#p-summit-challenge .sc-hub{position:absolute;inset:37%;border-radius:50%;z-index:2;background:radial-gradient(circle at 35% 28%,#2b78ad 0,#0b4a7a 45%,#042a49 100%);border:4px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 -6px 12px rgba(0,0,0,.35);display:grid;place-items:center;font:800 12px 'Raleway',sans-serif;letter-spacing:2.5px;color:#fff!important}
+#p-summit-challenge .sc-res{display:block!important;margin:34px 0 0;text-align:center;width:100%;min-height:36px;font-family:'Playfair Display',serif;font-weight:700;font-size:clamp(22px,3.2vw,30px);color:#fff!important;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
+#p-summit-challenge .sc-res.on{opacity:1;transform:none}
+#p-summit-challenge .sc-res.g{color:#8ed77e!important}
+#p-summit-challenge .sc-res.o{color:#ffb46b!important}
+#p-summit-challenge .sc-res.wc{color:#f4cf6a!important}
+#p-summit-challenge .sc-spin .sc-btn{margin-top:18px}
+#p-summit-challenge .sc-spin small{display:block;margin-top:14px;font-size:12px;letter-spacing:.4px;color:rgba(255,255,255,.6)!important}
+#p-summit-challenge .sc-conf{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:5}
+#p-summit-challenge .sc-conf i{position:absolute;top:44%;left:50%;width:9px;height:14px;opacity:0;will-change:transform,opacity}
+@media (prefers-reduced-motion:reduce){#p-summit-challenge .sc-wheel{transition:none}}
 </style>
 <section class="sc-hero">
   <div class="sc-hero-in">
@@ -14010,7 +14030,15 @@ body.theme-night #p-summit-challenge{
       <div class="sc-vs" aria-hidden="true">VS</div>
       <div class="sc-team o"><img src="/assets/summit/orange-blaze.webp" alt="Orange Blaze team logo" width="720" height="444" loading="lazy"><p>Fast, fiery and hungry for the comeback.</p></div>
     </div>
-    <p class="sc-wild">When the teams are uneven, the last person to join the draw becomes the Wild Card.</p>
+    <div class="sc-spin" id="scSpin">
+      <h3>Spin the wheel</h3>
+      <p>Every team member signs in on the Sight Seers website and spins. The wheel places them on the Green Giants or the Orange Blaze, and the last person to spin becomes the Wild Card.</p>
+      <div class="sc-wheelbox"><div class="sc-rim"></div><div class="sc-pin"></div><div class="sc-wheel" id="scWheel"></div><div class="sc-gloss"></div><div class="sc-hub"><span>SPIN</span></div></div>
+      <div class="sc-res" id="scRes" aria-live="polite">&nbsp;</div>
+      <button type="button" class="sc-btn primary" id="scSpinBtn">Spin the wheel</button>
+      <small>An example spin. Your team spins on the day.</small>
+      <div class="sc-conf" id="scConf" aria-hidden="true"></div>
+    </div>
   </div>
 </section>
 
@@ -14071,6 +14099,64 @@ body.theme-night #p-summit-challenge{
     return false;
   };
 })();
+
+  /* An example of the team spin, with confetti when it lands. It spins once when it scrolls into view and again on request. */
+  (function(){
+    var SEGS=['g','o','g','o','g','o','g','o','wc'],COL={g:'#4fae3f',o:'#ef8731',wc:'#e9b23a'};
+    var NAME={g:'You\u2019re on the Green Giants!',o:'You\u2019re on the Orange Blaze!',wc:'You\u2019re the Wild Card!'};
+    var CONF={g:['#4fae3f','#8ed77e','#ffffff','#e9b23a'],o:['#ef8731','#ffb46b','#ffffff','#e9b23a'],wc:['#e9b23a','#f4cf6a','#ffffff','#4fae3f','#ef8731']};
+    var rot=0,busy=false,drawn=false,auto=false;
+    function el(id){return document.getElementById(id);}
+    function draw(){
+      if(drawn)return;var w=el('scWheel');if(!w)return;drawn=true;
+      var n=SEGS.length,R=100,p='';
+      SEGS.forEach(function(t,i){
+        var a0=(i/n)*2*Math.PI-Math.PI/2,a1=((i+1)/n)*2*Math.PI-Math.PI/2;
+        var x0=R+R*Math.cos(a0),y0=R+R*Math.sin(a0),x1=R+R*Math.cos(a1),y1=R+R*Math.sin(a1);
+        p+='<path d="M'+R+','+R+' L'+x0.toFixed(2)+','+y0.toFixed(2)+' A'+R+','+R+' 0 0 1 '+x1.toFixed(2)+','+y1.toFixed(2)+' Z" fill="'+COL[t]+'" stroke="#fff" stroke-width="1.2"/>';
+        var am=(a0+a1)/2,tx=R+R*.68*Math.cos(am),ty=R+R*.68*Math.sin(am),deg=am*180/Math.PI+90;
+        var L=t==='wc'?['\u2605 WILD','CARD']:t==='g'?['GREEN','GIANTS']:['ORANGE','BLAZE'];
+        p+='<text transform="rotate('+deg.toFixed(1)+' '+tx.toFixed(2)+' '+ty.toFixed(2)+')" text-anchor="middle" font-family="Raleway,sans-serif" font-weight="800" font-size="6.6" letter-spacing=".5" fill="'+(t==='wc'?'#063a63':'#fff')+'"><tspan x="'+tx.toFixed(2)+'" y="'+(ty-1.6).toFixed(2)+'">'+L[0]+'</tspan><tspan x="'+tx.toFixed(2)+'" y="'+(ty+6.2).toFixed(2)+'">'+L[1]+'</tspan></text>';
+      });
+      w.innerHTML='<svg viewBox="0 0 200 200" aria-hidden="true">'+p+'</svg>';
+    }
+    function burst(team){
+      var host=el('scConf'),box=el('scSpin');if(!host||!box)return;
+      var wb=box.querySelector('.sc-wheelbox').getBoundingClientRect(),bx=box.getBoundingClientRect();
+      var ox=wb.left-bx.left+wb.width/2,oy=wb.top-bx.top+wb.height/2,cols=CONF[team];
+      for(var k=0;k<90;k++){
+        var c=document.createElement('i');c.style.left=ox+'px';c.style.top=oy+'px';
+        c.style.background=cols[k%cols.length];c.style.borderRadius=(k%3===0?'50%':'1px');
+        host.appendChild(c);
+        var ang=Math.random()*Math.PI*2,dist=120+Math.random()*260,dx=Math.cos(ang)*dist,dy=Math.sin(ang)*dist-80,fall=260+Math.random()*220;
+        c.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:'translate('+dx.toFixed(0)+'px,'+dy.toFixed(0)+'px) rotate('+(Math.random()*540|0)+'deg)',opacity:1,offset:.45},{transform:'translate('+(dx*1.15).toFixed(0)+'px,'+(dy+fall).toFixed(0)+'px) rotate('+(Math.random()*900|0)+'deg)',opacity:0}],{duration:1900+Math.random()*900,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+      }
+      setTimeout(function(){host.innerHTML='';},3200);
+    }
+    function spin(){
+      if(busy)return;draw();busy=true;
+      var res=el('scRes'),btn=el('scSpinBtn');res.classList.remove('on','g','o','wc');if(btn)btn.disabled=true;
+      var i=Math.floor(Math.random()*SEGS.length),team=SEGS[i],seg=360/SEGS.length,centre=i*seg+seg/2,jitter=(Math.random()-.5)*seg*.6;
+      rot=rot-(rot%360)+360*6+(360-centre-jitter);
+      el('scWheel').style.transform='rotate('+rot+'deg)';
+      var still=false;try{still=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+      setTimeout(function(){
+        res.textContent=NAME[team];res.classList.add('on',team);
+        if(!still)burst(team);
+        busy=false;if(btn){btn.disabled=false;btn.textContent='Spin again';}
+      },still?60:4300);
+    }
+    window.scSpinDemo=spin;
+    document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#scSpinBtn');if(b)spin();});
+    /* draw the wheel now; the first spin starts when it is on screen */
+    draw();
+    try{
+      var io=new IntersectionObserver(function(es){es.forEach(function(en){
+        if(en.isIntersecting&&!auto&&en.target.offsetParent){auto=true;setTimeout(spin,500);io.disconnect();}
+      });},{threshold:.6});
+      var t=el('scSpin');if(t)io.observe(t);
+    }catch(e){}
+  })();
 </script>
 </div>
 
