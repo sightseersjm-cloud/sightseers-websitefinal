@@ -14133,7 +14133,7 @@ body.theme-night #p-summit-challenge{
     var d=rqValues();
     if(d.website)return;
     var lines=['Summit Challenge proposal request','',
-      'Company: '+d.company,'Team size: '+d.teamSize,'Preferred format: '+d.format,
+      'Main contact: '+d.fullName+(d.jobTitle?', '+d.jobTitle:''),'Company: '+d.company,'Team size: '+d.teamSize,'Preferred format: '+d.format,
       'Preferred dates: '+(d.dates||'Not given'),'Budget per person: '+(d.budget||'Not sure yet, advise me'),
       'Add-ons: '+(d.addons.length?d.addons.join(', '):'None selected'),
       'Business meeting: '+(d.meeting||'Not answered'),'','What the day should achieve and the meeting should cover:',d.goals||'Not given'];
@@ -48974,11 +48974,14 @@ body.theme-night #p-account .ac-rules span.ok{color:#9be8a8;background:rgba(111,
 
       <p class="tla-legend">About you</p>
       <div class="tla-row">
-        <label class="tla-field"><span class="tla-label">Full name</span><input class="tla-input" type="text" name="fullName" data-label="Full name" data-req autocomplete="name" placeholder="First and last name"><span class="tla-err"></span></label>
+        <label class="tla-field"><span class="tla-label">Main contact <i>(we send the proposal to you)</i></span><input class="tla-input" type="text" name="fullName" data-label="Main contact name" data-req autocomplete="name" placeholder="First and last name"><span class="tla-err"></span></label>
         <label class="tla-field"><span class="tla-label">Work email</span><input class="tla-input" type="email" name="email" data-label="Email" data-req data-email autocomplete="email" placeholder="you@company.com"><span class="tla-err"></span></label>
       </div>
       <div class="tla-row">
         <label class="tla-field"><span class="tla-label">Company or organization</span><input class="tla-input" type="text" name="company" data-label="Company or organization" data-req autocomplete="organization" placeholder="Company name"><span class="tla-err"></span></label>
+        <label class="tla-field"><span class="tla-label">Job title <i>(optional)</i></span><input class="tla-input" type="text" name="jobTitle" data-label="Job title" autocomplete="organization-title" placeholder="For example, HR Manager"><span class="tla-err"></span></label>
+      </div>
+      <div class="tla-row">
         <label class="tla-field"><span class="tla-label">Phone or WhatsApp <i>(optional)</i></span><input class="tla-input" type="tel" name="phone" data-label="Phone or WhatsApp" autocomplete="tel" placeholder="+1 305 000 0000"><span class="tla-err"></span></label>
       </div>
 
