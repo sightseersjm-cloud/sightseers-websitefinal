@@ -11069,35 +11069,118 @@ fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},
 <div class="page" id="p-yacht-charters">
   <section class="yacht-luxe-sec">
     <div class="yacht-luxe-wrap">
-      <div class="yacht-luxe-hero reveal">
-        <div class="yacht-luxe-copy">
-          <span class="yacht-luxe-kicker">Sight Seers Yacht Charters</span>
-          <h1 class="yacht-luxe-title">Yacht Charters</h1>
-          <p class="yacht-luxe-sub">Private sea days, celebration sailings and elevated charter experiences curated for couples, groups and premium guests who want a smoother luxury island escape.</p>
-          <div class="yacht-luxe-actions">
-            <a href="#" onclick="openLinkedStartPlanning();" class="btn-primary">Book Your Charter</a>
-            <a href="https://calendly.com/sightseersjm/30min" target="_blank" rel="noopener noreferrer" class="btn-secondary">Book a Discovery Call</a>
+      <style>
+        #p-yacht-charters .yc-kicker{display:inline-block;font:800 11px 'Raleway',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#ef8731}
+        #p-yacht-charters .yc-hero{position:relative;overflow:hidden;background:#063a63;margin-bottom:0}
+        #p-yacht-charters .yc-hero img{display:block;width:100%;height:clamp(440px,56vw,620px);object-fit:cover;object-position:50% 68%}
+        #p-yacht-charters .yc-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,26,45,.88) 0%,rgba(4,26,45,.35) 48%,rgba(4,26,45,.12) 100%)}
+        #p-yacht-charters .yc-hero-in{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 clamp(20px,4vw,48px) clamp(28px,4vw,48px);color:#fff}
+        #p-yacht-charters .yc-hero .yc-kicker{color:#fff;text-shadow:0 1px 8px rgba(4,26,45,.6)}
+        #p-yacht-charters .yc-hero .yc-kicker::before{content:'';display:inline-block;width:26px;height:3px;margin-right:10px;vertical-align:middle;background:#ef8731}
+        #p-yacht-charters .yc-hero h1{margin:10px 0 12px;font-family:'Playfair Display',serif;font-weight:700;font-size:clamp(34px,5.4vw,60px);line-height:1.04;color:#fff}
+        #p-yacht-charters .yc-hero p{margin:0 0 22px;max-width:56ch;font-size:clamp(15px,1.5vw,17.5px);line-height:1.6;color:rgba(255,255,255,.92)}
+        #p-yacht-charters .yc-btns{display:flex;flex-wrap:wrap;gap:12px}
+        #p-yacht-charters .yc-btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 28px;border:1.5px solid transparent;border-radius:0;font:800 12.5px 'Raleway',sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s,color .2s}
+        #p-yacht-charters .yc-btn.primary{background:#ef8731;color:#fff;box-shadow:0 10px 24px rgba(239,135,49,.35)}
+        #p-yacht-charters .yc-btn.primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(239,135,49,.45)}
+        #p-yacht-charters .yc-btn.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+        #p-yacht-charters .yc-btn.ghost:hover{background:#fff;color:#063a63}
+        #p-yacht-charters .yc-btn.navy{background:#063a63;color:#fff}
+        #p-yacht-charters .yc-btn.navy:hover{background:#0a4d73;transform:translateY(-2px)}
+        #p-yacht-charters .yc-facts{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid rgba(6,58,99,.12);border-top:0;margin-bottom:56px}
+        #p-yacht-charters .yc-facts div{padding:20px 22px;border-left:1px solid rgba(6,58,99,.1)}
+        #p-yacht-charters .yc-facts div:first-child{border-left:0}
+        #p-yacht-charters .yc-facts b{display:block;font-family:'Playfair Display',serif;font-size:clamp(20px,2.4vw,28px);color:#063a63;line-height:1.1}
+        #p-yacht-charters .yc-facts span{display:block;margin-top:4px;font-size:12.5px;color:#5c6f82}
+        #p-yacht-charters .yc-sec-head{max-width:720px;margin:0 auto 28px;text-align:center}
+        #p-yacht-charters .yc-sec-head h2{margin:8px 0 10px;font-family:'Playfair Display',serif;font-size:clamp(26px,3.4vw,38px);line-height:1.12;color:#063a63}
+        #p-yacht-charters .yc-sec-head p{margin:0;font-size:15.5px;line-height:1.65;color:#5c6f82}
+        #p-yacht-charters .yc-fleet{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px}
+        #p-yacht-charters .yc-yacht{background:#fff;border:1px solid rgba(6,58,99,.12);box-shadow:0 18px 40px rgba(6,58,99,.07);display:flex;flex-direction:column}
+        #p-yacht-charters .yc-yacht-img{position:relative;height:250px;overflow:hidden;background:#063a63}
+        #p-yacht-charters .yc-yacht-img img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+        #p-yacht-charters .yc-yacht:hover .yc-yacht-img img{transform:scale(1.04)}
+        #p-yacht-charters .yc-yacht-body{padding:24px 26px 26px;display:flex;flex-direction:column;flex:1}
+        #p-yacht-charters .yc-yacht h3{margin:0;font-family:'Playfair Display',serif;font-size:28px;color:#063a63;letter-spacing:.02em}
+        #p-yacht-charters .yc-yacht .yc-sub{margin:4px 0 16px;font-size:13px;color:#5c6f82}
+        #p-yacht-charters .yc-spec{margin:0 0 18px;padding:0;list-style:none;border-top:1px solid rgba(6,58,99,.1)}
+        #p-yacht-charters .yc-spec li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid rgba(6,58,99,.1);font-size:14px;color:#12293d}
+        #p-yacht-charters .yc-spec li span:first-child{color:#5c6f82;white-space:nowrap;flex:0 0 auto}
+        #p-yacht-charters .yc-spec li b{text-align:right;color:#063a63}
+        #p-yacht-charters .yc-price{margin:auto 0 14px;font:800 13px 'Raleway',sans-serif;letter-spacing:.06em;color:#12293d}
+        #p-yacht-charters .yc-price strong{display:block;font-family:'Playfair Display',serif;font-size:30px;letter-spacing:0;color:#ef8731}
+        #p-yacht-charters .yc-price em{font-style:normal;font-weight:600;color:#5c6f82;font-size:12.5px}
+        #p-yacht-charters .yc-yacht .yc-btns .yc-btn{padding:13px 22px}
+        #p-yacht-charters .yc-more-head{grid-column:1/-1;text-align:center;margin:36px 0 6px}
+        #p-yacht-charters .yc-more-head h2{margin:8px 0 8px;font-family:'Playfair Display',serif;font-size:clamp(24px,3vw,34px);color:#063a63}
+        #p-yacht-charters .yc-more-head p{margin:0;color:#5c6f82;font-size:15px}
+        @media(max-width:820px){
+          #p-yacht-charters .yc-facts{grid-template-columns:1fr 1fr}
+          #p-yacht-charters .yc-facts div:nth-child(3){border-left:0}
+          #p-yacht-charters .yc-facts div:nth-child(n+3){border-top:1px solid rgba(6,58,99,.1)}
+          #p-yacht-charters .yc-fleet{grid-template-columns:1fr}
+          #p-yacht-charters .yc-hero img{object-position:40% 68%}
+        }
+        @media(prefers-reduced-motion:reduce){#p-yacht-charters .yc-yacht-img img,#p-yacht-charters .yc-btn{transition:none}}
+      </style>
+
+      <section class="yc-hero reveal">
+        <img src="/assets/yachts/axseas-at-sea.jpg" alt="The AXSEAS private yacht at sea off Ocho Rios, Jamaica" width="1600" height="1067">
+        <div class="yc-hero-in">
+          <span class="yc-kicker">Sight Seers yacht charters &middot; Ocho Rios, Jamaica</span>
+          <h1>Private yacht days in Ocho Rios</h1>
+          <p>Two private yachts, a three hour minimum and open water for your whole group. Swim stops, sunshine and a day your group will talk about long after.</p>
+          <div class="yc-btns">
+            <button type="button" class="yc-btn primary" onclick="openYachtBooking('Yacht charter','Yacht Charter','I would like to check a date for a yacht charter.')">Check my date</button>
+            <button type="button" class="yc-btn ghost" onclick="ycGo('ycFleet')">Compare the yachts</button>
           </div>
         </div>
-        <div class="yacht-luxe-summary">
-          <div class="yacht-luxe-summary-card">
-            <strong>Private Sea Days</strong>
-            <span>For couples, romantic moments, proposals and premium private sailings.</span>
-          </div>
-          <div class="yacht-luxe-summary-card">
-            <strong>Group Celebrations</strong>
-            <span>Built for birthdays, friends, family outings and elevated group energy on the water.</span>
-          </div>
-          <div class="yacht-luxe-summary-card">
-            <strong>Luxury Hosting</strong>
-            <span>Polished experiences for premium guests with custom extras and smoother coordination.</span>
-          </div>
-        </div>
+      </section>
+      <div class="yc-facts reveal">
+        <div><b>2</b><span>Private yachts</span></div>
+        <div><b>Up to 25</b><span>Guests on board</span></div>
+        <div><b>3 hours</b><span>Minimum charter</span></div>
+        <div><b>US$1,200</b><span>Starting price</span></div>
       </div>
 
-      <figure class="yacht-fleet-band reveal">
+      <div class="yc-sec-head reveal" id="ycFleet">
+        <span class="yc-kicker">The fleet</span>
+        <h2>Meet AXSEAS and AQUARIUS</h2>
+        <p>Both yachts are based in Ocho Rios and operated by Tight Lines Charters Limited. Pick the size that suits your group.</p>
+      </div>
+      <div class="yc-fleet reveal">
+        <article class="yc-yacht">
+          <div class="yc-yacht-img"><img src="/assets/yachts/axseas-aft-deck.jpg" alt="The open aft deck of the AXSEAS yacht" loading="lazy"></div>
+          <div class="yc-yacht-body">
+            <h3>AXSEAS</h3><p class="yc-sub">45 ft private yacht &middot; Ocho Rios, Jamaica</p>
+            <ul class="yc-spec">
+              <li><span>Guests</span><b>Up to 15</b></li>
+              <li><span>Minimum charter</span><b>3 hours</b></li>
+              <li><span>On board</span><b>Covered flybridge, open aft deck, salon and galley, cabins</b></li>
+              <li><span>Best for</span><b>Friends, families and smaller groups</b></li>
+            </ul>
+            <div class="yc-price"><em>Starting at</em><strong>US$1,200</strong><em>Subject to availability</em></div>
+            <div class="yc-btns"><button type="button" class="yc-btn primary" onclick="openYachtBooking('AXSEAS','Yacht Charter','Interested in the AXSEAS package.')">Book AXSEAS</button><button type="button" class="yc-btn navy" onclick="ycGo('AXSEAS')">See photos</button></div>
+          </div>
+        </article>
+        <article class="yc-yacht">
+          <div class="yc-yacht-img"><img src="/assets/yachts/aquarius-bow.jpg" alt="Guests on the bow of the AQUARIUS yacht" loading="lazy" style="object-position:50% 40%"></div>
+          <div class="yc-yacht-body">
+            <h3>AQUARIUS</h3><p class="yc-sub">50 ft private yacht &middot; Ocho Rios, Jamaica</p>
+            <ul class="yc-spec">
+              <li><span>Guests</span><b>Up to 20 included, up to 25 with extras</b></li>
+              <li><span>Minimum charter</span><b>3 hours</b></li>
+              <li><span>On board</span><b>Covered flybridge, salon with TV, cabins</b></li>
+              <li><span>Best for</span><b>Larger groups and celebrations</b></li>
+            </ul>
+            <div class="yc-price"><em>Starting at</em><strong>US$1,400</strong><em>US$70 per additional guest from 21 to 25</em></div>
+            <div class="yc-btns"><button type="button" class="yc-btn primary" onclick="openYachtBooking('AQUARIUS','Yacht Charter','Interested in the AQUARIUS package.')">Book AQUARIUS</button><button type="button" class="yc-btn navy" onclick="ycGo('AQUARIUS')">See photos</button></div>
+          </div>
+        </article>
+      </div>
+      <figure class="yacht-fleet-band reveal" style="margin-top:22px">
         <img src="/assets/yachts/fleet-dock.jpg" alt="The AXSEAS and AQUARIUS charter yachts side by side at the dock in Ocho Rios, Jamaica" loading="lazy" width="1600" height="1200">
-        <figcaption><strong>Two yachts, one dock in Ocho Rios</strong><span>AXSEAS and AQUARIUS, ready for your group. Choose a yacht below and request your date.</span></figcaption>
+        <figcaption><strong>Two yachts, one dock in Ocho Rios</strong><span>AXSEAS and AQUARIUS, ready for your group. Scroll down for every photo and to request your date.</span></figcaption>
       </figure>
       <style>
         #p-yacht-charters .yacht-fleet-band{position:relative;margin:0 0 28px;overflow:hidden;border-radius:0;background:#063a63}
@@ -11107,14 +11190,22 @@ fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},
         #p-yacht-charters .yacht-fleet-band figcaption span{font-size:13.5px;line-height:1.5;opacity:.92;max-width:60ch}
       </style>
 
-      <div class="yacht-luxe-filters reveal">
-        <button class="yacht-luxe-chip active" data-yacht-filter="all">All Charters</button>
-        <button class="yacht-luxe-chip" data-yacht-filter="private">Private Charter</button>
-        <button class="yacht-luxe-chip" data-yacht-filter="group">Group Charter</button>
-        <button class="yacht-luxe-chip" data-yacht-filter="luxury">Luxury Charter</button>
+      <div class="yc-sec-head reveal" id="ycPhotos">
+        <span class="yc-kicker">Every photo</span>
+        <h2>Walk through each yacht</h2>
+        <p>Slide through the galleries, then request your date.</p>
       </div>
 
       <div class="yacht-luxe-grid reveal" id="yachtGrid">
+        <article class="yacht-luxe-card" data-yacht-category="group"><div class="yacht-luxe-media"><img src="/assets/yachts/axseas-at-sea.jpg" style="object-position:50% 72%" alt="AXSEAS yacht charter in Ocho Rios, Jamaica"><span class="yacht-luxe-badge">Group Charter</span><div class="yacht-luxe-overlay"><strong>AXSEAS</strong><span>45 ft Yacht • Ocho Rios, Jamaica</span></div></div><div class="yacht-luxe-body"><div class="yacht-luxe-pills"><span>45 ft Yacht</span><span>3 Hour Minimum</span><span>Up to 15 Guests</span></div><p>A 45 ft private yacht in Ocho Rios, with a covered flybridge, an open aft deck, an indoor salon and galley, and cabins on board. Slide through the photos to see her.</p><div class="ax-sl ax-sl-inline" data-ax-title="AXSEAS Gallery" data-ax-images="/assets/yachts/axseas-aft-deck.jpg|/assets/yachts/axseas-flybridge.jpg|/assets/yachts/axseas-salon.jpg|/assets/yachts/axseas-galley.jpg|/assets/yachts/axseas-master-cabin.jpg|/assets/yachts/axseas-bridge.jpg|/assets/yachts/axseas-bunk-cabin.jpg|/assets/yachts/axseas-at-sea.jpg"><div class="ax-sl-stage"><img src="/assets/yachts/axseas-aft-deck.jpg" alt="AXSEAS Gallery" loading="lazy"></div></div><div class="yacht-luxe-split"><div class="yacht-luxe-split-l"><ul class="yacht-luxe-list"><li><span>45 ft private yacht</span></li><li><span>3 hour minimum charter</span></li><li><span>Up to 15 persons</span></li><li><span>Based in Ocho Rios, Jamaica</span></li><li><span>Operated by Tight Lines Charters Limited</span></li></ul></div><div class="yacht-luxe-split-r"><div class="yacht-luxe-price">Starting at $1,200 USD</div><div class="yacht-luxe-avail">Subject to availability</div><div class="yacht-luxe-btns"><button class="btn-primary" type="button" onclick="openYachtBooking('AXSEAS','Yacht Charter','Interested in the AXSEAS package.')">Book Charter</button></div></div></div></div></article>
+        <article class="yacht-luxe-card" data-yacht-category="group"><div class="yacht-luxe-media"><img src="/assets/yachts/aquarius-bow.jpg" style="object-position:50% 40%" alt="AQUARIUS yacht charter, guests on the bow in Ocho Rios, Jamaica"><span class="yacht-luxe-badge">Group Charter</span><div class="yacht-luxe-overlay"><strong>AQUARIUS</strong><span>50 ft Yacht • Ocho Rios, Jamaica</span></div></div><div class="yacht-luxe-body"><div class="yacht-luxe-pills"><span>50 ft Yacht</span><span>3 Hour Minimum</span><span>Up to 20 Guests</span></div><p>A spacious 50 ft private yacht in Ocho Rios, with a covered flybridge, a comfortable indoor salon with a TV, and cabins on board. Slide through the photos to see her.</p><div class="ax-sl ax-sl-inline" data-ax-title="AQUARIUS Gallery" data-ax-images="/assets/yachts/aquarius-marina.jpg|/assets/yachts/aquarius-swim.jpg|/assets/yachts/aquarius-bridge.jpg|/assets/yachts/aquarius-bow.jpg|/assets/yachts/aquarius-salon.jpg|/assets/yachts/aquarius-flag.jpg|/assets/yachts/aquarius-lounge.jpg|/assets/yachts/aquarius-birthday.jpg|/assets/yachts/aquarius-cabin.jpg|/assets/yachts/aquarius-flybridge.jpg|/assets/yachts/aquarius-master-cabin.jpg|/assets/yachts/aquarius-sign.jpg|/assets/yachts/aquarius-selfie.jpg|/assets/yachts/aquarius-jetskis.jpg|/assets/yachts/aquarius-tender.jpg|/assets/yachts/aquarius-at-sea.jpg"><div class="ax-sl-stage"><img src="/assets/yachts/aquarius-marina.jpg" alt="AQUARIUS Gallery" loading="lazy"></div></div><div class="yacht-luxe-split"><div class="yacht-luxe-split-l"><ul class="yacht-luxe-list"><li><span>50 ft private yacht</span></li><li><span>3 hour minimum charter</span></li><li><span>Up to 20 persons included</span></li><li><span>Up to 25 persons: $70 USD per additional guest</span></li><li><span>Based in Ocho Rios, Jamaica</span></li><li><span>Operated by Tight Lines Charters Limited</span></li></ul></div><div class="yacht-luxe-split-r"><div class="yacht-luxe-price">Starting at $1,400 USD</div><div class="yacht-luxe-avail">Subject to availability</div><div class="yacht-luxe-btns"><button class="btn-primary" type="button" onclick="openYachtBooking('AQUARIUS','Yacht Charter','Interested in the AQUARIUS package.')">Book Charter</button></div></div></div></div></article>
+
+        <div class="yc-more-head">
+          <span class="yc-kicker">More ways to charter</span>
+          <h2>Charter styles for every occasion</h2>
+          <p>Tell us the occasion and we will recommend the right yacht and the right extras.</p>
+        </div>
+
         <article class="yacht-luxe-card" data-yacht-category="private">
           <div class="yacht-luxe-media">
             <img src="/assets/yachts/sunset-cruise.jpg" alt="Sunset Private Charter">
@@ -11254,10 +11345,83 @@ fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},
           </div>
         </article>
 
-        <article class="yacht-luxe-card" data-yacht-category="group"><div class="yacht-luxe-media"><img src="/assets/yachts/axseas-at-sea.jpg" style="object-position:50% 72%" alt="AXSEAS yacht charter in Ocho Rios, Jamaica"><span class="yacht-luxe-badge">Group Charter</span><div class="yacht-luxe-overlay"><strong>AXSEAS</strong><span>45 ft Yacht • Ocho Rios, Jamaica</span></div></div><div class="yacht-luxe-body"><div class="yacht-luxe-pills"><span>45 ft Yacht</span><span>3 Hour Minimum</span><span>Up to 15 Guests</span></div><p>A 45 ft private yacht in Ocho Rios, with a covered flybridge, an open aft deck, an indoor salon and galley, and cabins on board. Slide through the photos to see her.</p><div class="ax-sl ax-sl-inline" data-ax-title="AXSEAS Gallery" data-ax-images="/assets/yachts/axseas-aft-deck.jpg|/assets/yachts/axseas-flybridge.jpg|/assets/yachts/axseas-salon.jpg|/assets/yachts/axseas-galley.jpg|/assets/yachts/axseas-master-cabin.jpg|/assets/yachts/axseas-bridge.jpg|/assets/yachts/axseas-bunk-cabin.jpg|/assets/yachts/axseas-at-sea.jpg"><div class="ax-sl-stage"><img src="/assets/yachts/axseas-aft-deck.jpg" alt="AXSEAS Gallery" loading="lazy"></div></div><div class="yacht-luxe-split"><div class="yacht-luxe-split-l"><ul class="yacht-luxe-list"><li><span>45 ft private yacht</span></li><li><span>3 hour minimum charter</span></li><li><span>Up to 15 persons</span></li><li><span>Based in Ocho Rios, Jamaica</span></li><li><span>Operated by Tight Lines Charters Limited</span></li></ul></div><div class="yacht-luxe-split-r"><div class="yacht-luxe-price">Starting at $1,200 USD</div><div class="yacht-luxe-avail">Subject to availability</div><div class="yacht-luxe-btns"><button class="btn-primary" type="button" onclick="openYachtBooking('AXSEAS','Yacht Charter','Interested in the AXSEAS package.')">Book Charter</button></div></div></div></div></article>
-        <article class="yacht-luxe-card" data-yacht-category="group"><div class="yacht-luxe-media"><img src="/assets/yachts/aquarius-bow.jpg" style="object-position:50% 40%" alt="AQUARIUS yacht charter, guests on the bow in Ocho Rios, Jamaica"><span class="yacht-luxe-badge">Group Charter</span><div class="yacht-luxe-overlay"><strong>AQUARIUS</strong><span>50 ft Yacht • Ocho Rios, Jamaica</span></div></div><div class="yacht-luxe-body"><div class="yacht-luxe-pills"><span>50 ft Yacht</span><span>3 Hour Minimum</span><span>Up to 20 Guests</span></div><p>A spacious 50 ft private yacht in Ocho Rios, with a covered flybridge, a comfortable indoor salon with a TV, and cabins on board. Slide through the photos to see her.</p><div class="ax-sl ax-sl-inline" data-ax-title="AQUARIUS Gallery" data-ax-images="/assets/yachts/aquarius-marina.jpg|/assets/yachts/aquarius-swim.jpg|/assets/yachts/aquarius-bridge.jpg|/assets/yachts/aquarius-bow.jpg|/assets/yachts/aquarius-salon.jpg|/assets/yachts/aquarius-flag.jpg|/assets/yachts/aquarius-lounge.jpg|/assets/yachts/aquarius-birthday.jpg|/assets/yachts/aquarius-cabin.jpg|/assets/yachts/aquarius-flybridge.jpg|/assets/yachts/aquarius-master-cabin.jpg|/assets/yachts/aquarius-sign.jpg|/assets/yachts/aquarius-selfie.jpg|/assets/yachts/aquarius-jetskis.jpg|/assets/yachts/aquarius-tender.jpg|/assets/yachts/aquarius-at-sea.jpg"><div class="ax-sl-stage"><img src="/assets/yachts/aquarius-marina.jpg" alt="AQUARIUS Gallery" loading="lazy"></div></div><div class="yacht-luxe-split"><div class="yacht-luxe-split-l"><ul class="yacht-luxe-list"><li><span>50 ft private yacht</span></li><li><span>3 hour minimum charter</span></li><li><span>Up to 20 persons included</span></li><li><span>Up to 25 persons: $70 USD per additional guest</span></li><li><span>Based in Ocho Rios, Jamaica</span></li><li><span>Operated by Tight Lines Charters Limited</span></li></ul></div><div class="yacht-luxe-split-r"><div class="yacht-luxe-price">Starting at $1,400 USD</div><div class="yacht-luxe-avail">Subject to availability</div><div class="yacht-luxe-btns"><button class="btn-primary" type="button" onclick="openYachtBooking('AQUARIUS','Yacht Charter','Interested in the AQUARIUS package.')">Book Charter</button></div></div></div></div></article>
       </div>
 
+      <style>
+        #p-yacht-charters .yc-occ{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:64px 0 0}
+        #p-yacht-charters .yc-occ button{position:relative;display:block;overflow:hidden;padding:0;border:0;border-radius:0;background:#063a63;cursor:pointer;text-align:left;aspect-ratio:3/4}
+        #p-yacht-charters .yc-occ img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+        #p-yacht-charters .yc-occ button:hover img{transform:scale(1.06)}
+        #p-yacht-charters .yc-occ button::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,26,45,.88),rgba(4,26,45,.05) 62%)}
+        #p-yacht-charters .yc-occ span{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:18px 18px 20px;color:#fff}
+        #p-yacht-charters .yc-occ b{display:block;font-family:'Playfair Display',serif;font-size:21px;line-height:1.15;margin-bottom:5px}
+        #p-yacht-charters .yc-occ i{font-style:normal;font-size:13px;line-height:1.45;opacity:.9}
+        #p-yacht-charters .yc-know{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid rgba(6,58,99,.12);background:#fff;margin-top:0}
+        #p-yacht-charters .yc-know div{padding:24px 26px;border-top:1px solid rgba(6,58,99,.1)}
+        #p-yacht-charters .yc-know div:nth-child(odd){border-right:1px solid rgba(6,58,99,.1)}
+        #p-yacht-charters .yc-know div:nth-child(-n+2){border-top:0}
+        #p-yacht-charters .yc-know h3{margin:0 0 6px;font-family:'Playfair Display',serif;font-size:19px;color:#063a63}
+        #p-yacht-charters .yc-know p{margin:0;font-size:14.5px;line-height:1.65;color:#5c6f82}
+        #p-yacht-charters .yc-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:0;padding:0;list-style:none;counter-reset:s}
+        #p-yacht-charters .yc-steps li{counter-increment:s;padding:22px 20px;background:#fff;border:1px solid rgba(6,58,99,.12);border-top:3px solid #ef8731}
+        #p-yacht-charters .yc-steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;margin-bottom:12px;background:#063a63;color:#fff;font:800 14px 'Raleway',sans-serif}
+        #p-yacht-charters .yc-steps b{display:block;margin-bottom:5px;font-family:'Playfair Display',serif;font-size:18px;color:#063a63}
+        #p-yacht-charters .yc-steps span{font-size:14px;line-height:1.6;color:#5c6f82}
+        #p-yacht-charters .yc-cta{margin-top:64px;padding:clamp(34px,5vw,56px) clamp(22px,4vw,48px);background:linear-gradient(135deg,#063a63,#0a4d73);color:#fff;text-align:center}
+        #p-yacht-charters .yc-cta h2{margin:0 0 10px;font-family:'Playfair Display',serif;font-size:clamp(26px,3.6vw,40px);color:#fff}
+        #p-yacht-charters .yc-cta p{margin:0 auto 24px;max-width:54ch;color:rgba(255,255,255,.88);font-size:16px;line-height:1.6}
+        #p-yacht-charters .yc-cta .yc-btns{justify-content:center}
+        @media(max-width:900px){#p-yacht-charters .yc-occ{grid-template-columns:1fr 1fr}#p-yacht-charters .yc-steps{grid-template-columns:1fr 1fr}}
+        @media(max-width:620px){#p-yacht-charters .yc-know{grid-template-columns:1fr}#p-yacht-charters .yc-know div{border-right:0!important;border-top:1px solid rgba(6,58,99,.1)!important}#p-yacht-charters .yc-know div:first-child{border-top:0!important}#p-yacht-charters .yc-steps{grid-template-columns:1fr}}
+      </style>
+
+      <div class="yc-sec-head reveal" style="margin-top:64px">
+        <span class="yc-kicker">Occasions</span>
+        <h2>What will you celebrate?</h2>
+        <p>Choose an occasion and we will shape the day around it.</p>
+      </div>
+      <div class="yc-occ reveal" style="margin-top:0">
+        <button type="button" onclick="openYachtBooking('Birthday charter','Yacht Charter','I would like to plan a birthday on a yacht.')"><img src="/assets/yachts/aquarius-birthday.jpg" alt="A birthday celebration on the AQUARIUS yacht" loading="lazy"><span><b>Birthdays</b><i>Make it a day on the water.</i></span></button>
+        <button type="button" onclick="openYachtBooking('Friends and family charter','Yacht Charter','I would like to plan a yacht day for friends and family.')"><img src="/assets/yachts/aquarius-stern-group.jpg" alt="Friends enjoying a family and friends yacht day" loading="lazy"><span><b>Friends and family</b><i>Room for everyone to swim, relax and celebrate.</i></span></button>
+        <button type="button" onclick="openYachtBooking('Team day charter','Yacht Charter','I would like to plan a team day on a yacht.')"><img src="/assets/yachts/aquarius-flybridge.jpg" alt="A group together on the flybridge of the AQUARIUS yacht" loading="lazy"><span><b>Team days</b><i>A day out that brings people together.</i></span></button>
+        <button type="button" onclick="openYachtBooking('Milestone charter','Yacht Charter','I would like to plan a milestone celebration on a yacht.')"><img src="/assets/yachts/axseas-at-sea.jpg" alt="The AXSEAS yacht at sea for a milestone celebration" loading="lazy" style="object-position:62% 50%"><span><b>Milestones</b><i>Anniversaries, proposals and special moments.</i></span></button>
+      </div>
+
+      <div class="yc-sec-head reveal" style="margin-top:64px">
+        <span class="yc-kicker">How it works</span>
+        <h2>From request to the open water</h2>
+      </div>
+      <ol class="yc-steps reveal">
+        <li><b>Choose a yacht and a day</b><span>Pick AXSEAS or AQUARIUS and your preferred date.</span></li>
+        <li><b>We confirm</b><span>We check availability and reply with the details.</span></li>
+        <li><b>Hold your date</b><span>A 30% deposit holds your date once we confirm.</span></li>
+        <li><b>Set sail</b><span>Meet your crew in Ocho Rios and enjoy your day.</span></li>
+      </ol>
+
+      <div class="yc-sec-head reveal" style="margin-top:64px">
+        <span class="yc-kicker">Good to know</span>
+        <h2>The details, plainly</h2>
+      </div>
+      <div class="yc-know reveal">
+        <div><h3>Minimum charter</h3><p>Every charter is a three hour minimum. Prices start at US$1,200 for AXSEAS and US$1,400 for AQUARIUS.</p></div>
+        <div><h3>Guests</h3><p>AXSEAS takes up to 15 guests. AQUARIUS includes up to 20 and takes up to 25, at US$70 for each guest from 21 to 25.</p></div>
+        <div><h3>Availability</h3><p>All charters are subject to availability, so tell us your preferred day and we will confirm.</p></div>
+        <div><h3>Extras</h3><p>Transfers, décor and photography can be arranged. Tell us what you have in mind when you request your date.</p></div>
+      </div>
+
+      <section class="yc-cta reveal">
+        <h2>Plan your day on the water</h2>
+        <p>Tell us your date and group size, and we will confirm availability and the details.</p>
+        <div class="yc-btns"><button type="button" class="yc-btn primary" onclick="openYachtBooking('Yacht charter','Yacht Charter','I would like to check a date for a yacht charter.')">Check my date</button><button type="button" class="yc-btn ghost" onclick="openLinkedStartPlanning();">Custom inquiry</button></div>
+      </section>
+      <script>
+        window.ycGo=function(k){
+          var el=null;
+          if(k==='ycFleet'){el=document.getElementById('ycFleet');}
+          else{[].forEach.call(document.querySelectorAll('#yachtGrid .yacht-luxe-overlay strong'),function(x){if(x.textContent.trim()===k)el=x.closest('article');});}
+          if(el)window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+(window.pageYOffset||0)-90),behavior:'smooth'});
+        };
+      </script>
     </div>
   </section>
 </div>
@@ -52704,13 +52868,13 @@ body.theme-night .ix-st-dot[aria-current="step"]{color:#fff}
    (hide, edit, add) and what api/_lib/cards.js turns back into cards. scripts/cards.test.js checks that the two match. */
 window.SS_CARD_DATA={
  yachts:[
+  {"category": "group", "img": "/assets/yachts/axseas-at-sea.jpg", "alt": "AXSEAS yacht charter in Ocho Rios, Jamaica", "badge": "Group Charter", "name": "AXSEAS", "sub": "45 ft Yacht \u2022 Ocho Rios, Jamaica", "pills": ["45 ft Yacht", "3 Hour Minimum", "Up to 15 Guests"], "blurb": "A 45 ft private yacht in Ocho Rios, with a covered flybridge, an open aft deck, an indoor salon and galley, and cabins on board. Slide through the photos to see her.", "gallery": ["/assets/yachts/axseas-aft-deck.jpg", "/assets/yachts/axseas-flybridge.jpg", "/assets/yachts/axseas-salon.jpg", "/assets/yachts/axseas-galley.jpg", "/assets/yachts/axseas-master-cabin.jpg", "/assets/yachts/axseas-bridge.jpg", "/assets/yachts/axseas-bunk-cabin.jpg", "/assets/yachts/axseas-at-sea.jpg"], "slider": true, "bullets": ["45 ft private yacht", "3 hour minimum charter", "Up to 15 persons", "Based in Ocho Rios, Jamaica", "Operated by Tight Lines Charters Limited"], "price": "Starting at $1,200 USD", "avail": "Subject to availability", "focus": "50% 72%"},
+  {"category": "group", "img": "/assets/yachts/aquarius-bow.jpg", "alt": "AQUARIUS yacht charter, guests on the bow in Ocho Rios, Jamaica", "badge": "Group Charter", "name": "AQUARIUS", "sub": "50 ft Yacht \u2022 Ocho Rios, Jamaica", "pills": ["50 ft Yacht", "3 Hour Minimum", "Up to 20 Guests"], "blurb": "A spacious 50 ft private yacht in Ocho Rios, with a covered flybridge, a comfortable indoor salon with a TV, and cabins on board. Slide through the photos to see her.", "gallery": ["/assets/yachts/aquarius-marina.jpg", "/assets/yachts/aquarius-swim.jpg", "/assets/yachts/aquarius-bridge.jpg", "/assets/yachts/aquarius-bow.jpg", "/assets/yachts/aquarius-salon.jpg", "/assets/yachts/aquarius-flag.jpg", "/assets/yachts/aquarius-lounge.jpg", "/assets/yachts/aquarius-birthday.jpg", "/assets/yachts/aquarius-cabin.jpg", "/assets/yachts/aquarius-flybridge.jpg", "/assets/yachts/aquarius-master-cabin.jpg", "/assets/yachts/aquarius-sign.jpg", "/assets/yachts/aquarius-selfie.jpg", "/assets/yachts/aquarius-jetskis.jpg", "/assets/yachts/aquarius-tender.jpg", "/assets/yachts/aquarius-at-sea.jpg"], "slider": true, "bullets": ["50 ft private yacht", "3 hour minimum charter", "Up to 20 persons included", "Up to 25 persons: $70 USD per additional guest", "Based in Ocho Rios, Jamaica", "Operated by Tight Lines Charters Limited"], "price": "Starting at $1,400 USD", "avail": "Subject to availability", "focus": "50% 40%"},
   {"category": "private", "img": "/assets/yachts/sunset-cruise.jpg", "badge": "Private Charter", "name": "Sunset Private Charter", "sub": "2 to 6 Guests • 3 to 4 Hours", "pills": ["Sunset Cruise", "Music + Drinks", "Optional Décor"], "blurb": "A soft luxury sea experience for couples, date moments, proposals and intimate celebrations with the Sight Seers touch.", "gallery": [], "bullets": ["Private catamaran or boat option", "Perfect for sunset moments and romantic escapes", "Can be paired with transfers and custom add-ons"], "price": "Starting from $1,500 USD"},
   {"category": "private", "img": "/assets/yachts/empress-kool-runnings-salon.jpg", "alt": "Proposal Special Moment Charter", "badge": "Private Charter", "name": "Proposal / Special Moment Charter", "sub": "Curated Setup • High Emotion", "pills": ["Décor Setup", "Photography Optional", "Curated Moment"], "blurb": "Designed for proposals, anniversaries and milestone moments with a more intimate, styled and memorable charter experience.", "gallery": ["/assets/yachts/empress-kool-runnings-salon.jpg", "/assets/yachts/empress-kool-runnings-aerial.jpg", "/assets/yachts/empress-kool-runnings-bow-guests.jpg", "/assets/yachts/empress-kool-runnings-lounge.jpg"], "bullets": ["Decor setup available for special moments", "Photography and custom extras can be arranged", "Easy to pair with transfers and celebration planning"], "price": "Starting from $1,500 USD"},
   {"category": "group", "img": "/assets/yachts/sofisti-kat-exterior.jpg", "badge": "Group Charter", "name": "Island Group Cruise", "sub": "6 to 20+ Guests • Celebration Ready", "pills": ["Group Vibe", "Swimming Stops", "Party Friendly"], "blurb": "Made for birthdays, friend groups, family outings and celebration travel with more space, more energy and smoother charter coordination.", "gallery": ["/assets/yachts/sofisti-kat-exterior.jpg", "/assets/yachts/sofisti-kat-covered-lounge.jpg", "/assets/yachts/sofisti-kat-outdoor-dining.jpg", "/assets/yachts/sofisti-kat-dining-salon.jpg"], "bullets": ["Great for larger groups and social sea days", "Works with transfers and island itinerary support", "Custom timing and charter flow available"], "price": "Starting from $1,500 USD"},
   {"category": "luxury", "img": "/assets/yachts/empress-kool-runnings-aerial.jpg", "badge": "Luxury Charter", "name": "Luxury Executive Charter", "sub": "Premium Hosting • Private Feel", "pills": ["Premium Service", "VIP Feel", "Private Crew Style"], "blurb": "A refined charter option for premium guests, polished hosting and elevated island plans that call for a stronger luxury finish.", "gallery": ["/assets/yachts/empress-kool-runnings-aerial.jpg", "/assets/yachts/empress-kool-runnings-bow-guests.jpg", "/assets/yachts/empress-kool-runnings-salon.jpg", "/assets/yachts/empress-kool-runnings-lounge.jpg"], "bullets": ["Luxury feel for premium guests and hosted experiences", "Ideal for professionals and private event moments", "Can include transfer coordination and custom touches"], "price": "Starting from $1,500 USD"},
-  {"category": "luxury", "img": "/assets/yachts/fancy-kat-exterior.jpg", "badge": "Luxury Charter", "name": "Elite Celebration Charter", "sub": "Styled Hosting • Premium Add-Ons", "pills": ["Champagne Welcome", "Styled Setup", "Premium Hosting"], "blurb": "Created for birthdays, anniversaries, premium celebrations and guests who want a more elevated charter atmosphere.", "gallery": ["/assets/yachts/fancy-kat-exterior.jpg", "/assets/yachts/fancy-kat-bow-seating.jpg", "/assets/yachts/fancy-kat-forward-deck.jpg", "/assets/yachts/fancy-kat-dining-lounge.jpg"], "bullets": ["Great for upscale celebrations and hosted moments", "Can include premium décor, catering and add-ons", "Pairs well with executive transfers and full itinerary planning"], "price": "Starting from $1,500 USD"},
-  {"category": "group", "img": "/assets/yachts/axseas-at-sea.jpg", "alt": "AXSEAS yacht charter in Ocho Rios, Jamaica", "badge": "Group Charter", "name": "AXSEAS", "sub": "45 ft Yacht \u2022 Ocho Rios, Jamaica", "pills": ["45 ft Yacht", "3 Hour Minimum", "Up to 15 Guests"], "blurb": "A 45 ft private yacht in Ocho Rios, with a covered flybridge, an open aft deck, an indoor salon and galley, and cabins on board. Slide through the photos to see her.", "gallery": ["/assets/yachts/axseas-aft-deck.jpg", "/assets/yachts/axseas-flybridge.jpg", "/assets/yachts/axseas-salon.jpg", "/assets/yachts/axseas-galley.jpg", "/assets/yachts/axseas-master-cabin.jpg", "/assets/yachts/axseas-bridge.jpg", "/assets/yachts/axseas-bunk-cabin.jpg", "/assets/yachts/axseas-at-sea.jpg"], "slider": true, "bullets": ["45 ft private yacht", "3 hour minimum charter", "Up to 15 persons", "Based in Ocho Rios, Jamaica", "Operated by Tight Lines Charters Limited"], "price": "Starting at $1,200 USD", "avail": "Subject to availability", "focus": "50% 72%"},
-  {"category": "group", "img": "/assets/yachts/aquarius-bow.jpg", "alt": "AQUARIUS yacht charter, guests on the bow in Ocho Rios, Jamaica", "badge": "Group Charter", "name": "AQUARIUS", "sub": "50 ft Yacht \u2022 Ocho Rios, Jamaica", "pills": ["50 ft Yacht", "3 Hour Minimum", "Up to 20 Guests"], "blurb": "A spacious 50 ft private yacht in Ocho Rios, with a covered flybridge, a comfortable indoor salon with a TV, and cabins on board. Slide through the photos to see her.", "gallery": ["/assets/yachts/aquarius-marina.jpg", "/assets/yachts/aquarius-swim.jpg", "/assets/yachts/aquarius-bridge.jpg", "/assets/yachts/aquarius-bow.jpg", "/assets/yachts/aquarius-salon.jpg", "/assets/yachts/aquarius-flag.jpg", "/assets/yachts/aquarius-lounge.jpg", "/assets/yachts/aquarius-birthday.jpg", "/assets/yachts/aquarius-cabin.jpg", "/assets/yachts/aquarius-flybridge.jpg", "/assets/yachts/aquarius-master-cabin.jpg", "/assets/yachts/aquarius-sign.jpg", "/assets/yachts/aquarius-selfie.jpg", "/assets/yachts/aquarius-jetskis.jpg", "/assets/yachts/aquarius-tender.jpg", "/assets/yachts/aquarius-at-sea.jpg"], "slider": true, "bullets": ["50 ft private yacht", "3 hour minimum charter", "Up to 20 persons included", "Up to 25 persons: $70 USD per additional guest", "Based in Ocho Rios, Jamaica", "Operated by Tight Lines Charters Limited"], "price": "Starting at $1,400 USD", "avail": "Subject to availability", "focus": "50% 40%"}
+  {"category": "luxury", "img": "/assets/yachts/fancy-kat-exterior.jpg", "badge": "Luxury Charter", "name": "Elite Celebration Charter", "sub": "Styled Hosting • Premium Add-Ons", "pills": ["Champagne Welcome", "Styled Setup", "Premium Hosting"], "blurb": "Created for birthdays, anniversaries, premium celebrations and guests who want a more elevated charter atmosphere.", "gallery": ["/assets/yachts/fancy-kat-exterior.jpg", "/assets/yachts/fancy-kat-bow-seating.jpg", "/assets/yachts/fancy-kat-forward-deck.jpg", "/assets/yachts/fancy-kat-dining-lounge.jpg"], "bullets": ["Great for upscale celebrations and hosted moments", "Can include premium décor, catering and add-ons", "Pairs well with executive transfers and full itinerary planning"], "price": "Starting from $1,500 USD"}
  ],
  transfers:[
   {"category": "airport", "img": "/assets/transfers/airport-sprinter.jpg", "alt": "Airport pickup transfer", "badge": "Arrival Ready", "name": "Airport Pickup & Drop-Off", "sub": "Airport Transfer", "blurb": "A polished airport transfer option for smooth arrivals, departures and direct movement between the airport, hotel, villa or meeting point.", "bullets": ["MBJ and NMIA pickup support", "Ideal for couples, families and solo travelers", "Easy pairing with tours, stays and arrival day plans"], "type": "Airport Transfer", "note": "Interested in airport pickup and drop-off support with Sight Seers."},
