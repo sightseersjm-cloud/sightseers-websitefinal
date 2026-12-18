@@ -14092,10 +14092,97 @@ body.theme-night #p-summit-challenge{
     window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+(window.pageYOffset||0)-84),behavior:'smooth'});
     return false;
   };
-  /* The inquiry form opens with the questions a planner needs already in the notes. */
+  /* "Request a proposal" opens a short pop-up (the same look as Lead a trip). It posts to the contact inbox. */
+  var rq=null,rqBusy=false,rqOpener=null;
+  function $q(id){return document.getElementById(id);}
+  function rqErr(w,msg){if(!w)return;w.classList.add('has-err');var e=w.querySelector('.tla-err');if(e)e.textContent=msg||'';w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');}
+  function rqOk(w){if(!w)return;w.classList.remove('has-err');var e=w.querySelector('.tla-err');if(e)e.textContent='';}
+  function rqClose(){
+    var m=$q('scReqModal');if(!m)return;
+    m.classList.remove('is-open');m.setAttribute('aria-hidden','true');document.body.style.overflow='';
+    var d=$q('scReqDone');if(d){d.classList.remove('is-on');d.setAttribute('aria-hidden','true');}
+    if(rqOpener&&rqOpener.focus){try{rqOpener.focus();}catch(e){}}
+  }
+  function rqValues(){
+    var f=$q('scReqForm'),d={addons:[]};
+    [].forEach.call(f.querySelectorAll('input,select,textarea'),function(n){
+      if(!n.name)return;
+      if(n.type==='checkbox'){if(n.name==='addons'){if(n.checked)d.addons.push(n.value);}else d[n.name]=n.checked;}
+      else d[n.name]=(n.value||'').trim();
+    });
+    return d;
+  }
+  function rqValidate(){
+    var f=$q('scReqForm'),first=null;
+    [].forEach.call(f.querySelectorAll('[data-req]'),function(x){
+      var w=x.closest('.tla-field')||x.closest('.tla-check');rqOk(w);
+      var v=(x.value||'').trim(),label=x.getAttribute('data-label')||'This field',msg='';
+      if(x.type==='checkbox'){if(!x.checked)msg='Please confirm to continue.';}
+      else if(!v)msg=label+' is required.';
+      else if(x.hasAttribute('data-email')&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))msg='Please enter a valid email address.';
+      else if(x.hasAttribute('data-int')&&(!/^[0-9]+$/.test(v)||parseInt(v,10)<2||parseInt(v,10)>1000))msg='Enter a whole number from 2 to 1000.';
+      if(msg){rqErr(w,msg);first=first||x;}
+    });
+    if(first){try{first.focus();}catch(e){}}
+    return !first;
+  }
+  function rqSend(){
+    if(rqBusy)return;
+    var al=$q('scReqAlert');al.classList.remove('is-on');
+    if(!rqValidate())return;
+    var d=rqValues();
+    if(d.website)return;
+    var lines=['Summit Challenge proposal request','',
+      'Company: '+d.company,'Team size: '+d.teamSize,'Preferred format: '+d.format,
+      'Preferred dates: '+(d.dates||'Not given'),'Budget per person: '+(d.budget||'Not sure yet, advise me'),
+      'Add-ons: '+(d.addons.length?d.addons.join(', '):'None selected'),
+      'Business meeting: '+(d.meeting||'Not answered'),'','What the day should achieve and the meeting should cover:',d.goals||'Not given'];
+    var btn=$q('scReqSend'),txt=$q('scReqSendTxt');rqBusy=true;btn.disabled=true;btn.classList.add('is-busy');txt.textContent='Sending';
+    function done(){rqBusy=false;btn.disabled=false;btn.classList.remove('is-busy');txt.textContent='Send request';}
+    fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      name:d.fullName,email:d.email,phone:d.phone,subject:'Summit Challenge proposal request: '+d.company,message:lines.join('\n'),requireEmail:true})})
+    .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
+    .then(function(x){
+      done();
+      if(!x.ok){al.textContent=(x.j&&x.j.saved)?'We saved your request but could not send the email just now. Please email info@sightseerscaribbean.com and we will pick it up.':((x.j&&x.j.error)||'Something went wrong. Please try again.');al.classList.add('is-on');return;}
+      var dn=$q('scReqDone');dn.classList.add('is-on');dn.setAttribute('aria-hidden','false');
+      var f=$q('scReqForm');f.reset();$q('scReqCount').textContent='0 / 700';
+    })
+    .catch(function(){done();al.textContent='We could not reach the server. Please check your connection and try again, or email info@sightseerscaribbean.com.';al.classList.add('is-on');});
+  }
+  function rqWire(){
+    if(rq)return true;
+    var m=$q('scReqModal');if(!m)return false;rq=m;
+    $q('scReqClose').addEventListener('click',rqClose);
+    $q('scReqDoneBtn').addEventListener('click',rqClose);
+    $q('scReqSend').addEventListener('click',rqSend);
+    m.addEventListener('click',function(e){if(e.target===m)rqClose();});
+    $q('scReqForm').addEventListener('submit',function(e){e.preventDefault();rqSend();});
+    $q('scReqForm').addEventListener('input',function(e){
+      var w=e.target.closest('.tla-field')||e.target.closest('.tla-check');if(w&&w.classList.contains('has-err'))rqOk(w);
+      if(e.target.name==='goals')$q('scReqCount').textContent=e.target.value.length+' / 700';
+    });
+    $q('scReqForm').addEventListener('change',function(e){
+      var w=e.target.closest('.tla-field')||e.target.closest('.tla-check');if(w&&w.classList.contains('has-err'))rqOk(w);
+      var c=e.target.closest('.tla-chip');if(c&&e.target.checked){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');}
+    });
+    document.addEventListener('keydown',function(e){
+      if(!m.classList.contains('is-open'))return;
+      if(e.key==='Escape'){rqClose();return;}
+      if(e.key==='Tab'){
+        var f=[].filter.call(m.querySelectorAll('button,input,select,textarea,summary,a[href]'),function(x){return x.offsetParent!==null&&!x.disabled&&!x.classList.contains('tla-hp')&&x.type!=='hidden';});
+        if(!f.length)return;var a=f[0],z=f[f.length-1];
+        if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}
+        else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}
+      }
+    });
+    return true;
+  }
   window.scPlan=function(){
-    openStartPlanning('Jamaica','The Summit Challenge','Corporate Team Event',
-      'I would like to plan a Summit Challenge for our company.\nCompany: \nTeam size: \nWhere our team is based: \nRough dates: \nWhat we want the day to achieve: \nWhat the meeting needs to cover: ');
+    if(!rqWire()){openStartPlanning('Jamaica','The Summit Challenge','Corporate Team Event','I would like to plan a Summit Challenge for our company.');return false;}
+    rqOpener=document.activeElement;
+    var m=$q('scReqModal');m.classList.add('is-open');m.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+    var f=m.querySelector('input[name=fullName]');setTimeout(function(){if(f)f.focus();},60);
     return false;
   };
 })();
@@ -48867,6 +48954,84 @@ body.theme-night #p-account .ac-rules span.ok{color:#9be8a8;background:rgba(111,
 </div>
 
 
+<!-- ════════════════════════════════════
+     THE SUMMIT CHALLENGE: PROPOSAL REQUEST (a pop-up, the same look as the Lead a trip application)
+════════════════════════════════════ -->
+<div id="scReqModal" role="dialog" aria-modal="true" aria-labelledby="scReqTitle" aria-hidden="true">
+  <div class="tla-sheet">
+    <div class="tla-grabber"></div>
+    <button type="button" class="tla-close" id="scReqClose" aria-label="Close the proposal request">&times;</button>
+
+    <header class="tla-head">
+      <span class="tla-kicker">The Summit Challenge &middot; Corporate team event</span>
+      <h2 class="tla-title" id="scReqTitle">Request a proposal</h2>
+      <p class="tla-sub">Tell us about your team and a planner will reply within one business day with a clear, itemized proposal. Requesting a proposal is free, and nothing is charged here.</p>
+    </header>
+
+    <form class="tla-body" id="scReqForm" novalidate autocomplete="on">
+      <div class="tla-alert" id="scReqAlert" role="alert"></div>
+      <input class="tla-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <p class="tla-legend">About you</p>
+      <div class="tla-row">
+        <label class="tla-field"><span class="tla-label">Full name</span><input class="tla-input" type="text" name="fullName" data-label="Full name" data-req autocomplete="name" placeholder="First and last name"><span class="tla-err"></span></label>
+        <label class="tla-field"><span class="tla-label">Work email</span><input class="tla-input" type="email" name="email" data-label="Email" data-req data-email autocomplete="email" placeholder="you@company.com"><span class="tla-err"></span></label>
+      </div>
+      <div class="tla-row">
+        <label class="tla-field"><span class="tla-label">Company or organization</span><input class="tla-input" type="text" name="company" data-label="Company or organization" data-req autocomplete="organization" placeholder="Company name"><span class="tla-err"></span></label>
+        <label class="tla-field"><span class="tla-label">Phone or WhatsApp <i>(optional)</i></span><input class="tla-input" type="tel" name="phone" data-label="Phone or WhatsApp" autocomplete="tel" placeholder="+1 305 000 0000"><span class="tla-err"></span></label>
+      </div>
+
+      <p class="tla-legend">Your team</p>
+      <div class="tla-row">
+        <label class="tla-field"><span class="tla-label">How many people will take part</span><input class="tla-input tla-num" type="number" inputmode="numeric" name="teamSize" data-label="Team size" data-req data-int min="2" max="1000" step="1" placeholder="For example, 40"><span class="tla-err"></span></label>
+        <label class="tla-field"><span class="tla-label">Preferred format</span><select class="tla-select" name="format" data-label="Preferred format" data-req><option value="">Select one</option><option>Adventure day</option><option>Obstacle course day</option><option>Not sure, advise me</option></select><span class="tla-err"></span></label>
+      </div>
+      <span class="tla-help" style="margin:8px 0 14px">The adventure day suits smaller teams. The obstacle course day suits 60 and more.</span>
+
+      <p class="tla-legend">Dates and budget</p>
+      <div class="tla-row">
+        <label class="tla-field"><span class="tla-label">Preferred dates <i>(optional)</i></span><input class="tla-input" type="text" name="dates" data-label="Preferred dates" placeholder="For example, March 2027"><span class="tla-err"></span></label>
+        <label class="tla-field"><span class="tla-label">Budget per person <i>(optional)</i></span><select class="tla-select" name="budget" data-label="Budget per person"><option value="">Not sure yet, advise me</option><option>Under US$60</option><option>US$60 to US$85</option><option>US$85 to US$120</option><option>More than US$120</option><option>We have a total budget to share</option></select><span class="tla-err"></span></label>
+      </div>
+      <span class="tla-help" style="margin:8px 0 14px">Our proposals are quoted in Jamaican dollars. A rough range helps us shape the day around it.</span>
+
+      <details class="sc-more">
+        <summary>Add-ons, meeting and goals <span style="font-weight:600;opacity:.7">(optional)</span></summary>
+        <div class="sc-more-in">
+          <p class="tla-legend">Would you like to add <i>(pick any)</i></p>
+          <div class="tla-chips tri">
+            <label class="tla-chip"><input type="checkbox" name="addons" value="Branded team shirts"><span>Branded team shirts</span></label>
+            <label class="tla-chip"><input type="checkbox" name="addons" value="Coach transport"><span>Coach transport</span></label>
+            <label class="tla-chip"><input type="checkbox" name="addons" value="Lunch and refreshments"><span>Lunch and refreshments</span></label>
+          </div>
+          <p class="tla-legend">A business meeting during the day</p>
+          <label class="tla-field"><select class="tla-select" name="meeting" data-label="Business meeting"><option value="">Select one</option><option>Yes, we need a working meeting</option><option>No, competition and adventure only</option><option>Not sure yet</option></select></label>
+          <label class="tla-field"><span class="tla-label">What should the day achieve, and what should the meeting cover?</span><textarea class="tla-area" name="goals" data-label="Your goals" maxlength="700" placeholder="For example, build trust between two departments and review next year's plan."></textarea><span class="tla-count" id="scReqCount">0 / 700</span></label>
+        </div>
+      </details>
+
+      <label class="tla-check" id="scReqConsentWrap">
+        <input type="checkbox" name="consent" data-label="Consent" data-req>
+        <span class="box"><svg viewBox="0 0 12 12"><path d="M1.5 6.4l3 3L10.5 3"/></svg></span>
+        <span class="txt">I agree that Sight Seers Caribbean may contact me about this proposal request.<span class="tla-err"></span></span>
+      </label>
+    </form>
+
+    <footer class="tla-foot">
+      <span class="tla-foot-note">Free &middot; a planner replies within one business day</span>
+      <button type="button" class="tla-btn primary" id="scReqSend"><span class="spin"></span><span id="scReqSendTxt">Send request</span></button>
+    </footer>
+
+    <div class="tla-done" id="scReqDone" aria-hidden="true">
+      <svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33"/><path d="M25 41.5l10.5 10.5L56 29"/></svg>
+      <h3>Request received</h3>
+      <p>Thank you. A Sight Seers planner will review your request and reply within one business day with your proposal.</p>
+      <div class="tla-done-act"><button type="button" class="tla-btn primary" id="scReqDoneBtn">Done</button></div>
+    </div>
+  </div>
+</div>
+
 <style id="ss-club-style">
 
 /* popups: tilt and glow with the pointer like the site's cards, staggered steps, buttons that fill */
@@ -50100,6 +50265,245 @@ body.theme-night #tcApplyModal .tla-alert{background:rgba(224,101,79,.14);color:
 }
 @media (prefers-reduced-motion:reduce){#tcApplyModal .tla-chip span{transition:none!important;animation:none!important}}
 
+/* ═════ The Summit Challenge proposal request (the same look as the Lead a trip application) ═════ */
+#scReqModal{
+  --tla-navy:#063a63;--tla-navy2:#0a4d73;--tla-green:#70c257;--tla-orange:#ef8731;
+  --tla-ink:#12293d;--tla-mut:#5c6f82;--tla-line:rgba(6,58,99,.13);
+  --tla-spring:cubic-bezier(.2,.8,.2,1);
+  position:fixed;inset:0;z-index:150000;display:flex;align-items:center;justify-content:center;
+  padding:24px;font-family:'Raleway',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--tla-ink);
+  background:rgba(4,26,45,.42);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);
+  opacity:0;visibility:hidden;transition:opacity .34s var(--tla-spring),visibility 0s linear .34s}
+#scReqModal.is-open{opacity:1;visibility:visible;transition:opacity .34s var(--tla-spring),visibility 0s}
+#scReqModal *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+
+#scReqModal .tla-sheet{position:relative;display:flex;flex-direction:column;width:min(640px,100%);max-height:min(88vh,900px);
+  background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%);
+  border:1px solid rgba(255,255,255,.85);border-radius:30px;overflow:hidden;
+  box-shadow:0 2px 6px rgba(6,58,99,.08),0 44px 90px rgba(6,58,99,.34);
+  transform:translateY(18px) scale(.94);opacity:0;transition:transform .44s var(--tla-spring),opacity .3s ease}
+#scReqModal.is-open .tla-sheet{transform:none;opacity:1}
+#scReqModal .tla-grabber{display:none}
+
+#scReqModal .tla-close{position:absolute;top:18px;right:18px;z-index:4;width:34px;height:34px;border:0;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;background:rgba(6,58,99,.07);color:var(--tla-mut);
+  transition:background .2s,color .2s,transform .2s var(--tla-spring)}
+#scReqModal .tla-close:hover{background:rgba(6,58,99,.13);color:var(--tla-navy);transform:scale(1.06)}
+#scReqModal .tla-close svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round}
+
+#scReqModal .tla-head{position:relative;padding:30px 34px 20px;border-bottom:1px solid var(--tla-line);
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,0))}
+#scReqModal .tla-kicker{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase;
+  color:var(--tla-orange);margin-bottom:10px}
+#scReqModal .tla-title{font-family:'Playfair Display',serif;font-weight:700;color:var(--tla-navy);
+  font-size:clamp(24px,3.4vw,31px);line-height:1.12;letter-spacing:-.4px;margin:0 0 8px}
+#scReqModal .tla-sub{margin:0;color:var(--tla-mut);font-size:14px;line-height:1.6;max-width:52ch}
+
+#scReqModal .tla-steps{display:flex;gap:8px;margin-top:20px}
+#scReqModal .tla-steps span{flex:1;display:block;height:3px;border-radius:0;background:rgba(6,58,99,.12);overflow:hidden;position:relative}
+#scReqModal .tla-steps span::after{content:'';position:absolute;inset:0;border-radius:0;transform:scaleX(0);transform-origin:left;
+  background:linear-gradient(90deg,var(--tla-green),#4fae3f);transition:transform .45s var(--tla-spring)}
+#scReqModal .tla-steps span.done::after{transform:scaleX(1)}
+#scReqModal .tla-steps span.now::after{transform:scaleX(1);background:linear-gradient(90deg,#f5a04b,var(--tla-orange))}
+
+#scReqModal .tla-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:26px 34px 30px;-webkit-overflow-scrolling:touch}
+#scReqModal .tla-step{display:none}
+#scReqModal .tla-step.is-on{display:block;animation:tlaStepIn .42s var(--tla-spring) both}
+@keyframes tlaStepIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#scReqModal .tla-legend{font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--tla-navy2);
+  margin:0 0 16px;opacity:.75}
+#scReqModal .tla-legend+.tla-legend,#scReqModal .tla-field+.tla-legend,#scReqModal .tla-row+.tla-legend,
+#scReqModal .tla-chips+.tla-legend{margin-top:26px}
+
+#scReqModal .tla-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#scReqModal .tla-field{display:block;margin-bottom:14px}
+#scReqModal .tla-row .tla-field{margin-bottom:0}
+#scReqModal .tla-row+.tla-field,#scReqModal .tla-row+.tla-row{margin-top:14px}
+#scReqModal .tla-label{display:block;font-size:12.5px;font-weight:700;color:var(--tla-navy);letter-spacing:.1px;margin-bottom:7px}
+#scReqModal .tla-label i{font-style:normal;font-weight:600;color:var(--tla-mut);opacity:.8}
+#scReqModal .tla-as{display:flex;flex-direction:column;gap:2px;margin:0 0 16px;padding:14px 16px;background:rgba(112,194,87,.12);border:1px solid rgba(112,194,87,.45);border-left:4px solid var(--tla-green)}
+#scReqModal .tla-as[hidden]{display:none}
+#scReqModal .tla-as-k{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--tla-navy2)}
+#scReqModal .tla-as b{font-size:16px;color:var(--tla-navy)}
+#scReqModal .tla-as small{font-size:13px;color:var(--tla-mut)}
+#scReqModal .tla-as p{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--tla-ink)}
+#scReqModal .tla-have{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0 0 14px;font-size:13.5px;color:var(--tla-mut)}
+#scReqModal [hidden]{display:none!important}
+#scReqModal .tla-link{padding:0;border:0;background:none;font:700 13.5px 'Raleway',sans-serif;color:var(--tla-orange);text-decoration:underline;cursor:pointer}
+#scReqModal .tla-link:hover{color:var(--tla-navy)}
+#scReqModal .tla-signin{margin:12px 0 14px;padding:14px 16px;background:rgba(6,58,99,.04);border:1px solid var(--tla-line)}
+#scReqModal .tla-signin-act{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:10px}
+#scReqModal .tla-signin-act .tla-btn{padding:11px 22px}
+#scReqModal .tla-input[readonly]{opacity:.78;cursor:not-allowed}
+#scReqModal .tla-help{display:block;margin-top:6px;font-size:12px;line-height:1.5;color:var(--tla-mut)}
+#scReqModal .tla-num{-moz-appearance:textfield;appearance:textfield}
+#scReqModal .tla-num::-webkit-outer-spin-button,#scReqModal .tla-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+#scReqModal .tla-input,#scReqModal .tla-select,#scReqModal .tla-area{
+  width:100%;font-family:inherit;font-size:15px;color:var(--tla-ink);background:rgba(255,255,255,.78);
+  border:1px solid var(--tla-line);border-radius:14px;padding:13px 15px;outline:0;appearance:none;-webkit-appearance:none;
+  transition:border-color .2s,box-shadow .25s var(--tla-spring),background .2s}
+#scReqModal .tla-area{min-height:104px;resize:vertical;line-height:1.6}
+#scReqModal .tla-select{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%235c6f82' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 15px center;padding-right:40px;cursor:pointer}
+#scReqModal .tla-input::placeholder,#scReqModal .tla-area::placeholder{color:#9fb0bf}
+#scReqModal .tla-input:focus,#scReqModal .tla-select:focus,#scReqModal .tla-area:focus{
+  background:#fff;border-color:var(--tla-navy2);box-shadow:0 0 0 4px rgba(10,77,115,.13)}
+#scReqModal .tla-field.has-err .tla-input,#scReqModal .tla-field.has-err .tla-select,#scReqModal .tla-field.has-err .tla-area{
+  border-color:#e0654f;box-shadow:0 0 0 4px rgba(224,101,79,.12)}
+#scReqModal .tla-err{display:none;margin-top:6px;font-size:12px;font-weight:600;color:#c9503a}
+#scReqModal .tla-field.has-err .tla-err{display:block}
+#scReqModal .tla-field.shake,#scReqModal .tla-check.shake{animation:tlaShake .4s var(--tla-spring)}
+@keyframes tlaShake{10%,90%{transform:translateX(-2px)}30%,70%{transform:translateX(4px)}50%{transform:translateX(-4px)}100%{transform:none}}
+#scReqModal .tla-count{display:block;text-align:right;margin-top:6px;font-size:11.5px;color:var(--tla-mut);opacity:.75}
+
+#scReqModal .tla-chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+#scReqModal .tla-chips.tri{grid-template-columns:repeat(3,1fr)}
+#scReqModal .tla-chip{position:relative;display:block;cursor:pointer}
+#scReqModal .tla-chip input{position:absolute;opacity:0;width:0;height:0}
+#scReqModal .tla-chip span{display:block;padding:13px 15px;border-radius:15px;background:rgba(255,255,255,.7);
+  border:1.5px solid var(--tla-line);font-size:14px;font-weight:700;color:var(--tla-ink);line-height:1.3;
+  transition:border-color .22s,background .22s,box-shadow .28s var(--tla-spring),transform .28s var(--tla-spring)}
+#scReqModal .tla-chip span small{display:block;margin-top:4px;font-size:11.5px;font-weight:600;color:var(--tla-mut)}
+#scReqModal .tla-chip:hover span{border-color:rgba(6,58,99,.26)}
+#scReqModal .tla-chip input:checked+span{background:#fff;border-color:var(--tla-navy2);
+  box-shadow:0 0 0 3px rgba(10,77,115,.11),0 10px 22px rgba(6,58,99,.1);transform:translateY(-1px)}
+#scReqModal .tla-chip input:focus-visible+span{box-shadow:0 0 0 4px rgba(239,135,49,.3)}
+
+#scReqModal .tla-check{display:flex;gap:12px;align-items:flex-start;padding:14px 15px;border-radius:15px;
+  background:rgba(255,255,255,.62);border:1px solid var(--tla-line);cursor:pointer;margin-bottom:14px}
+#scReqModal .tla-check input{position:absolute;opacity:0;width:0;height:0}
+#scReqModal .tla-check .box{flex:0 0 20px;width:20px;height:20px;border-radius:7px;border:1.5px solid rgba(6,58,99,.3);
+  background:#fff;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:background .2s,border-color .2s,transform .22s var(--tla-spring)}
+#scReqModal .tla-check .box svg{width:11px;height:11px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;
+  opacity:0;transform:scale(.5);transition:opacity .2s,transform .26s var(--tla-spring)}
+#scReqModal .tla-check input:checked~.box{background:linear-gradient(135deg,var(--tla-green),#4fae3f);border-color:#4fae3f}
+#scReqModal .tla-check input:checked~.box svg{opacity:1;transform:none}
+#scReqModal .tla-check .txt{font-size:13.5px;line-height:1.55;color:var(--tla-mut)}
+#scReqModal .tla-check .txt b{color:var(--tla-ink);font-weight:700}
+#scReqModal .tla-check.has-err{border-color:#e0654f;box-shadow:0 0 0 3px rgba(224,101,79,.1)}
+
+#scReqModal .tla-foot{display:flex;align-items:center;gap:14px;padding:18px 34px 22px;border-top:1px solid var(--tla-line);
+  background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.7))}
+#scReqModal .tla-foot-note{flex:1;text-align:center;font-size:12px;font-weight:600;color:var(--tla-mut);letter-spacing:.2px}
+#scReqModal .tla-btn{border:1.5px solid transparent;border-radius:0;padding:13px 28px;font-family:inherit;font-size:14.5px;
+  font-weight:700;cursor:pointer;letter-spacing:.2px;white-space:nowrap;
+  transition:transform .26s var(--tla-spring),box-shadow .26s,background .22s,opacity .2s}
+#scReqModal .tla-btn.primary{background:linear-gradient(135deg,#f5a04b,var(--tla-orange));color:#fff;box-shadow:0 10px 24px rgba(239,135,49,.36)}
+#scReqModal .tla-btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(239,135,49,.45)}
+#scReqModal .tla-btn.ghost{background:rgba(6,58,99,.06);color:var(--tla-navy);border-color:rgba(6,58,99,.12)}
+#scReqModal .tla-btn.ghost:hover{background:rgba(6,58,99,.11)}
+#scReqModal .tla-btn[hidden]{display:none}
+#scReqModal .tla-btn.is-busy{pointer-events:none;opacity:.75}
+#scReqModal .tla-btn .spin{display:none;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.42);border-top-color:#fff;animation:tlaSpin .7s linear infinite}
+#scReqModal .tla-btn.is-busy .spin{display:inline-block}
+@keyframes tlaSpin{to{transform:rotate(360deg)}}
+
+#scReqModal .tla-alert{display:none;margin:0 0 16px;padding:13px 15px;border-radius:14px;font-size:13.5px;line-height:1.6;
+  background:rgba(224,101,79,.09);border:1px solid rgba(224,101,79,.28);color:#a8412c}
+#scReqModal .tla-alert.is-on{display:block}
+#scReqModal .tla-alert a{color:#a8412c;font-weight:700}
+
+#scReqModal .tla-done{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;text-align:center;padding:44px 38px;background:rgba(255,255,255,.96);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  opacity:0;visibility:hidden;transform:scale(.97);transition:opacity .3s ease,transform .42s var(--tla-spring),visibility 0s linear .3s}
+#scReqModal .tla-done.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .3s ease,transform .42s var(--tla-spring),visibility 0s}
+#scReqModal .tla-done .ring{width:74px;height:74px;margin-bottom:18px}
+#scReqModal .tla-done .ring circle{fill:none;stroke:var(--tla-green);stroke-width:3;stroke-dasharray:207;stroke-dashoffset:207}
+#scReqModal .tla-done .ring path{fill:none;stroke:var(--tla-green);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:36;stroke-dashoffset:36}
+#scReqModal .tla-done.is-on .ring circle{animation:tlaDraw .6s var(--tla-spring) forwards}
+#scReqModal .tla-done.is-on .ring path{animation:tlaDraw .38s var(--tla-spring) .42s forwards}
+@keyframes tlaDraw{to{stroke-dashoffset:0}}
+#scReqModal .tla-done h3{font-family:'Playfair Display',serif;font-weight:700;color:var(--tla-navy);font-size:27px;margin:0}
+#scReqModal .tla-done p{color:var(--tla-mut);font-size:14.5px;line-height:1.65;max-width:42ch;margin:10px 0 22px}
+
+@media(max-width:600px){
+  #scReqModal{padding:0;align-items:flex-end}
+  #scReqModal .tla-sheet{width:100%;max-height:93vh;border-radius:28px 28px 0 0;transform:translateY(100%) scale(1)}
+  #scReqModal.is-open .tla-sheet{transform:none}
+  #scReqModal .tla-grabber{display:block;width:38px;height:4px;border-radius:0;background:rgba(6,58,99,.18);margin:10px auto 0}
+  #scReqModal .tla-head{padding:16px 22px 18px}
+  #scReqModal .tla-kicker{padding-right:44px}
+  #scReqModal .tla-close{top:12px;right:14px}
+  #scReqModal .tla-body{padding:22px 22px 26px}
+  #scReqModal .tla-foot{padding:14px 22px calc(16px + env(safe-area-inset-bottom))}
+  #scReqModal .tla-row,#scReqModal .tla-chips,#scReqModal .tla-chips.tri{grid-template-columns:1fr}
+  #scReqModal .tla-foot-note{font-size:11.5px}
+  #scReqModal .tla-btn{padding:13px 20px}
+}
+@media(prefers-reduced-motion:reduce){
+  #scReqModal,#scReqModal .tla-sheet,#scReqModal .tla-step,#scReqModal .tla-done,
+  #scReqModal .tla-done .ring circle,#scReqModal .tla-done .ring path{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+
+/* Travel Club application: smaller option boxes that lean toward the pointer, like the Flagship cards */
+#scReqModal .tla-sheet,#scReqModal .tla-alert,#scReqModal .tla-area,#scReqModal .tla-check,#scReqModal .tla-check .box,#scReqModal .tla-chip span,#scReqModal .tla-input,#scReqModal .tla-select{border-radius:0!important}
+#scReqModal .tla-close{font-size:22px;font-weight:400;line-height:1;color:var(--tla-mut);font-family:inherit}
+#scReqModal .tla-hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important}
+#scReqModal .tla-legend i{font-style:normal;font-weight:600;letter-spacing:.4px;text-transform:none;opacity:.8}
+#scReqModal .tla-chips{gap:8px;margin-bottom:12px}
+#scReqModal .tla-chips.tri{grid-template-columns:repeat(3,minmax(0,1fr))}
+#scReqModal .tla-chip span{position:relative;overflow:hidden;padding:10px 12px;font-size:13.5px;
+  transform:perspective(700px) translateY(var(--ty,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform}
+#scReqModal .tla-chip span::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(130px circle at var(--mx,50%) var(--my,30%),rgba(239,135,49,.16),transparent 62%)}
+#scReqModal .tla-chip:hover span{--ty:-3px;border-color:rgba(239,135,49,.55);box-shadow:0 12px 24px rgba(6,58,99,.12)}
+#scReqModal .tla-chip:hover span::after{opacity:1}
+#scReqModal .tla-chip input:checked+span{border-color:var(--tla-orange);background:#fff7ee;box-shadow:0 0 0 3px rgba(239,135,49,.16),0 10px 22px rgba(6,58,99,.1);--ty:-1px}
+#scReqModal .tla-chip input:checked+span::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tla-orange)}
+#scReqModal .tla-chip.pop span{animation:tlaPop .32s var(--tla-spring)}
+@keyframes tlaPop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:none}}
+#scReqModal .tla-chip span small{font-size:11px}
+#scReqModal .tla-check .txt .tla-err{margin-top:4px}
+#scReqModal .tla-check.has-err .tla-err{display:block}
+#scReqModal .tla-field[data-group-req].has-err .tla-chip span{border-color:rgba(224,101,79,.6)}
+#scReqModal .tla-done-act{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#scReqModal .tla-done .tc-ref{display:inline-block;margin:0 0 10px;padding:5px 10px;font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--tla-navy);background:rgba(6,58,99,.06);border:1px solid var(--tla-line)}
+#scReqModal .tla-foot-note b{font-weight:700;color:var(--tla-navy)}
+/* night theme: the sheet turns dark with the rest of the site, instead of white text on a white sheet */
+body.theme-night #scReqModal{--tla-navy:#f5fbff;--tla-navy2:#9fd0f2;--tla-ink:#e6f1fb;--tla-mut:#9db3c8;--tla-line:rgba(255,255,255,.14);background:rgba(2,12,22,.62)}
+body.theme-night #scReqModal .tla-sheet{background:rgba(9,36,60,.95);border-color:rgba(255,255,255,.12);box-shadow:0 2px 6px rgba(0,0,0,.3),0 44px 90px rgba(0,0,0,.55)}
+body.theme-night #scReqModal .tla-head{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0))}
+body.theme-night #scReqModal .tla-foot{background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.05))}
+body.theme-night #scReqModal .tla-title,body.theme-night #scReqModal .tla-label,body.theme-night #scReqModal .tla-done h3{color:#f5fbff!important}
+body.theme-night #scReqModal .tla-sub,body.theme-night #scReqModal .tla-help,body.theme-night #scReqModal .tla-done p,body.theme-night #scReqModal .tla-count{color:#9db3c8!important}
+body.theme-night #scReqModal .tla-input,body.theme-night #scReqModal .tla-select,body.theme-night #scReqModal .tla-area{background:rgba(255,255,255,.07)!important;color:#f5fbff!important;border-color:rgba(255,255,255,.18)}
+body.theme-night #scReqModal .tla-input:focus,body.theme-night #scReqModal .tla-select:focus,body.theme-night #scReqModal .tla-area:focus{background:rgba(255,255,255,.11)!important;border-color:#ef8731}
+body.theme-night #scReqModal .tla-select option{color:#0b2540;background:#fff}
+body.theme-night #scReqModal .tla-input::placeholder,body.theme-night #scReqModal .tla-area::placeholder{color:#7f97ad!important}
+body.theme-night #scReqModal .tla-chip span{background:rgba(255,255,255,.06);color:#e6f1fb;border-color:rgba(255,255,255,.16)}
+body.theme-night #scReqModal .tla-chip input:checked+span{background:rgba(239,135,49,.16);border-color:#ef8731;color:#fff;box-shadow:0 0 0 3px rgba(239,135,49,.14)}
+body.theme-night #scReqModal .tla-chip span small{color:#9db3c8}
+body.theme-night #scReqModal .tla-check{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.16)}
+body.theme-night #scReqModal .tla-check .box{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35)}
+body.theme-night #scReqModal .tla-check .txt{color:#c9d8e6}
+body.theme-night #scReqModal .tla-close{background:rgba(255,255,255,.1);color:#e6f1fb}
+body.theme-night #scReqModal .tla-close:hover{background:rgba(255,255,255,.2);color:#fff}
+body.theme-night #scReqModal .tla-btn.ghost{background:rgba(255,255,255,.08);color:#f5fbff!important;border-color:rgba(255,255,255,.22)}
+body.theme-night #scReqModal .tla-btn.primary{color:#fff!important}
+body.theme-night #scReqModal .tla-steps span{background:rgba(255,255,255,.14)}
+body.theme-night #scReqModal .tla-done{background:rgba(9,36,60,.97)}
+body.theme-night #scReqModal .tla-done .tc-ref{color:#f5fbff;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+body.theme-night #scReqModal .tla-alert{background:rgba(224,101,79,.14);color:#ffb4a5}
+@media(max-width:600px){
+  #scReqModal .tla-chips.tri,#scReqModal .tla-chips{grid-template-columns:1fr 1fr}
+  #scReqModal .tla-chip span{padding:10px 10px;font-size:13px;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){#scReqModal .tla-chip span{transition:none!important;animation:none!important}}
+
+#scReqModal .tla-sheet{width:min(620px,100%)}
+#scReqModal .tla-body{padding-bottom:24px}
+#scReqModal .sc-more{margin:6px 0 14px;border:1px solid var(--tla-line);background:rgba(6,58,99,.03)}
+#scReqModal .sc-more>summary{list-style:none;cursor:pointer;padding:13px 16px;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:var(--tla-navy);display:flex;justify-content:space-between;align-items:center}
+#scReqModal .sc-more>summary::-webkit-details-marker{display:none}
+#scReqModal .sc-more>summary::after{content:'+';font-size:18px;line-height:1;color:var(--tla-orange);transition:transform .25s}
+#scReqModal .sc-more[open]>summary::after{transform:rotate(45deg)}
+#scReqModal .sc-more-in{padding:4px 16px 8px}
+#scReqModal .sc-more .tla-legend{margin-top:12px}
+body.theme-night #scReqModal .sc-more{background:rgba(255,255,255,.04)}
+body.theme-night #scReqModal .sc-more>summary{color:#f5fbff}
 /* Travel Club: roster, group chat link, joiner chat button, dashboard popups */
 #p-account .ac-ostats{grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
 #p-account .ac-osub2{margin:20px 0 0;font:800 11px 'Raleway',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ac-mut)}
