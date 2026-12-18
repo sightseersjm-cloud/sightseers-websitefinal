@@ -480,7 +480,7 @@
       "per": "person",
       "cap": null
     },
-    "Reach Falls & Boston Jerk Centre Experience": {
+    "Reach Falls & Boston Jerk Center Experience": {
       "country": "Jamaica",
       "area": "Portland",
       "type": "land",
@@ -984,7 +984,7 @@
     },
     "Barbados": {
       "price": null,
-      "per": "enquire"
+      "per": "inquire"
     },
     "Saint Lucia": {
       "price": 64.92,
@@ -992,19 +992,19 @@
     },
     "Curacao": {
       "price": null,
-      "per": "enquire"
+      "per": "inquire"
     },
     "The Bahamas": {
       "price": null,
-      "per": "enquire"
+      "per": "inquire"
     },
     "Belize": {
       "price": null,
-      "per": "enquire"
+      "per": "inquire"
     },
     "Dominican Republic": {
       "price": null,
-      "per": "enquire"
+      "per": "inquire"
     }
   }
 }

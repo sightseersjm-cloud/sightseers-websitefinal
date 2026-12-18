@@ -5,13 +5,13 @@
     {
       "id": "general",
       "label": "Any Sight Seers activity",
-      "activities": "a tour, excursion, team event or other activity organised by Sight Seers Caribbean Adventures (\"Sight Seers\") in the Caribbean, including travel by coach, van or boat between the meeting point and the activity",
+      "activities": "a tour, excursion, team event or other activity organized by Sight Seers Caribbean Adventures (\"Sight Seers\") in the Caribbean, including travel by coach, van or boat between the meeting point and the activity",
       "apparel": false
     },
     {
       "id": "summit",
       "label": "The Summit Challenge",
-      "activities": "The Summit Challenge, a scored team event, organised by Sight Seers Caribbean Adventures (\"Sight Seers\"). It includes a climbing relay, laser tag, an ATV ride, a train tour and team games, and travel by coach, including the connector service, between the meeting point and the venue. Some activities are provided by third-party venue operators and guides",
+      "activities": "The Summit Challenge, a scored team event, organized by Sight Seers Caribbean Adventures (\"Sight Seers\"). It includes a climbing relay, laser tag, an ATV ride, a train tour and team games, and travel by coach, including the connector service, between the meeting point and the venue. Some activities are provided by third-party venue operators and guides",
       "apparel": true,
       "bring": [
         "Comfortable activewear suited to climbing and laser tag",
@@ -76,7 +76,7 @@
     },
     {
       "h": "Equipment and conduct",
-      "t": "I will take care of equipment I am given. I may be asked to leave an activity, without a refund, if my behaviour puts myself or others at risk."
+      "t": "I will take care of equipment I am given. I may be asked to leave an activity, without a refund, if my behavior puts myself or others at risk."
     },
     {
       "h": "My details",

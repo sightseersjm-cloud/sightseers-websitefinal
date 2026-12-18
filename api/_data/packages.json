@@ -102,7 +102,7 @@
       }
     },
     "acts": 1001.6,
-    "note": "Airport pickup and drop-off is round trip in Montego Bay. For other pickup locations, enquire with us for a rate."
+    "note": "Airport pickup and drop-off is round trip in Montego Bay. For other pickup locations, inquire with us for a rate."
   },
   "Barbados": {
     "label": "Barbados",
@@ -197,7 +197,7 @@
         "name": "Barbados 5-Day Signature: Airport Pickup & Drop-off",
         "price": null,
         "label": "Airport pickup & drop-off",
-        "per": "enquire",
+        "per": "inquire",
         "included": false
       },
       "driver": {
@@ -343,7 +343,7 @@
         "n": 2,
         "am": {
           "when": "Morning",
-          "title": "Willemstad colour & coast walk",
+          "title": "Willemstad color & coast walk",
           "place": "Punda & Pietermaai",
           "meta": "At leisure"
         },
@@ -409,7 +409,7 @@
         "name": "Curacao 5-Day Signature: Airport Pickup & Drop-off",
         "price": null,
         "label": "Airport pickup & drop-off",
-        "per": "enquire",
+        "per": "inquire",
         "included": false
       },
       "driver": {
@@ -514,7 +514,7 @@
         "name": "Bahamas 5-Day Signature: Airport Pickup & Drop-off",
         "price": null,
         "label": "Airport pickup & drop-off",
-        "per": "enquire",
+        "per": "inquire",
         "included": false
       },
       "driver": {
@@ -619,7 +619,7 @@
         "name": "Belize 5-Day Signature: Airport Pickup & Drop-off",
         "price": null,
         "label": "Airport pickup & drop-off",
-        "per": "enquire",
+        "per": "inquire",
         "included": false
       },
       "driver": {
@@ -724,7 +724,7 @@
         "name": "Dominican Republic 5-Day Signature: Airport Pickup & Drop-off",
         "price": null,
         "label": "Airport pickup & drop-off",
-        "per": "enquire",
+        "per": "inquire",
         "included": false
       },
       "driver": {
