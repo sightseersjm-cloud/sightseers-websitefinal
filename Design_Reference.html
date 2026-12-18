@@ -13956,7 +13956,7 @@ body.theme-night #p-summit-challenge{
 #p-summit-challenge .sc-res.wc{color:#f4cf6a!important}
 #p-summit-challenge .sc-spin .sc-btn{margin-top:18px}
 #p-summit-challenge .sc-spin small{display:block;margin-top:14px;font-size:12px;letter-spacing:.4px;color:rgba(255,255,255,.6)!important}
-#p-summit-challenge .sc-conf{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:5}
+#p-summit-challenge .sc-conf{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #p-summit-challenge .sc-conf i{position:absolute;top:44%;left:50%;width:9px;height:14px;opacity:0;will-change:transform,opacity}
 @media (prefers-reduced-motion:reduce){#p-summit-challenge .sc-wheel{transition:none}}
 </style>
@@ -14037,9 +14037,9 @@ body.theme-night #p-summit-challenge{
       <div class="sc-res" id="scRes" aria-live="polite">&nbsp;</div>
       <button type="button" class="sc-btn primary" id="scSpinBtn">Spin the wheel</button>
       <small>An example spin. Your team spins on the day.</small>
-      <div class="sc-conf" id="scConf" aria-hidden="true"></div>
     </div>
   </div>
+  <canvas class="sc-conf" id="scConf" aria-hidden="true"></canvas>
 </section>
 
 <section class="sc-sec" id="scFlow">
@@ -14120,18 +14120,83 @@ body.theme-night #p-summit-challenge{
       });
       w.innerHTML='<svg viewBox="0 0 200 200" aria-hidden="true">'+p+'</svg>';
     }
-    function burst(team){
-      var host=el('scConf'),box=el('scSpin');if(!host||!box)return;
-      var wb=box.querySelector('.sc-wheelbox').getBoundingClientRect(),bx=box.getBoundingClientRect();
-      var ox=wb.left-bx.left+wb.width/2,oy=wb.top-bx.top+wb.height/2,cols=CONF[team];
-      for(var k=0;k<90;k++){
-        var c=document.createElement('i');c.style.left=ox+'px';c.style.top=oy+'px';
-        c.style.background=cols[k%cols.length];c.style.borderRadius=(k%3===0?'50%':'1px');
-        host.appendChild(c);
-        var ang=Math.random()*Math.PI*2,dist=120+Math.random()*260,dx=Math.cos(ang)*dist,dy=Math.sin(ang)*dist-80,fall=260+Math.random()*220;
-        c.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:'translate('+dx.toFixed(0)+'px,'+dy.toFixed(0)+'px) rotate('+(Math.random()*540|0)+'deg)',opacity:1,offset:.45},{transform:'translate('+(dx*1.15).toFixed(0)+'px,'+(dy+fall).toFixed(0)+'px) rotate('+(Math.random()*900|0)+'deg)',opacity:0}],{duration:1900+Math.random()*900,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+    /* Confetti: paper, foil and ribbon pieces fired from two cannons and a pop above the wheel.
+       Each piece has air drag, gravity with a terminal speed, a sideways sway and a 3D flip,
+       so it tumbles and catches the light the way real confetti does. */
+    var pieces=[],raf=0,last=0,cx=null,W=0,H=0,DPR=1;
+    function shade(hex,k){var n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k);return 'rgb('+Math.min(255,r)+','+Math.min(255,g)+','+Math.min(255,b)+')';}
+    function fit(host){
+      DPR=Math.min(2,window.devicePixelRatio||1);var r=host.parentNode.getBoundingClientRect();
+      W=r.width;H=r.height;host.width=Math.round(W*DPR);host.height=Math.round(H*DPR);cx=host.getContext('2d');
+    }
+    function make(x,y,ang,spd,cols){
+      var kind=Math.random(),type=kind<.58?'paper':kind<.8?'ribbon':kind<.93?'foil':'dot';
+      var col=cols[(Math.random()*cols.length)|0];
+      return {x:x,y:y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,type:type,col:col,
+        w:type==='ribbon'?3.5+Math.random()*2.5:type==='dot'?3.5+Math.random()*2.5:8+Math.random()*8,
+        h:type==='ribbon'?20+Math.random()*18:type==='dot'?0:5+Math.random()*6,
+        rot:Math.random()*6.28,vr:(Math.random()-.5)*9,flip:Math.random()*6.28,fv:5+Math.random()*9,
+        drag:type==='ribbon'?1.7+Math.random()*.8:1.1+Math.random()*1.2,term:(type==='ribbon'?75:100)+Math.random()*95,
+        sway:Math.random()*6.28,sf:2+Math.random()*3,sa:(type==='ribbon'?38:26)+Math.random()*30,
+        age:0,life:5+Math.random()*2.5,wave:Math.random()*6.28};
+    }
+    function frame(t){
+      var dt=Math.min(.033,(t-last)/1000||.016);last=t;
+      cx.clearRect(0,0,W*DPR,H*DPR);cx.setTransform(DPR,0,0,DPR,0,0);
+      var alive=0;
+      for(var i=0;i<pieces.length;i++){
+        var q=pieces[i];q.age+=dt;
+        if(q.age>q.life||q.y>H+40)continue;alive++;
+        /* air drag slows the launch quickly, gravity pulls down to a terminal speed */
+        var dk=Math.exp(-q.drag*dt);q.vx*=dk;q.vy*=dk;q.vy+=620*dt;
+        if(q.vy>q.term)q.vy+=(q.term-q.vy)*Math.min(1,dt*5);
+        q.sway+=q.sf*dt;
+        q.x+=(q.vx+Math.cos(q.sway)*q.sa*(q.age>.5?1:q.age*2))*dt;q.y+=q.vy*dt;
+        q.rot+=q.vr*dt;q.flip+=q.fv*dt;q.wave+=dt*7;
+        var f=Math.cos(q.flip),side=f>=0,face=Math.abs(f);
+        var fade=q.age>q.life-.9?Math.max(0,(q.life-q.age)/.9):1;
+        cx.save();cx.globalAlpha=fade;cx.translate(q.x,q.y);cx.rotate(q.rot);
+        if(q.type==='dot'){
+          cx.scale(1,Math.max(.18,face));cx.fillStyle=side?q.col:shade(q.col,.8);cx.beginPath();cx.arc(0,0,q.w,0,6.283);cx.fill();
+        }else if(q.type==='ribbon'){
+          /* a thin streamer that curls as it falls */
+          cx.strokeStyle=side?q.col:shade(q.col,.8);cx.lineWidth=q.w*Math.max(.35,face);cx.lineCap='round';
+          cx.beginPath();var L=q.h;cx.moveTo(0,-L/2);
+          cx.bezierCurveTo(Math.sin(q.wave)*6,-L/6,-Math.sin(q.wave)*6,L/6,Math.sin(q.wave+1)*5,L/2);cx.stroke();
+        }else{
+          cx.scale(1,Math.max(.08,face));
+          var base=side?q.col:shade(q.col,.78);
+          if(q.type==='foil'){
+            var g=cx.createLinearGradient(-q.w/2,-q.h/2,q.w/2,q.h/2);
+            g.addColorStop(0,shade(q.col,side?1.3:.9));g.addColorStop(.5,side?'#ffffff':shade(q.col,.85));g.addColorStop(1,shade(q.col,side?.95:.7));base=g;
+          }
+          cx.fillStyle=base;cx.fillRect(-q.w/2,-q.h/2,q.w,q.h);
+          if(face>.93&&q.type==='foil'){cx.fillStyle='rgba(255,255,255,.65)';cx.fillRect(-q.w/2,-q.h/2,q.w,q.h);}
+        }
+        cx.restore();
       }
-      setTimeout(function(){host.innerHTML='';},3200);
+      if(alive>0)raf=requestAnimationFrame(frame);
+      else{cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,host().width,host().height);raf=0;pieces=[];}
+    }
+    function host(){return el('scConf');}
+    function burst(team){
+      var h=host(),box=el('scSpin');if(!h||!box||!h.getContext)return;
+      fit(h);
+      var sec=h.parentNode.getBoundingClientRect(),wb=box.querySelector('.sc-wheelbox').getBoundingClientRect();
+      var wx=wb.left-sec.left+wb.width/2,wy=wb.top-sec.top+wb.height/2,rad=wb.width/2;
+      var cols=CONF[team].concat(['#ffffff','#f4cf6a','#e9b23a']);
+      pieces=pieces.slice(0);
+      var k,sc=W<600?.55:1,fire=function(x,y,a0,spread,n,s0,s1){n=Math.round(n*sc);for(k=0;k<n;k++){var a=a0+(Math.random()-.5)*spread;pieces.push(make(x,y,a,s0+Math.random()*(s1-s0),cols));}};
+      /* two cannons in the lower corners of the band fire up and across, so the pieces arc over the wheel and rain down */
+      var lx=W*.03,rx=W*.97,cy=H*.8;
+      fire(lx,cy,-1.08,.55,85,950,1500);
+      fire(rx,cy,-Math.PI+1.08,.55,85,950,1500);
+      /* a second, softer round from each cannon */
+      setTimeout(function(){fire(lx,cy,-1.2,.7,45,700,1250);fire(rx,cy,-Math.PI+1.2,.7,45,700,1250);},260);
+      /* a pop above the wheel, and a late sprinkle that drifts down */
+      setTimeout(function(){fire(wx,wy-rad*1.05,-Math.PI/2,2.6,45,260,620);},140);
+      setTimeout(function(){fire(W*.5,Math.max(10,wy-rad-60),-Math.PI/2,3.4,40,90,300);},700);
+      if(!raf){last=performance.now();raf=requestAnimationFrame(frame);}
     }
     function spin(){
       if(busy)return;draw();busy=true;
