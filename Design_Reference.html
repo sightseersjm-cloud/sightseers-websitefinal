@@ -188,6 +188,8 @@ button{font-family:'Raleway',sans-serif;cursor:pointer}
 .hero{position:relative;height:min(100vh,980px);min-height:780px;overflow:hidden}
 .slide{position:absolute;inset:0;background-size:cover;background-position:center center;opacity:0;transform:scale(1.06);transition:opacity 1.4s var(--ease-out-expo),transform 9s var(--ease-out-quint);pointer-events:none;will-change:opacity,transform}
 .slide.active{opacity:1;transform:scale(1);pointer-events:auto}
+.hero-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;z-index:-1;display:block}
+@media (prefers-reduced-motion:reduce){.hero-vid{display:none}}
 .slide::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,20,40,.82) 0%,rgba(10,20,40,.48) 46%,rgba(10,20,40,.14) 100%);pointer-events:none}
 .hero-content{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);width:100%;max-width:1280px;padding:0 44px;color:#fff}
 .hero-reveal{display:block;overflow:hidden}
@@ -9354,7 +9356,8 @@ html body .navbar .cart-count{top:-7px;right:-7px;border:2px solid #fff;box-sizi
 
 <section class="hero" id="hero">
 
-<div class="slide active hero-animate" style="background-image:url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=1800&amp;q=85&auto=format&fit=crop')">
+<div class="slide active hero-animate" data-duration="8500" style="background-image:url('/assets/hero/ocho-rios-jet-car-poster.jpg')">
+<video class="hero-vid" id="heroVid" muted loop playsinline preload="auto" poster="/assets/hero/ocho-rios-jet-car-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
 <div class="hero-content">
 <div class="hero-reveal hero-reveal--delay1"><span class="hero-small hero-small--down" id="heroSlide1Eyebrow">Curated Caribbean Living</span></div>
 <div class="hero-reveal hero-reveal--delay2"><h1 class="hero-title hero-title--down"><span id="heroSlide1Title">Your Group. Our Islands.</span><em id="heroSlide1Em">Every Detail Handled.</em></h1></div>
@@ -29533,6 +29536,22 @@ function nextSlide(){goSlide((curSlide+1)%slLen);}
 function prevSlide(){goSlide((curSlide-1+slLen)%slLen);}
 refreshHeroAnimation(curSlide);
 scheduleHeroSlide();
+/* Home hero video (Ocho Rios jet car). Light file on phones, plays only while its slide is showing, skipped for reduced motion or data saver. */
+(function(){
+  var v=document.getElementById('heroVid');if(!v)return;
+  var slide=v.parentNode;
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var sd=navigator.connection&&navigator.connection.saveData;
+  if(rm||sd){v.remove();return;}
+  v.src=(window.innerWidth<820)?'/assets/hero/ocho-rios-jet-car-m.mp4':'/assets/hero/ocho-rios-jet-car.mp4';
+  function sync(){
+    if(slide.classList.contains('active')){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}
+    else{v.pause();}
+  }
+  new MutationObserver(sync).observe(slide,{attributes:true,attributeFilter:['class']});
+  v.addEventListener('error',function(){v.remove();});
+  sync();
+})();
 
 /* ── TESTIMONIALS ────────────────── */
 
