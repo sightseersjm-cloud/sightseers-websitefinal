@@ -186,8 +186,10 @@ button{font-family:'Raleway',sans-serif;cursor:pointer}
 
 /* ======== HERO ======== */
 .hero{position:relative;height:min(100vh,980px);min-height:780px;overflow:hidden}
-.slide{position:absolute;inset:0;background-size:cover;background-position:center center;opacity:0;transform:scale(1.06);transition:opacity 1.4s var(--ease-out-expo),transform 9s var(--ease-out-quint);pointer-events:none;will-change:opacity,transform}
-.slide.active{opacity:1;transform:scale(1);pointer-events:auto}
+.slide{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center center;opacity:0;transform:scale(1.06);transition:opacity 1.3s cubic-bezier(.4,0,.2,1),transform 9s var(--ease-out-quint);pointer-events:none;will-change:opacity,transform}
+.slide.active{opacity:1;transform:scale(1);pointer-events:auto;z-index:2}
+.slide.leaving{opacity:1;z-index:1}
+.slide--jet,.slide--jet.active{transform:none}
 .slide--jet{background-color:#062e4b}
 .slide--jet .hero-sub{max-width:500px}
 .hero-jet-media{position:absolute;inset:0;z-index:-1;overflow:hidden}
@@ -9365,7 +9367,7 @@ html body .navbar .cart-count{top:-7px;right:-7px;border:2px solid #fff;box-sizi
 
 <section class="hero" id="hero">
 
-<div class="slide active hero-animate" style="background-image:url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=1800&amp;q=85&auto=format&fit=crop')">
+<div class="slide" style="background-image:url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=1800&amp;q=85&auto=format&fit=crop')">
 <div class="hero-content">
 <div class="hero-reveal hero-reveal--delay1"><span class="hero-small hero-small--down" id="heroSlide1Eyebrow">Curated Caribbean Living</span></div>
 <div class="hero-reveal hero-reveal--delay2"><h1 class="hero-title hero-title--down"><span id="heroSlide1Title">Your Group. Our Islands.</span><em id="heroSlide1Em">Every Detail Handled.</em></h1></div>
@@ -9396,7 +9398,7 @@ html body .navbar .cart-count{top:-7px;right:-7px;border:2px solid #fff;box-sizi
 <a class="btn-secondary" href="#" onclick="nav('contact');return false;">Get In Touch</a>
 </div></div>
 </div>
-</div><div class="slide slide--jet" data-duration="7400">
+</div><div class="slide slide--jet active hero-animate" data-duration="5600">
 <div class="hero-jet-media"><video class="hero-vid" id="heroVid" muted playsinline preload="none" poster="/assets/hero/ocho-rios-jet-car-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></div>
 <div class="hero-content">
 <div class="hero-reveal hero-reveal--delay1"><span class="hero-small hero-small--down">Jet Car Adventures &middot; Ocho Rios</span></div>
@@ -9410,10 +9412,10 @@ html body .navbar .cart-count{top:-7px;right:-7px;border:2px solid #fff;box-sizi
 </div><button type="button" class="harrow ha-prev" onclick="prevSlide()" aria-label="Previous slide"><i class="fas fa-chevron-left"></i></button>
 <button type="button" class="harrow ha-next" onclick="nextSlide()" aria-label="Next slide"><i class="fas fa-chevron-right"></i></button>
 <div class="hero-dots" id="heroDots">
-<button type="button" class="hdot on" onclick="goSlide(0)" aria-label="Show slide 1"></button>
-<button type="button" class="hdot" onclick="goSlide(1)" aria-label="Show slide 2"></button>
-<button type="button" class="hdot" onclick="goSlide(2)" aria-label="Show slide 3"></button>
-<button type="button" class="hdot" onclick="goSlide(3)" aria-label="Show slide 4"></button>
+<button type="button" class="hdot on" data-s="3" onclick="goSlide(3)" aria-label="Show slide 1"></button>
+<button type="button" class="hdot" data-s="0" onclick="goSlide(0)" aria-label="Show slide 2"></button>
+<button type="button" class="hdot" data-s="1" onclick="goSlide(1)" aria-label="Show slide 3"></button>
+<button type="button" class="hdot" data-s="2" onclick="goSlide(2)" aria-label="Show slide 4"></button>
 </div>
 </section>
 
@@ -29528,12 +29530,21 @@ function switchDest(n,el){
 }
 
 /* ── HERO SLIDER ─────────────────── */
-let curSlide=0,slLen=4,heroTimer=null;
+let curSlide=3,slLen=4,heroTimer=null; /* the jet car slide (index 3) opens the hero; the others follow in their original order */
 function refreshHeroAnimation(index){
   const slides=document.querySelectorAll('.slide');
-  slides.forEach(slide=>slide.classList.remove('hero-animate'));
   const activeSlide=slides[index];
+  /* the slide that is fading out keeps its text until the fade has finished, so nothing pops off */
+  slides.forEach(slide=>{
+    if(slide===activeSlide) return;
+    if(slide.classList.contains('hero-animate')){
+      clearTimeout(slide._ht);
+      slide._ht=setTimeout(()=>{ if(!slide.classList.contains('active')) slide.classList.remove('hero-animate'); },1700);
+    }
+  });
   if(!activeSlide) return;
+  clearTimeout(activeSlide._ht);
+  activeSlide.classList.remove('hero-animate');
   void activeSlide.offsetWidth;
   activeSlide.classList.add('hero-animate');
 }
@@ -29546,8 +29557,15 @@ function scheduleHeroSlide(){
   heroTimer=setTimeout(nextSlide,getHeroSlideDuration(curSlide));
 }
 function goSlide(n){
-  document.querySelectorAll('.slide').forEach((s,i)=>s.classList.toggle('active',i===n));
-  document.querySelectorAll('.hdot').forEach((d,i)=>d.classList.toggle('on',i===n));
+  const prevActive=document.querySelector('.hero .slide.active');
+  const allSlides=document.querySelectorAll('.slide');
+  if(prevActive && prevActive!==allSlides[n]){
+    prevActive.classList.add('leaving');
+    clearTimeout(prevActive._lv);
+    prevActive._lv=setTimeout(()=>prevActive.classList.remove('leaving'),1500);
+  }
+  allSlides.forEach((s,i)=>s.classList.toggle('active',i===n));
+  document.querySelectorAll('.hdot').forEach(d=>d.classList.toggle('on',Number(d.dataset.s)===n));
   curSlide=n;
   refreshHeroAnimation(n);
   scheduleHeroSlide();
@@ -29565,8 +29583,9 @@ scheduleHeroSlide();
   if(rm||sd){v.remove();return;}
   var srcSet=false;
   function sync(){
+    if(!slide.classList.contains('active') && slide.classList.contains('leaving')) return;
     if(slide.classList.contains('active')){if(!srcSet){srcSet=true;v.src=(window.innerWidth<820)?'/assets/hero/ocho-rios-jet-car-m.mp4':'/assets/hero/ocho-rios-jet-car.mp4';}try{v.currentTime=0;}catch(e){}var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}
-    else{v.pause();}
+    else{v.pause();try{v.currentTime=0;}catch(e){}}
   }
   new MutationObserver(sync).observe(slide,{attributes:true,attributeFilter:['class']});
   v.addEventListener('error',function(){v.remove();});
