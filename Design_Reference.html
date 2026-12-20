@@ -195,15 +195,17 @@ button{font-family:'Raleway',sans-serif;cursor:pointer}
 .hero .slide--jet .hero-small{margin-bottom:8px}
 .hero-jet-media{position:absolute;inset:0;z-index:-1;overflow:hidden}
 .hero-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;transform-origin:100% 100%;transform:scale(1.22) translateX(18%);display:block}
+.hero-water{display:none}
 @media (max-width:820px){
   /* Phone: the footage sits on top and real water carries on under the text, so the slide uses the same overlay as the lounge slide instead of fading to black */
   .hero .slide--jet{background-color:#14505c}
-  .hero-jet-media::before{content:'';position:absolute;left:0;right:0;top:34%;bottom:0;background:url('/assets/hero/ocho-rios-water.jpg') 50% 0/cover no-repeat}
-  .hero-jet-media .hero-vid{bottom:auto;height:44%!important;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 80%,transparent 100%)}
+  .hero-jet-media::before{content:'';position:absolute;left:0;right:0;top:34%;bottom:0;background:url('/assets/hero/ocho-rios-water-start.jpg') 50% 0/cover no-repeat}
+  .hero-jet-media .hero-water{display:block;z-index:0;position:absolute;left:0;top:34%;width:100%;height:66%!important;object-fit:cover;object-position:50% 0}
+  .hero-jet-media .hero-vid{bottom:auto;height:44%!important;-webkit-mask-image:linear-gradient(180deg,#000 93%,transparent 100%);mask-image:linear-gradient(180deg,#000 93%,transparent 100%);z-index:1}
   .hero-vid{object-position:58% 100%;transform:none}
   .slide--jet .hero-sub{max-width:none}
 }
-@media (prefers-reduced-motion:reduce){.hero-vid{display:none}}
+@media (prefers-reduced-motion:reduce){.hero-vid,.hero-jet-media .hero-water{display:none}}
 .slide::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,20,40,.82) 0%,rgba(10,20,40,.48) 46%,rgba(10,20,40,.14) 100%);pointer-events:none}
 .hero-content{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);width:100%;max-width:1280px;padding:0 44px;color:#fff}
 .hero-reveal{display:block;overflow:hidden}
@@ -2735,6 +2737,8 @@ body.account-clean .account-sec{padding-bottom:110px}
 .community-point{background:rgba(255,255,255,.12);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16)}
 .community-point strong,.community-copy span,.community-copy h3,.community-copy p{color:#fff}.community-point p{color:rgba(255,255,255,.82)}
 .ss-bot-launcher{border:none}
+/* Steps aside while it would cover a hero button or arrow on a small screen; comes back as soon as the page scrolls */
+.ss-bot-launcher.ss-bot-tucked{opacity:0;transform:scale(.8);pointer-events:none;transition:opacity .25s,transform .25s}
 .ss-bot-panel{background:rgba(255,255,255,.78);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.55);box-shadow:0 28px 70px rgba(14,28,50,.22)}
 .ss-bot-head{position:relative;overflow:hidden;background:linear-gradient(135deg,#072f4f,#0f4f72 60%,#f5793b)}
 .ss-bot-head::after{content:'';position:absolute;right:-40px;top:-30px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 68%);pointer-events:none}
@@ -9402,7 +9406,7 @@ html body .navbar .cart-count{top:-7px;right:-7px;border:2px solid #fff;box-sizi
 </div></div>
 </div>
 </div><div class="slide slide--jet active hero-animate" data-duration="15200">
-<div class="hero-jet-media"><video class="hero-vid" id="heroVid" muted playsinline preload="none" poster="/assets/hero/ocho-rios-jet-car-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></div>
+<div class="hero-jet-media"><video class="hero-water" id="heroWater" muted playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video><video class="hero-vid" id="heroVid" muted playsinline preload="none" poster="/assets/hero/ocho-rios-jet-car-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></div>
 <div class="hero-content">
 <div class="hero-reveal hero-reveal--delay1"><span class="hero-small hero-small--down">Jet Car Adventures &middot; Ocho Rios</span></div>
 <div class="hero-reveal hero-reveal--delay2"><h1 class="hero-title hero-title--down"><span>Paradise in Motion.</span><em>Experience Ocho Rios by Sea.</em></h1></div>
@@ -29583,16 +29587,46 @@ scheduleHeroSlide();
   var slide=v.closest('.slide');
   var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var sd=navigator.connection&&navigator.connection.saveData;
+  var w=document.getElementById('heroWater'); /* phones: moving water under the text, cut from the same footage and kept in step with it */
+  if(w&&(rm||sd||!matchMedia('(max-width:820px)').matches)){w.remove();w=null;}
   if(rm||sd){v.remove();return;}
+  function water(){
+    if(!w)return;
+    if(v.paused&&!v.ended){w.pause();return;}
+    if(v.ended)return;
+    if(!w.src)w.src='/assets/hero/ocho-rios-water.mp4';
+    if(w.readyState&&Math.abs(w.currentTime-v.currentTime)>.3){try{w.currentTime=v.currentTime;}catch(e){}}
+    if(w.paused){var p=w.play();if(p&&p.catch)p.catch(function(){});}
+  }
+  if(w){['playing','pause','seeked','timeupdate'].forEach(function(n){v.addEventListener(n,water);});w.addEventListener('error',function(){w.remove();w=null;});}
   var srcSet=false;
   function sync(){
     if(!slide.classList.contains('active') && slide.classList.contains('leaving')) return;
-    if(slide.classList.contains('active')){if(!srcSet){srcSet=true;v.src=(window.innerWidth<820)?'/assets/hero/ocho-rios-jet-car-m.mp4':'/assets/hero/ocho-rios-jet-car.mp4';}try{v.currentTime=0;}catch(e){}var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}
+    if(slide.classList.contains('active')){if(!srcSet){srcSet=true;var ph=window.innerWidth<820;v.src=ph?'/assets/hero/ocho-rios-jet-car-m.mp4':'/assets/hero/ocho-rios-jet-car.mp4';if(ph){v.loop=true;if(w)w.loop=true;}}try{v.currentTime=0;}catch(e){}var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}
     else{v.pause();try{v.currentTime=0;}catch(e){}}
   }
   new MutationObserver(sync).observe(slide,{attributes:true,attributeFilter:['class']});
   v.addEventListener('error',function(){v.remove();});
   sync();
+})();
+
+/* Chat button: hide it only while it sits on top of a hero button or arrow (short phone screens). */
+(function(){
+  var raf=0;
+  function hit(a,b){return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;}
+  function check(){raf=0;
+    var l=document.getElementById('ssBotLauncher');if(!l)return;
+    var tucked=false;
+    if(window.innerWidth<=1024){
+      var lr=l.getBoundingClientRect();lr={left:lr.left-6,right:lr.right+6,top:lr.top-6,bottom:lr.bottom+6};
+      document.querySelectorAll('#hero .slide.active .hero-btns a,#hero .harrow').forEach(function(e){var r=e.getBoundingClientRect();if(r.width&&hit(lr,r))tucked=true;});
+    }
+    l.classList.toggle('ss-bot-tucked',tucked);
+  }
+  function q(){if(!raf)raf=requestAnimationFrame(check);}
+  addEventListener('scroll',q,{passive:true});addEventListener('resize',q);
+  var h=document.getElementById('hero');if(h)new MutationObserver(q).observe(h,{subtree:true,attributes:true,attributeFilter:['class']});
+  setTimeout(q,800);setTimeout(q,2500);
 })();
 
 /* ── TESTIMONIALS ────────────────── */
@@ -48105,8 +48139,9 @@ html body .mv-pk,html body .dest-package-card,html body .bx-card:has(.bx-more){c
 @media (max-width:1024px){
   #hero .harrow{display:flex!important;top:auto!important;bottom:12px!important;transform:none!important;width:44px;height:44px;z-index:6;
     background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.6);-webkit-tap-highlight-color:transparent}
-  #hero .ha-prev{left:calc(50% - 116px)!important;right:auto!important}
-  #hero .ha-next{right:calc(50% - 116px)!important;left:auto!important}
+  /* 135px = half the row of bars (79px) + a 12px gap + the 44px arrow, so the arrows never touch the bars */
+  #hero .ha-prev{left:calc(50% - 135px)!important;right:auto!important}
+  #hero .ha-next{right:calc(50% - 135px)!important;left:auto!important}
   #hero .harrow:hover{background:rgba(0,0,0,.38);border-color:rgba(255,255,255,.6);transform:none!important}
   #hero .harrow:active{background:var(--orange);border-color:var(--orange);transform:scale(.94)!important}
   #hero .hero-dots{bottom:32px!important;z-index:6}
