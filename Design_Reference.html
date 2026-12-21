@@ -9409,9 +9409,9 @@ html body .navbar .cart-count{top:-7px;right:-7px;border:2px solid #fff;box-sizi
 <div class="hero-content">
 <div class="hero-reveal hero-reveal--delay1"><span class="hero-small hero-small--down">Jet Car Adventures &middot; Ocho Rios</span></div>
 <div class="hero-reveal hero-reveal--delay2"><h1 class="hero-title hero-title--down"><span>Paradise in Motion.</span><em>Experience Ocho Rios by Sea.</em></h1></div>
-<div class="hero-reveal hero-reveal--delay3"><p class="hero-sub hero-sub--down">Discover Jamaica&rsquo;s breathtaking coastline with an unforgettable jet car adventure.</p></div>
+<div class="hero-reveal hero-reveal--delay3"><p class="hero-sub hero-sub--down">Discover Jamaica&rsquo;s breathtaking coastline with an unforgettable jet car adventure. Group size: 3 guests.</p></div>
 <div class="hero-reveal hero-reveal--delay4"><div class="hero-btns">
-<a class="btn-primary" href="#" onclick="openStartPlanning('Jamaica','Jet Car Experience, Ocho Rios','Water Experience','Interested in booking a jet car in Ocho Rios.');return false;">Book a Jet Car</a>
+<a class="btn-primary" href="#" onclick="openStartPlanning('Jamaica','Jet Car Experience, Ocho Rios','Water Experience','Interested in booking a jet car in Ocho Rios for a group of 3.',3);return false;">Book a Jet Car</a>
 <a class="btn-secondary" href="#" onclick="nav('tours');return false;">See Water Escapes</a>
 </div></div>
 </div>
@@ -28908,6 +28908,13 @@ function applyBookingPrefill(prefill={}){
       el.value=val;
     }
   });
+  /* A set group size (the jet car is 3 guests) fills the travelers box and lowers the usual minimum of 5 for that request only. */
+  const gsField=document.getElementById('b_gs');
+  if(gsField){
+    const gsN=Number(prefill.guests)||0, gsLab=document.querySelector('label[for="b_gs"] span');
+    if(gsN>=1){gsField.value=String(gsN);gsField.min=String(gsN);gsField.dataset.minGuests=String(gsN);if(gsLab)gsLab.textContent='(group size '+gsN+')';}
+    else if(gsField.dataset.minGuests){delete gsField.dataset.minGuests;gsField.min='5';if(gsLab)gsLab.textContent='(5 or more)';if(Number(gsField.value)<5)gsField.value='5';}
+  }
   const packageField=document.getElementById('b_package');
   if(packageField){
     packageField.dataset.lastSyncedValue=(packageField.value||'').trim();
@@ -28970,7 +28977,8 @@ function ssInquiryOk(ids,from){
   if(!dt)return bad(ids.date,ids.dateEnd?'Please choose your start date.':'Please choose your travel date.');
   if(ids.dateEnd){var de=el(ids.dateEnd)&&el(ids.dateEnd).value;if(!de)return bad(ids.dateEnd,'Please choose your end date.');if(de<dt)return bad(ids.dateEnd,'Your end date must be on or after your start date.');}
   var n=el(ids.party)?Number(el(ids.party).value):0;
-  if(!(n>=5)||Math.floor(n)!==n)return bad(ids.party,'Please enter how many travelers, a whole number from 5 up.');
+  var minN=(el(ids.party)&&Number(el(ids.party).dataset.minGuests))||5;
+  if(!(n>=minN)||Math.floor(n)!==n)return bad(ids.party,'Please enter how many travelers, a whole number from '+minN+' up.');
   if(ids.budget){var b=el(ids.budget)?Number(el(ids.budget).value):0;if(!(b>0))return bad(ids.budget,'Please enter your exact total budget in US dollars.');}
   return true;
 }
@@ -29251,7 +29259,7 @@ function resolveStartPlanningSelection(packageTitle='', packageType='', note='')
 bindBookingSelectionSync();
 syncBookingSelectionFromType(false);
 
-function openStartPlanning(destination='', packageTitle='', packageType='', note=''){
+function openStartPlanning(destination='', packageTitle='', packageType='', note='', guests=0){
   const selection = resolveStartPlanningSelection(packageTitle, packageType, note);
   nav('booking');
   setTimeout(()=>{
@@ -29260,7 +29268,8 @@ function openStartPlanning(destination='', packageTitle='', packageType='', note
       type: selection.experienceType || packageType || 'Custom Package',
       packageName: packageTitle || '',
       format: selection.preferredFormat || packageType || packageTitle || '',
-      notes: note || `Interested in ${packageTitle || 'this experience'}${destination ? ` in ${destination}` : ''}.`
+      notes: note || `Interested in ${packageTitle || 'this experience'}${destination ? ` in ${destination}` : ''}.`,
+      guests: guests
     });
   }, 120);
 }
