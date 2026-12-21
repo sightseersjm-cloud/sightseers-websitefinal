@@ -195,17 +195,15 @@ button{font-family:'Raleway',sans-serif;cursor:pointer}
 .hero .slide--jet .hero-small{margin-bottom:8px}
 .hero-jet-media{position:absolute;inset:0;z-index:-1;overflow:hidden}
 .hero-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;transform-origin:100% 100%;transform:scale(1.22) translateX(18%);display:block}
-.hero-water{display:none}
-@media (max-width:820px){
-  /* Phone: the footage sits on top and real water carries on under the text, so the slide uses the same overlay as the lounge slide instead of fading to black */
+.hero-vid-tall .hero-vid{display:block}
+@media (max-width:1024px){
+  /* Phones and tablets: one tall video (the car on top, its own water carrying on below it) sits so the car ends just
+     above the slide text; the script sets --jt/--jw/--jh from the slide's size. Same overlay as the lounge slide. */
   .hero .slide--jet{background-color:#14505c}
-  .hero-jet-media::before{content:'';position:absolute;left:0;right:0;top:34%;bottom:0;background:url('/assets/hero/ocho-rios-water-start.jpg') 50% 0/cover no-repeat}
-  .hero-jet-media .hero-water{display:block;z-index:0;position:absolute;left:0;top:34%;width:100%;height:66%!important;object-fit:cover;object-position:50% 0}
-  .hero-jet-media .hero-vid{bottom:auto;height:44%!important;-webkit-mask-image:linear-gradient(180deg,#000 93%,transparent 100%);mask-image:linear-gradient(180deg,#000 93%,transparent 100%);z-index:1}
-  .hero-vid{object-position:58% 100%;transform:none}
+  .hero-jet-media .hero-vid{inset:auto;top:var(--jt,0px);left:50%;width:var(--jw,100%);height:var(--jh,100%)!important;transform:translateX(-50%)!important;object-fit:cover;object-position:50% 0}
   .slide--jet .hero-sub{max-width:none}
 }
-@media (prefers-reduced-motion:reduce){.hero-vid,.hero-jet-media .hero-water{display:none}}
+@media (prefers-reduced-motion:reduce) and (min-width:1025px){.hero-vid{display:none}}
 .slide::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,20,40,.82) 0%,rgba(10,20,40,.48) 46%,rgba(10,20,40,.14) 100%);pointer-events:none}
 .hero-content{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);width:100%;max-width:1280px;padding:0 44px;color:#fff}
 .hero-reveal{display:block;overflow:hidden}
@@ -9406,7 +9404,7 @@ html body .navbar .cart-count{top:-7px;right:-7px;border:2px solid #fff;box-sizi
 </div></div>
 </div>
 </div><div class="slide slide--jet active hero-animate" data-duration="15200">
-<div class="hero-jet-media"><video class="hero-water" id="heroWater" muted playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video><video class="hero-vid" id="heroVid" muted playsinline preload="none" poster="/assets/hero/ocho-rios-jet-car-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></div>
+<div class="hero-jet-media"><video class="hero-vid" id="heroVid" muted playsinline preload="none" poster="/assets/hero/ocho-rios-jet-car-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></div>
 <div class="hero-content">
 <div class="hero-reveal hero-reveal--delay1"><span class="hero-small hero-small--down">Jet Car Adventures &middot; Ocho Rios</span></div>
 <div class="hero-reveal hero-reveal--delay2"><h1 class="hero-title hero-title--down"><span>Paradise in Motion.</span><em>Experience Ocho Rios by Sea.</em></h1></div>
@@ -29587,22 +29585,26 @@ scheduleHeroSlide();
   var slide=v.closest('.slide');
   var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var sd=navigator.connection&&navigator.connection.saveData;
-  var w=document.getElementById('heroWater'); /* phones: moving water under the text, cut from the same footage and kept in step with it */
-  if(w&&(rm||sd||!matchMedia('(max-width:820px)').matches)){w.remove();w=null;}
-  if(rm||sd){v.remove();return;}
-  function water(){
-    if(!w)return;
-    if(v.paused&&!v.ended){w.pause();return;}
-    if(v.ended)return;
-    if(!w.src)w.src='/assets/hero/ocho-rios-water.mp4';
-    if(w.readyState&&Math.abs(w.currentTime-v.currentTime)>.3){try{w.currentTime=v.currentTime;}catch(e){}}
-    if(w.paused){var p=w.play();if(p&&p.catch)p.catch(function(){});}
+  var media=v.parentNode, TALL=matchMedia('(max-width:1024px)');
+  /* Phones and tablets: one tall video, 960x1740; the car fills the top 540px, its water carries on below. */
+  function place(){
+    if(!TALL.matches){['--jt','--jw','--jh'].forEach(function(k){media.style.removeProperty(k);});return;}
+    var H=slide.clientHeight, W=slide.clientWidth, ey=slide.querySelector('.hero-small'), hc=slide.querySelector('.hero-content');
+    if(!H||!W||!ey||!hc)return;
+    var carBottom=Math.max(140,hc.offsetTop+ey.parentNode.offsetTop-14);   /* offsets ignore the text's rise-in animation */
+    var w=Math.max(W,carBottom*960/540), h=w*1740/960, t=carBottom-w*540/960;
+    if(t+h<H){h=H-t;}
+    media.style.setProperty('--jw',w+'px');media.style.setProperty('--jh',h+'px');media.style.setProperty('--jt',t+'px');
   }
-  if(w){['playing','pause','seeked','timeupdate'].forEach(function(n){v.addEventListener(n,water);});w.addEventListener('error',function(){w.remove();w=null;});}
+  var tall=TALL.matches;
+  if(tall){v.poster='/assets/hero/ocho-rios-jet-car-tall-poster.jpg';v.loop=true;}
+  place();addEventListener('resize',place);addEventListener('orientationchange',place);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);setTimeout(place,1500);
+  if(rm||sd){if(!tall)v.remove();return;}
   var srcSet=false;
   function sync(){
     if(!slide.classList.contains('active') && slide.classList.contains('leaving')) return;
-    if(slide.classList.contains('active')){if(!srcSet){srcSet=true;var ph=window.innerWidth<820;v.src=ph?'/assets/hero/ocho-rios-jet-car-m.mp4':'/assets/hero/ocho-rios-jet-car.mp4';if(ph){v.loop=true;if(w)w.loop=true;}}try{v.currentTime=0;}catch(e){}var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}
+    if(slide.classList.contains('active')){if(!srcSet){srcSet=true;v.src=tall?'/assets/hero/ocho-rios-jet-car-tall.mp4':'/assets/hero/ocho-rios-jet-car.mp4';}place();try{v.currentTime=0;}catch(e){}var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}
     else{v.pause();try{v.currentTime=0;}catch(e){}}
   }
   new MutationObserver(sync).observe(slide,{attributes:true,attributeFilter:['class']});
