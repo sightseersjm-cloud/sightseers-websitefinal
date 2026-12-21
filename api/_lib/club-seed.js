@@ -46,6 +46,54 @@ const SUMMIT_V3 = {
   ]
 };
 
+/* The Summit Challenge: Field Day. A private corporate version of the challenge played as a field day at a park: listed so people can see
+   what it is and ask about it. The venue, the date and the prices are kept off the public page (quoted per request). */
+const FIELD_DAY = {
+  key: 'summit-challenge-field-day',
+  rev: 1,
+  previous: [],
+  migrations: [],
+  sameLeaderAs: { slug: 'legend-escape-weekend-jamaica', title: /legend escape weekend/i },
+  trip: {
+    title: 'The Summit Challenge: Field Day',
+    slug: 'the-summit-challenge-field-day',
+    status: 'open',
+    destination: '',
+    country: 'Jamaica',
+    dateText: 'TBA, date to be announced',
+    startDate: '', endDate: '',
+    summary: 'A private, Sight Seers led team challenge played as a field day: sixteen scored events, two teams and a trophy. By request.',
+    description: 'The Summit Challenge: Field Day is a private team event played as a field day. Two teams, sixteen scored events and one rule: nobody wins alone. Your Sight Seers Team Leads run the day and keep the score, and the winning team takes home the Summit Champions trophy.\n\nThis event is planned around your team. Tell us your group size and date, and we will send a proposal.',
+    included: [
+      'Sixteen scored team events and 575 points up for grabs',
+      'Field day classics and team games, run by Sight Seers Team Leads',
+      'A complimentary DJ and MC, and the Summit Champions trophy',
+      'A first aid responder on site and an ambulance on standby'
+    ],
+    notIncluded: ['Lunch and drinks', 'Team shirts and coach transport (optional extras)'],
+    itinerary: [{ title: 'Field day', text: 'Teams are drawn on arrival, then take on relays, games and the final tug of war, with a short team debrief over lunch. The trophy is presented to the winning team at the close.' }],
+    theme: 'Adventure',
+    image: '', imageAlt: '',
+    priceText: '',
+    paymentNote: '',
+    seatsTotal: 0,
+    organizerName: 'Sight Seers Caribbean Adventures',
+    organizerCommunity: '',
+    organizerBio: '',
+    organizerEmail: '',
+    showOrganizer: true,
+    reward: '', rewardStatus: 'not_set',
+    internalNote: 'Private event: the location is hidden on the public site. Listed for information. Add the date in the admin when it is agreed; prices are quoted per request, so none are shown.',
+    privateEvent: true,
+    arrival: {
+      getting: 'The meeting point and time are shared once your team is confirmed.',
+      bring: 'Comfortable activewear\n!Closed toe athletic shoes\nA refillable water bottle\nSunscreen and insect repellent\nA hat or cap',
+      before: 'Complete a short waiver and medical form before the day.'
+    },
+    groupLink: '', sponsors: [], gallery: []
+  }
+};
+
 const SEEDS = [{
   key: 'summit-challenge',
   rev: 7,
@@ -109,7 +157,7 @@ const SEEDS = [{
     },
     groupLink: '', sponsors: [], gallery: []
   }
-}];
+}, FIELD_DAY];
 
 let checked = false;
 async function ensureSeeds() {

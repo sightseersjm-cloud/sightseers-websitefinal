@@ -191,7 +191,7 @@ async function invite(req, res, b) {
     const t = (await db.getCollection('club-trips')).find(x => x.slug === tripSlug);
     if (!t) return res.status(400).json({ error: 'We could not find that trip.' });
     tripTitle = t.title;
-    if (!EVENT_IDS.includes(b.event)) event = /summit/i.test(t.slug + ' ' + t.title) ? 'summit' : 'group-trip';
+    if (!EVENT_IDS.includes(b.event)) event = /summit/i.test(t.slug + ' ' + t.title) && !/field day/i.test(t.title) ? 'summit' : 'group-trip';
   }
   const note = clip(b.note, 600);
   const out = await sendInvites({ emails, event, tripSlug, tripTitle, note, sentBy: admin.name || admin.email || '' });
