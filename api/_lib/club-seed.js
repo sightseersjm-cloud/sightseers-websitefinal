@@ -60,8 +60,8 @@ const FIELD_DAY = {
     status: 'open',
     destination: '',
     country: 'Jamaica',
-    dateText: 'TBA, date to be announced',
-    startDate: '', endDate: '',
+    dateText: 'January 28, 2027',
+    startDate: '2027-01-28', endDate: '2027-01-28',
     summary: 'A private, Sight Seers led team challenge played as a field day: sixteen scored events, two teams and a trophy. By request.',
     description: 'The Summit Challenge: Field Day is a private team event played as a field day. Two teams, sixteen scored events and one rule: nobody wins alone. Your Sight Seers Team Leads run the day and keep the score, and the winning team takes home the Summit Champions trophy.\n\nThis event is planned around your team. Tell us your group size and date, and we will send a proposal.',
     included: [
@@ -83,7 +83,7 @@ const FIELD_DAY = {
     organizerEmail: '',
     showOrganizer: true,
     reward: '', rewardStatus: 'not_set',
-    internalNote: 'Private event: the location is hidden on the public site. Listed for information. Add the date in the admin when it is agreed; prices are quoted per request, so none are shown.',
+    internalNote: 'Private event: the location is hidden on the public site. Listed for information. Prices are quoted per request, so none are shown.',
     privateEvent: true,
     arrival: {
       getting: 'The meeting point and time are shared once your team is confirmed.',
