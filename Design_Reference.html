@@ -45782,9 +45782,12 @@ window.WAIVER={"version":"draft-2","status":"Draft wording written by Claude, no
     var j=document.getElementById('trBankJmd'), u=document.getElementById('trBankUsd');
     fetch('/api/contact?action=tent-bank',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
       _trBankLoaded=true;
-      j.textContent=(d&&d.jmd)||'We will email these details to you after you sign.';
-      u.textContent=(d&&d.usd)||'We will email these details to you after you sign.';
-    }).catch(function(){ j.textContent=u.textContent='We will email these details to you after you sign.'; });
+      var jm=(d&&d.jmd)||'', us=(d&&d.usd)||'', none='We will email our bank details to you after you sign.';
+      /* a card with nothing in it stays hidden; if both are empty one plain line explains */
+      j.textContent=jm||(us?'':none); u.textContent=us;
+      j.parentNode.style.display=(jm||!us)?'':'none'; u.parentNode.style.display=us?'':'none';
+      document.querySelector('#trBank .tr-bank-grid').style.gridTemplateColumns=(jm&&us)?'':'1fr';
+    }).catch(function(){ j.textContent='We will email our bank details to you after you sign.'; u.parentNode.style.display='none'; });
   };
   window.trSubmit=function(e){
     e.preventDefault();
