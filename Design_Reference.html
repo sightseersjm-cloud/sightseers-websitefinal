@@ -14996,7 +14996,8 @@ body.theme-night #p-flagship-programs{
             <div class="tr-f"><label>Nights</label><input class="tr-in" name="Nights" id="trNights" readonly placeholder="From pickup &amp; return dates"></div>
             <div class="tr-f"><label>Rate per tent / night (J$)</label><input class="tr-in" name="Rental rate" id="trRate" readonly placeholder="Auto-calculated"></div>
             <div class="tr-f"><label>Total rental fee (J$)</label><input class="tr-in" name="Total rental fee" id="trTotal" readonly placeholder="Auto-calculated"></div>
-            <div class="tr-f"><label>Payment method</label><select class="tr-in" name="Payment method"><option value="">Select</option><option>Cash</option><option>Card</option><option>Transfer</option><option>Other</option></select></div>
+            <div class="tr-f"><label>Payment method</label><select class="tr-in" name="Payment method" id="trPay" onchange="trBankShow()"><option value="">Select</option><option>Cash</option><option>Card</option><option>Transfer</option><option>Other</option></select></div>
+            <div id="trBank" class="tr-bank" style="display:none" aria-live="polite"><b>Pay by bank transfer</b><p class="tr-bank-note">Please use your name as the payment reference and keep your receipt. The same details will be emailed to you after you sign.</p><div class="tr-bank-grid"><div><span>JMMB account (J$)</span><pre id="trBankJmd"></pre></div><div><span>USD account (US$)</span><pre id="trBankUsd"></pre></div></div></div>
           </div>
         </div>
         <div class="tr-grid2" style="margin-top:16px">
@@ -45773,6 +45774,18 @@ window.WAIVER={"version":"draft-2","status":"Draft wording written by Claude, no
   // Re-download the exact PDF that was submitted (used by the "thank you" panel).
   window.trDownloadLast=function(){ if(window._trLastDoc){ if(trSavePdf(window._trLastDoc)) return; } window.trDownloadPdf(); };
 
+  var _trBankLoaded=false;
+  window.trBankShow=function(){
+    var sel=document.getElementById('trPay'), box=document.getElementById('trBank'); if(!sel||!box) return;
+    var on=sel.value==='Transfer'; box.style.display=on?'block':'none';
+    if(!on||_trBankLoaded) return;
+    var j=document.getElementById('trBankJmd'), u=document.getElementById('trBankUsd');
+    fetch('/api/contact?action=tent-bank',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+      _trBankLoaded=true;
+      j.textContent=(d&&d.jmd)||'We will email these details to you after you sign.';
+      u.textContent=(d&&d.usd)||'We will email these details to you after you sign.';
+    }).catch(function(){ j.textContent=u.textContent='We will email these details to you after you sign.'; });
+  };
   window.trSubmit=function(e){
     e.preventDefault();
     var form=document.getElementById('trForm'), btn=document.getElementById('trSendBtn'), msg=document.getElementById('trMsg');
@@ -45789,6 +45802,7 @@ window.WAIVER={"version":"draft-2","status":"Draft wording written by Claude, no
 
     var payload={ action:'send', name:d['Full name'], email:d['Email'], phone:d['Phone'],
       subject:'Tent Rental Agreement: '+d['Full name'], message:lines.join('\n') };
+    if(d['Payment method']==='Transfer') payload.tentTransfer=true;
     if(b64){ payload.attachmentBase64=b64; payload.attachmentName='Tent-Rental-Agreement-'+(d['Full name']||'renter').replace(/[^\w]+/g,'-')+'.pdf'; }
 
     btn.textContent='Sending…';
@@ -45808,6 +45822,16 @@ window.WAIVER={"version":"draft-2","status":"Draft wording written by Claude, no
 })();
 </script>
 
+<style id="tr-bank-style">
+#trBank{margin-top:14px;padding:16px 18px;background:#f3f9fc;border:1px solid rgba(6,58,99,.14);border-left:4px solid #ef8731;color:#12293d}
+#trBank b{display:block;font-family:'Playfair Display',serif;font-size:18px;color:#063a63;margin-bottom:4px}
+#trBank .tr-bank-note{margin:0 0 12px;font-size:13px;line-height:1.55;color:#5c6f82}
+#trBank .tr-bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#trBank .tr-bank-grid>div{background:#fff;border:1px solid rgba(6,58,99,.1);padding:12px 14px}
+#trBank .tr-bank-grid span{display:block;font:800 11px 'Raleway',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ef8731;margin-bottom:6px}
+#trBank pre{margin:0;white-space:pre-wrap;word-break:break-word;font:600 14px/1.55 'Raleway',sans-serif;color:#063a63}
+@media(max-width:620px){#trBank .tr-bank-grid{grid-template-columns:1fr}}
+</style>
 <style id="jm3d-v23-layout">
 /* Discover Jamaica: video band on top, heading in its white border, flat-glossy (Apple-style) history panel tucked under it */
 #jm3dSec.jm3d-sec{padding:0 0 64px!important;
