@@ -21209,7 +21209,7 @@ body.theme-night .vt-dash-avatar-info{color:#fff}
 
                         <!-- Scene Switcher -->
                         <div class="vt-scene-switcher">
-                          <div class="vt-scene-btn active" id="vt-scene-btn-lagoon" title="Switch to the Water Park Tour scene" onclick="vtSwitchScene('lagoon')">Water Park Tour</div>
+                          <div class="vt-scene-btn active" id="vt-scene-btn-lagoon" title="Switch to the Blue Lagoon scene" onclick="vtSwitchScene('lagoon')">Blue Lagoon</div>
                           <div class="vt-scene-btn" id="vt-scene-btn-market" title="Switch to the local craft market scene" onclick="vtSwitchScene('market')">Craft Market</div>
                           <span class="vt-scene-div" aria-hidden="true"></span>
                           <div class="vt-scene-btn" id="vt-scene-video-btn" title="Watch the guide&#39;s video of this scene" onclick="vtToggleSceneVideo()"><i class="fas fa-film"></i><span class="vt-scene-video-lbl" style="margin-left:4px">Video</span></div>
@@ -21364,11 +21364,21 @@ body.theme-night .vt-dash-avatar-info{color:#fff}
                       </div>
                       <div class="vt-session-shop">
                         <div class="vt-session-shop-title">In-Session Shop</div>
-                        <div class="vt-session-shop-item"><div><div class="vt-session-shop-item-name">Handwoven Market Basket</div><div class="vt-session-shop-item-price">USD $28.00</div></div><div class="vt-session-shop-add" onclick="vtAddToCart(this,'Handwoven Market Basket',28)">Add</div></div>
+                        <div id="vt-shop-market">
+                          <div class="vt-session-shop-item"><div><div class="vt-session-shop-item-name">Handwoven Market Basket</div><div class="vt-session-shop-item-price">USD $45.00</div></div><div class="vt-session-shop-add" onclick="vtAddToCart(this,'Handwoven Market Basket',45)">Add</div></div>
+                          <div class="vt-session-shop-item"><div><div class="vt-session-shop-item-name">Carved Wood Mask</div><div class="vt-session-shop-item-price">USD $35.00</div></div><div class="vt-session-shop-add" onclick="vtAddToCart(this,'Carved Wood Mask',35)">Add</div></div>
+                          <div class="vt-session-shop-item"><div><div class="vt-session-shop-item-name">Painted Clay Pot</div><div class="vt-session-shop-item-price">USD $24.00</div></div><div class="vt-session-shop-add" onclick="vtAddToCart(this,'Painted Clay Pot',24)">Add</div></div>
+                          <div class="vt-session-shop-item"><div><div class="vt-session-shop-item-name">Jamaican Spice Collection</div><div class="vt-session-shop-item-price">USD $22.00</div></div><div class="vt-session-shop-add" onclick="vtAddToCart(this,'Jamaican Spice Collection',22)">Add</div></div>
+                          <div class="vt-session-shop-item"><div><div class="vt-session-shop-item-name">Tip the Artisan</div><div class="vt-session-shop-item-price">USD $10.00</div></div><div class="vt-session-shop-add" onclick="vtTip('artisan')">Tip</div></div>
+                          <div class="vt-session-shop-item"><div><div class="vt-session-shop-item-name">Tip the Guide</div><div class="vt-session-shop-item-price">USD $10.00</div></div><div class="vt-session-shop-add" onclick="vtTip('guide')">Tip</div></div>
+                        </div>
+                        <div id="vt-shop-lagoon" style="display:none">
+                        <div class="vt-session-shop-item"><div><div class="vt-session-shop-item-name">Handwoven Market Basket</div><div class="vt-session-shop-item-price">USD $45.00</div></div><div class="vt-session-shop-add" onclick="vtAddToCart(this,'Handwoven Market Basket',45)">Add</div></div>
                         <div class="vt-session-shop-item"><div><div class="vt-session-shop-item-name">Blue Mahoe Botanical Print</div><div class="vt-session-shop-item-price">USD $45.00</div></div><div class="vt-session-shop-add" onclick="vtAddToCart(this,'Blue Mahoe Botanical Print',45)">Add</div></div>
                         <div class="vt-session-shop-item"><div><div class="vt-session-shop-item-name">Jamaican Spice Collection</div><div class="vt-session-shop-item-price">USD $22.00</div></div><div class="vt-session-shop-add" onclick="vtAddToCart(this,'Jamaican Spice Collection',22)">Add</div></div>
                         <div class="vt-session-shop-item"><div><div class="vt-session-shop-item-name">Market-Fresh Produce Box <span class="vt-3d-tag">3D SCAN</span></div><div class="vt-session-shop-item-price">USD $18.00</div></div><div style="display:flex;gap:6px"><div class="vt-session-shop-add vt-3d-view" onclick="vtOpen3D('Market-Fresh Produce Box','/models/market-avocado.glb',18)">View 3D</div><div class="vt-session-shop-add" onclick="vtAddToCart(this,'Market-Fresh Produce Box',18)">Add</div></div></div>
                         <div class="vt-shop-3d-note">Items marked <b>3D SCAN</b> were captured at the stall with LiDAR photogrammetry, rotate them before you buy. Guides scan any item on request during live sessions.</div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -21752,7 +21762,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 <script>
 var vtPanoViewer=null,vtPanoScenes={
   lagoon:{
-    title:'Water Park Tour', panorama:'/panos/blue-lagoon.jpg',
+    title:'Blue Lagoon', panorama:'/panos/blue-lagoon.jpg',
     video360:null, /* drop an equirect MP4/HLS URL here for immersive video */
     yaw:-88,pitch:-2,hfov:96,
     loc:'Port Antonio &bull; Portland &bull; Jamaica',
@@ -22599,7 +22609,7 @@ if(typeof vtInitPanoViewer==='function'){
               <!-- VIEW: Shop Items -->
               <div class="vt-dash-view" id="vt-guide-shopitems">
                 <div class="vt-dash-header"><h2>Shop Items</h2><div class="vt-dash-header-actions"><div class="vt-dash-header-btn" onclick="vtGuideNav('dashboard',document.querySelector('#vt-guide-sidebar a[data-view=dashboard]'))"><i class="fas fa-arrow-left" style="margin-right:6px"></i>Back</div><div class="vt-dash-header-btn primary" onclick="vtToast('<i class=\'fas fa-plus-circle\'></i> Add new shop item...')">Add Item</div></div></div>
-                <div style="overflow-x:auto"><table class="vt-guide-table"><thead><tr><th>Item</th><th>Price</th><th>Sold</th><th>Revenue</th><th>Status</th></tr></thead><tbody><tr><td>Handwoven Market Basket</td><td>USD $28.00</td><td>34</td><td>$952</td><td><span class="vt-status live">Active</span></td></tr><tr><td>Blue Mahoe Botanical Print</td><td>USD $45.00</td><td>18</td><td>$810</td><td><span class="vt-status live">Active</span></td></tr><tr><td>Jamaican Spice Collection</td><td>USD $22.00</td><td>52</td><td>$1,144</td><td><span class="vt-status live">Active</span></td></tr><tr><td>Portland Parish Art Map</td><td>USD $35.00</td><td>0</td><td>$0</td><td><span class="vt-status draft">Draft</span></td></tr></tbody></table></div>
+                <div style="overflow-x:auto"><table class="vt-guide-table"><thead><tr><th>Item</th><th>Price</th><th>Sold</th><th>Revenue</th><th>Status</th></tr></thead><tbody><tr><td>Handwoven Market Basket</td><td>USD $45.00</td><td>34</td><td>$1,530</td><td><span class="vt-status live">Active</span></td></tr><tr><td>Blue Mahoe Botanical Print</td><td>USD $45.00</td><td>18</td><td>$810</td><td><span class="vt-status live">Active</span></td></tr><tr><td>Jamaican Spice Collection</td><td>USD $22.00</td><td>52</td><td>$1,144</td><td><span class="vt-status live">Active</span></td></tr><tr><td>Portland Parish Art Map</td><td>USD $35.00</td><td>0</td><td>$0</td><td><span class="vt-status draft">Draft</span></td></tr></tbody></table></div>
               </div>
 
               <!-- VIEW: Earnings -->
@@ -23534,6 +23544,17 @@ var vtMarketAutoMsgs=[
   {a:'E',m:'Can you turn the camera to the pottery?'},
   {a:'W',m:'The market looks so lively!'}
 ];
+/* Practice tip: V-Tours is a preview, so nothing is charged. */
+function vtTip(who){
+  vtConfettiCelebrate('Tip sent!','Practice tip of USD $10 to the '+who+'. Nothing was charged.');
+}
+/* The shop and the session title follow the scene being shown. */
+function vtSetShopScene(scene){
+  var m=document.getElementById('vt-shop-market'),l=document.getElementById('vt-shop-lagoon'),t=document.getElementById('vt-session-title');
+  if(m)m.style.display=scene==='market'?'':'none';
+  if(l)l.style.display=scene==='market'?'none':'';
+  if(t)t.textContent=scene==='market'?'Craft Market':'Blue Lagoon Morning Walk';
+}
 /* The chat on screen follows the scene being shown. */
 var vtLagoonChatHTML=null;
 function vtSetChatScene(scene){
@@ -23987,6 +24008,7 @@ function vtSwitchScene(scene,quiet){
   if(!vtPanoScenes[scene])scene='lagoon';
   vtActivePanoScene=scene;
   vtSetChatScene(scene);
+  vtSetShopScene(scene);
   document.querySelectorAll('.vt-scene-btn').forEach(function(b){if(b.id!=='vt-scene-video-btn')b.classList.remove('active')});
   var btn=document.getElementById('vt-scene-btn-'+scene);if(btn)btn.classList.add('active');
   var s=vtPanoScenes[scene];
@@ -24190,7 +24212,7 @@ var vtHotspotData={
   hs1:{name:'Blue Mahoe Seedling',desc:'Grow Jamaica\'s national tree at home. Shipped as a living seedling in eco-packaging with care instructions.',price:'USD $35.00',priceNum:35},
   hs2:{name:'Portland Parish T-Shirt',desc:'Locally screen-printed cotton tee featuring Portland\'s iconic Blue Lagoon and Rio Grande. Limited run.',price:'USD $28.00',priceNum:28},
   hs3:{name:'Photo Print: This Moment',desc:'High-resolution print of this exact frame from the guide\'s camera. Shipped on gallery-grade paper.',price:'USD $15.00',priceNum:15},
-  hs4:{name:'Handwoven Market Basket',desc:'Traditional Jamaican wicker basket handcrafted by local artisans in Falmouth. Each one is unique.',price:'USD $28.00',priceNum:28},
+  hs4:{name:'Handwoven Market Basket',desc:'Traditional Jamaican wicker basket handcrafted by local artisans in Falmouth. Each one is unique.',price:'USD $45.00',priceNum:45},
   hs5:{name:'Hand-Painted Canvas Art',desc:'Original acrylic painting by a Falmouth market artist. Caribbean street scene on 16x20 stretched canvas.',price:'USD $85.00',priceNum:85},
   hs6:{name:'Jamaican Spice Collection',desc:'Gift box with jerk seasoning, pimento, allspice, scotch bonnet sauce, and Blue Mountain coffee.',price:'USD $22.00',priceNum:22},
   hs7:{name:'Larimar Stone Necklace',desc:'Genuine Caribbean larimar pendant on sterling silver chain. Handset by a Jamaican jeweler.',price:'USD $65.00',priceNum:65},
