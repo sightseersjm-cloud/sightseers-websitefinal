@@ -1,6 +1,6 @@
-/* V-Tours Live: the 3D engine.
-   One canvas, three places to be: the island map, a photo room for each parish, and a player for
-   360, 180 and flat pictures or video. The same scene runs on a phone, a laptop and a headset (WebXR). */
+/* V-Tours: the 3D engine.
+   One canvas, three things to show: a photo of a real place with real depth, a player for 360, 180 and flat
+   pictures or video, and a map of the island for headsets. The same scene runs on a phone, a laptop and a headset (WebXR). */
 import * as T from '/vendor/three/three.vtl.min.js';
 
 const LON0 = -77.3, LAT0 = 18.13, K = 4, COS = Math.cos(18.1 * Math.PI / 180);
@@ -19,7 +19,7 @@ export const PROJECTIONS = [
 export class Engine {
   constructor(canvas, data, { reduced = false } = {}) {
     this.canvas = canvas; this.parishes = data.parishes; this.reduced = reduced;
-    this.handlers = {}; this.mode = 'island'; this.current = null; this.tweens = new Set();
+    this.handlers = {}; this.mode = 'start'; this.free = false; this.mouse = { x: 0, y: 0, sx: 0, sy: 0 }; this.push = 0; this.current = null; this.tweens = new Set();
     const r = this.renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     r.toneMapping = T.NoToneMapping;
@@ -35,6 +35,7 @@ export class Engine {
     this.buildIsland(); this.buildRoom(); this.buildXR(); this.bindInput();
     this.resize();
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(canvas.parentElement);
+    this.world.visible = false; this.seen = true; if (window.IntersectionObserver) new IntersectionObserver(e => { this.seen = e[e.length - 1].isIntersecting; }).observe(canvas);
     this.last = performance.now();
     r.setAnimationLoop(t => this.frame(t));
   }
@@ -93,10 +94,11 @@ export class Engine {
       isle.add(stem);
       const live = new T.Mesh(new T.PlaneGeometry(.3, .12), new T.MeshBasicMaterial({ map: textTexture('LIVE', 200, 80, { bg: '#d92d20', color: '#fff', size: 50, weight: 800 }) }));
       live.position.set(-.31, .24, .012); live.visible = false; card.add(live);
-      this.loader.load(p.card, tx => { tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4; cover(tx, 2); pic.material.color.set(0xffffff); pic.material.map = tx; pic.material.needsUpdate = true; });
-      this.items.set(p.id, { p, land, card, stem, live, base: new T.Color(greens[i % 5]), hot: 0 });
+      this.items.set(p.id, { p, pic, land, card, stem, live, base: new T.Color(greens[i % 5]), hot: 0 });
     });
   }
+  /* the map is not the first thing people see, so its pictures load only when it opens */
+  mapPictures() { if (this.mapped) return; this.mapped = true; this.items.forEach(({ p, pic }) => this.loader.load(p.card, tx => { tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4; cover(tx, 2); pic.material.color.set(0xffffff); pic.material.map = tx; pic.material.needsUpdate = true; })); }
   setLive(id) { this.items.forEach((it, k) => { it.live.visible = k === id; }); }
   setHover(id) { if (id === this.hover) return; this.hover = id; this.canvas.style.cursor = id ? 'pointer' : (this.mode === 'island' ? 'grab' : 'grab'); this.emit('hover', id); }
 
@@ -109,6 +111,7 @@ export class Engine {
   }
   clearScreen() {
     this.screen.children.slice().forEach(m => { this.screen.remove(m); m.geometry.dispose(); m.material.dispose(); });
+    if (this.depthTex) { this.depthTex.dispose(); this.depthTex = null; }
     if (this.roomTex) { this.roomTex.dispose(); this.roomTex = null; }
     if (this.domeMat.map) { this.domeMat.map.dispose(); this.domeMat.map = null; }
   }
@@ -125,6 +128,16 @@ export class Engine {
     const m = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex, side: T.DoubleSide, transparent: true, opacity: 0 }));
     return m;
   }
+  /* A photo with depth. Each point of the picture is moved nearer or farther along its own line of sight, so it looks
+     untouched from the middle, and comes alive when the head (or the mouse) moves. In a headset each eye sees its own view. */
+  spatial(tex, depth, aspect, arcDeg) {
+    const R = 5, arc = T.MathUtils.degToRad(arcDeg), geo = new T.CylinderGeometry(R, R, R * arc / aspect, 320, 160, true, Math.PI - arc / 2, arc); geo.scale(-1, 1, 1);
+    const mat = new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, uniforms: { map: { value: tex }, dep: { value: depth }, o: { value: 0 }, px: { value: 1 / 768 } },
+      vertexShader: 'uniform sampler2D dep;varying vec2 u;void main(){u=uv;float d=texture2D(dep,uv).r;float r=1./mix(1./9.,1./2.3,d);gl_Position=projectionMatrix*modelViewMatrix*vec4(position*(r/5.),1.);}',
+      fragmentShader: 'uniform sampler2D map;uniform float o;varying vec2 u;void main(){vec4 c=texture2D(map,u);vec2 e=smoothstep(vec2(0.),vec2(.035,.06),u)*smoothstep(vec2(0.),vec2(.035,.06),1.-u);gl_FragColor=vec4(c.rgb,o*e.x*e.y);\n#include <colorspace_fragment>\n}' });
+    Object.defineProperty(mat, 'opacity', { get: () => mat.uniforms.o.value, set: v => { if (mat.uniforms) mat.uniforms.o.value = v; } });
+    const m = new T.Mesh(geo, mat); m.frustumCulled = false; return m;
+  }
   sphere(tex, projection) {
     const half = projection.startsWith('180'), stereo = projection.endsWith('tb') ? 'tb' : projection.endsWith('sbs') ? 'sbs' : '';
     const make = eye => {
@@ -135,9 +148,9 @@ export class Engine {
     return stereo ? [make(1), make(2)] : [make(0)];
   }
   enterRoom(meta) {
-    this.mode = meta.mode; this.current = meta.id || null; this.setHover(null);
+    const fromMap = this.mode === 'island'; this.mode = meta.mode; this.current = meta.id || null; this.setHover(null); this.push = this.reduced || meta.mode !== 'photo' ? 0 : 1;
     Object.assign(this.look, { yaw: 0, pitch: 0, tyaw: 0, tpitch: 0, fov: 74, tfov: meta.fov || 62 });
-    this.room.visible = true; this.world.visible = true; this.domeMat.opacity = 0;
+    this.room.visible = true; this.world.visible = fromMap; this.domeMat.opacity = 0;
     const mats = [this.domeMat, ...this.screen.children.map(m => m.material)];
     this.placeRoom();
     this.tween(this.reduced ? 1 : 650, k => mats.forEach(m => { m.opacity = k; }), () => { this.world.visible = false; });
@@ -147,13 +160,14 @@ export class Engine {
   async showPhoto(id) {
     const it = this.items.get(id); if (!it) return;
     const ticket = this.ticket = (this.ticket || 0) + 1;
-    const small = innerWidth < 700 && !this.renderer.xr.isPresenting;
-    const tex = await this.loader.loadAsync(small ? it.p.phone : it.p.photo);
-    if (ticket !== this.ticket) { tex.dispose(); return; }
+    const at = '/v-tours-live/scenes/' + id;
+    const [tex, depth] = await Promise.all([this.loader.loadAsync(at + '.webp').catch(() => this.loader.loadAsync(it.p.photo)), this.loader.loadAsync(at + '-depth.jpg').catch(() => null)]);
+    if (ticket !== this.ticket) { tex.dispose(); if (depth) depth.dispose(); return; }
     tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
     this.clearScreen(); this.roomTex = tex; this.dressDome(tex.image);
-    this.screen.add(this.curved(tex, tex.image.width / tex.image.height, 96));
-    this.enterRoom({ mode: 'photo', id, title: it.p.place + ', ' + it.p.name, fov: this.camera.aspect < 1 ? 58 : 46 });
+    this.depthTex = depth; const a = tex.image.width / tex.image.height; if (depth) { depth.generateMipmaps = false; depth.minFilter = T.LinearFilter; }
+    this.screen.add(depth ? this.spatial(tex, depth, a, 96) : this.curved(tex, a, 96)); this.photoAspect = a;
+    this.enterRoom({ mode: 'photo', id, title: it.p.place + ', ' + it.p.name, fov: 40 });
   }
   /* source: an <img>/<canvas> or a <video>. The caller owns the video element and its sound. */
   showMedia(source, projection = 'flat', title = '') {
@@ -174,7 +188,7 @@ export class Engine {
     const k = max / Math.max(w, h), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c;
   }
   showIsland() {
-    this.ticket = (this.ticket || 0) + 1; this.world.visible = true; const was = this.mode; this.mode = 'island'; this.current = null; this.media = null;
+    this.mapPictures(); this.ticket = (this.ticket || 0) + 1; this.world.visible = true; const was = this.mode; this.mode = 'island'; this.current = null; this.media = null;
     const mats = [this.domeMat, ...this.screen.children.map(m => m.material)];
     const t = this.ticket;
     if (was !== 'island') this.tween(this.reduced ? 1 : 500, k => mats.forEach(m => { m.opacity = 1 - k; }), () => { if (t === this.ticket) { this.room.visible = false; this.clearScreen(); } });
@@ -191,22 +205,36 @@ export class Engine {
     el.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; pinch = 0; try { el.setPointerCapture(e.pointerId); } catch (x) {} this.touched = performance.now(); this.emit('touch'); });
     el.addEventListener('pointermove', e => {
       const o = pts.get(e.pointerId);
+      if (e.pointerType === 'mouse') { const b = el.getBoundingClientRect(); this.mouse.x = clamp((e.clientX - b.left) / b.width * 2 - 1, -1, 1); this.mouse.y = clamp(1 - (e.clientY - b.top) / b.height * 2, -1, 1); }
       if (!o) { if (this.mode === 'island' && e.pointerType === 'mouse') this.setHover(hit(e)); return; }
       const dx = e.clientX - o[0], dy = e.clientY - o[1]; o[0] = e.clientX; o[1] = e.clientY; moved += Math.abs(dx) + Math.abs(dy); this.touched = performance.now();
       if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) this.zoom(pinch / d); pinch = d; return; }
       if (this.mode === 'island') { this.orbit.taz -= dx * .004; this.orbit.tpol = clamp(this.orbit.tpol - dy * .003, .35, 1.32); }
       else { const k = this.look.fov / el.clientHeight * Math.PI / 180; this.look.tyaw += dx * k; if (!this.gyro) this.look.tpitch = clamp(this.look.tpitch + dy * k, -1.45, 1.45); }
     });
-    const up = e => { const had = pts.delete(e.pointerId); if (had && e.type === 'pointerup' && moved < 8 && !pts.size && this.mode === 'island') { const id = hit(e); if (id) this.emit('pick', id); } if (pts.size < 2) pinch = 0; };
+    const up = e => { const had = pts.delete(e.pointerId); if (had && e.type === 'pointerup' && moved < 8 && !pts.size && this.mode === 'island') { const id = hit(e); if (id) this.emit('pick', id); } else if (had && e.type === 'pointerup' && moved < 8 && !pts.size && this.mode === 'media') { const p = this.spot(e.clientX, e.clientY); if (p) this.emit('tap', Object.assign(p, { x: e.clientX, y: e.clientY })); } if (pts.size < 2) pinch = 0; };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    el.addEventListener('wheel', e => { e.preventDefault(); this.touched = performance.now(); this.zoom(Math.exp(e.deltaY * .0011)); }, { passive: false });
+    el.addEventListener('pointerleave', () => { this.mouse.x = this.mouse.y = 0; });
+    /* on the page the wheel scrolls; it zooms only full screen, or with Ctrl held (which is also a trackpad pinch) */
+    el.addEventListener('wheel', e => { if (!this.free && !e.ctrlKey) return; e.preventDefault(); this.touched = performance.now(); this.zoom(Math.exp(e.deltaY * .0011)); }, { passive: false });
     el.addEventListener('keydown', e => {
       const s = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (s) { e.preventDefault(); if (this.mode === 'island') { this.orbit.taz += s[0] * .14; this.orbit.tpol = clamp(this.orbit.tpol + s[1] * .09, .35, 1.32); } else { this.look.tyaw -= s[0] * .16; this.look.tpitch = clamp(this.look.tpitch - s[1] * .12, -1.45, 1.45); } }
       else if (e.key === '+' || e.key === '=') this.zoom(.88); else if (e.key === '-') this.zoom(1.14);
     });
   }
-  zoom(k) { if (this.mode === 'island') this.orbit.tdist = clamp(this.orbit.tdist * k, this.minDist, this.fitDist * 1.35); else this.look.tfov = clamp(this.look.tfov * k, 26, 92); }
+  /* where on the picture a point of the screen is, from 0 to 1 across and down. No answer for 3D pictures, which hold two. */
+  spot(x, y) {
+    if (this.mode !== 'media' || !this.media || /-/.test(this.media.projection) || !this.screen.children[0]) return null;
+    const b = this.canvas.getBoundingClientRect(), v = new T.Vector2((x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2); this.camera.updateMatrixWorld(); this.ray.setFromCamera(v, this.camera);
+    const h = this.ray.intersectObjects(this.screen.children, false)[0]; return h && h.uv ? { u: h.uv.x, v: 1 - h.uv.y } : null;
+  }
+  gaze() {
+    if (!this.media || !/^(360|180)$/.test(this.media.projection)) return null;
+    const c = this.renderer.xr.isPresenting ? this.renderer.xr.getCamera() : this.camera, d = new T.Vector3(0, 0, -1).applyQuaternion(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(c.matrixWorld)));
+    const lon = Math.atan2(d.x, -d.z) / Math.PI, half = this.media.projection === '180' ? .5 : 1; return { u: clamp(.5 + lon / 2 / half, 0, 1), v: .5 - Math.asin(clamp(d.y, -1, 1)) / Math.PI };
+  }
+  zoom(k) { if (this.mode === 'island') this.orbit.tdist = clamp(this.orbit.tdist * k, this.minDist, this.fitDist * 1.35); else this.look.tfov = clamp(this.look.tfov * k, this.mode === 'photo' ? 20 : 26, this.mode === 'photo' ? 42 : 92); }
   async setGyro(on) {
     if (!on) { if (this.gyroFn) removeEventListener('deviceorientation', this.gyroFn); this.gyro = this.gyroFn = null; return false; }
     if (typeof DeviceOrientationEvent === 'undefined') return false;
@@ -285,14 +313,21 @@ export class Engine {
       c.position.set(Math.sin(o.az) * Math.sin(o.pol) * o.dist, Math.cos(o.pol) * o.dist, Math.cos(o.az) * Math.sin(o.pol) * o.dist); c.lookAt(shift[0], (this.home ? .1 : .62) + shift[1], 0); c.updateProjectionMatrix();
     } else {
       l.yaw += (l.tyaw - l.yaw) * Math.min(1, s * 2.4); l.pitch += (l.tpitch - l.pitch) * Math.min(1, s * 2.4); l.fov += (l.tfov - l.fov) * s;
-      c.position.set(0, 0, 0); c.fov = l.fov; c.updateProjectionMatrix();
-      if (this.gyro) c.quaternion.setFromAxisAngle(UP, l.yaw).multiply(this.gyro); else c.rotation.set(l.pitch, l.yaw, 0, 'YXZ');
+      c.position.set(0, 0, 0); c.fov = l.fov; let ay = 0, ap = 0;
+      if (this.mode === 'photo') {
+        /* keep the picture in view, lean a little with the mouse, and drift gently when nobody is touching it */
+        const hf = Math.atan(Math.tan(l.fov * Math.PI / 360) * c.aspect), my = Math.max(0, .84 - hf) + .06, mp = Math.max(0, .84 / this.photoAspect - l.fov * Math.PI / 360) + .02; if (!this.gyro) { l.tyaw = clamp(l.tyaw, -my, my); l.tpitch = clamp(l.tpitch, -mp, mp); }
+        const m = this.mouse, calm = this.reduced ? 0 : 1, k = Math.min(1, dt * 3.2); m.sx += ((m.x * .34 + Math.sin(clock * .00042) * .12) * calm - m.sx) * k; m.sy += ((m.y * .16 + Math.sin(clock * .00031) * .04) * calm - m.sy) * k; this.push *= Math.exp(-dt * 1.3);
+        c.position.set(m.sx, m.sy, this.push * .9); ay = Math.atan(m.sx / 4.6); ap = -Math.atan(m.sy / 4.6);
+      }
+      c.updateProjectionMatrix();
+      if (this.gyro) c.quaternion.setFromAxisAngle(UP, l.yaw).multiply(this.gyro); else c.rotation.set(l.pitch + ap, l.yaw + ay, 0, 'YXZ');
     }
     if (this.world.visible) {
       const eye = new T.Vector3().setFromMatrixPosition((xr ? this.renderer.xr.getCamera() : c).matrixWorld); this.isle.worldToLocal(eye);
       this.items.forEach((it, id) => { it.hot += ((this.hover === id ? 1 : 0) - it.hot) * Math.min(1, dt * 10); if (xr) it.card.rotation.set(0, Math.atan2(eye.x - it.card.position.x, eye.z - it.card.position.z), 0); else it.card.quaternion.copy(c.quaternion); it.card.scale.setScalar(1 + it.hot * .32); it.land.position.y = it.hot * .14; it.land.material.color.copy(it.base).lerp(ORANGE, it.hot * .85); });
     }
-    this.renderer.render(this.scene, c);
+    if (xr || this.seen) this.renderer.render(this.scene, c);
   }
   /* a branded postcard of exactly what is on screen */
   async postcard(title, sub, logo) {

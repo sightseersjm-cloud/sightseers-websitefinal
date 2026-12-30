@@ -41,7 +41,7 @@ $('go').onclick = async () => {
 function onAir(on) {
   $('setup').hidden = on; $('onair').hidden = !on; $('chatPane').hidden = !on || !host; $('planPane').hidden = on || rehearsing; $('ask').hidden = !host; if (!on) return;
   $('tag').textContent = rehearsing ? 'REHEARSAL' : 'LIVE'; $('chat').replaceChildren(); $('poll').replaceChildren(); $('pv2').hidden = src !== 'camera'; $('pv2').srcObject = src === 'camera' ? stream : null;
-  const url = location.origin + '/v-tours-live/' + (rehearsing ? '?rehearse=1' : ''); $('share').replaceChildren(rehearsing ? 'Open the viewer in another tab of this browser: ' : 'Viewers join at ', el('a', { href: url, target: '_blank', rel: 'noopener', textContent: url })); if (!on) return;
+  const url = location.origin + '/live-360' + (rehearsing ? '?rehearse=1' : ''); $('share').replaceChildren(rehearsing ? 'Open the viewer in another tab of this browser: ' : 'Viewers join at ', el('a', { href: url, target: '_blank', rel: 'noopener', textContent: url })); if (!on) return;
   if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
 }
 async function end() { const l = live, h = host; if (!l) return; live = host = null; $('end').disabled = true; if (h) await h.close(); try { await writeLive('end', { room: l.room }); } catch (e) { fail(e.message); } $('end').disabled = false; stopCam(); onAir(false); refresh(); }
@@ -69,3 +69,6 @@ async function refresh() {
   else { let t = ''; try { t = localStorage.getItem('ss_auth_token'); } catch (e) {} if (!t) { $('go').disabled = true; $('go').textContent = 'Sign in to go live'; $('planPane').hidden = true; $('lead').textContent = 'Sign in to your Sight Seers team account first, then come back to this page. You can rehearse without signing in.'; } }
   refresh();
 })();
+
+/* camera walks are rehearsal-only for now, so a real walk starts from Twitch or a stream address */
+if (new URLSearchParams(location.search).get('rehearse') !== '1') { const cam = document.querySelector('.seg button[data-src="camera"]'); cam.hidden = true; document.querySelector('.seg button[data-src="twitch"]').click(); }

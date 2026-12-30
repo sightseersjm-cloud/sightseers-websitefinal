@@ -11,7 +11,7 @@ function call(h, method, body, token) { return new Promise((r, j) => { const res
 let fails = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (!c && x ? '  ' + JSON.stringify(x) : '')); if (!c) fails++; };
 (async () => {
   const t = (await call('auth', 'POST', { action: 'signin', email: 'owner@example.com', password: 'OwnerPass123!' })).body.token, guest = createToken({ id: 'g', email: 'g@example.com', role: 'customer' });
-  const pub = 'A'.repeat(43) + '.' + 'B'.repeat(43), start = { action: 'start', source: 'camera', title: 'Market walk', guide: 'Ann', parish: 'trelawny', projection: '360', pub };
+  const pub = 'A'.repeat(43) + '.' + 'B'.repeat(43), start = { action: 'start', source: 'twitch', twitch: 'sightseers', title: 'Market walk', guide: 'Ann', parish: 'trelawny', projection: '360', pub };
   let r = await call('live', 'GET'); ok('nothing is live to begin with', r.code === 200 && r.body.live === null && r.body.schedule.length === 0);
   ok('no secret is returned', !JSON.stringify(r.body).includes('TOP-SECRET')); ok('the public answer is cached briefly', /s-maxage=10/.test(r.h['Cache-Control']));
   ok('a stranger cannot go live', (await call('live', 'POST', start)).code === 401); ok('a customer cannot go live', (await call('live', 'POST', start, guest)).code === 403);

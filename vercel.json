@@ -85,16 +85,6 @@
       "permanent": false
     },
     {
-      "source": "/live-360",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/live-360/",
-      "destination": "/",
-      "permanent": false
-    },
-    {
       "source": "/virtual-tours",
       "destination": "/",
       "permanent": false
@@ -106,46 +96,12 @@
     },
     {
       "source": "/v-tours-live",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.sightseerscaribbean.com"
-        }
-      ],
-      "destination": "/",
+      "destination": "/live-360",
       "permanent": false
     },
     {
-      "source": "/v-tours-live/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.sightseerscaribbean.com"
-        }
-      ],
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/v-tours-live",
-      "has": [
-        {
-          "type": "host",
-          "value": "sightseerscaribbean.com"
-        }
-      ],
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/v-tours-live/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "sightseerscaribbean.com"
-        }
-      ],
-      "destination": "/",
+      "source": "/v-tours-live/index.html",
+      "destination": "/live-360",
       "permanent": false
     }
   ],

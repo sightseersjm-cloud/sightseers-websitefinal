@@ -13,7 +13,7 @@
  */
 const crypto = require('crypto');
 const db = require('../_lib/db');
-const { requirePerm } = require('../_lib/auth');
+const { requirePerm, canPublishNow } = require('../_lib/auth');
 
 const DOC = 'vt-live';
 const MAX_HOURS = 6;
@@ -44,7 +44,8 @@ function readStart(b) {
     let u = null; try { u = new URL(String(b.hls || '')); } catch (e) { /* handled below */ }
     if (!u || u.protocol !== 'https:' || !/\.m3u8$/i.test(u.pathname) || u.href.length > 500) return { error: 'The stream address should start with https:// and end in .m3u8.' };
     live.hls = u.href;
-  } else if (b.source !== 'camera') return { error: 'Choose where the video comes from.' };
+  } else if (b.source === 'camera') return { error: 'Camera walks are not open yet. Please use a Twitch channel or a stream address.' };
+  else return { error: 'Choose where the video comes from.' };
   return { live };
 }
 
@@ -61,6 +62,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const user = await requirePerm(req, res, 'pages', 'trips');
   if (!user) return;
+  if (!await canPublishNow(user)) return res.status(403).json({ error: 'Your changes need the owner\'s approval, so you cannot start or schedule a walk yet.' });
   const b = req.body || {};
   const doc = Object.assign({ live: null, schedule: [] }, await db.getDocForWrite(DOC));
 
