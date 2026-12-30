@@ -25619,6 +25619,8 @@ vtSessionAction=function(el,type){
 </script>
 
 <style id="vt-overlap-fixes">
+/* the Craft Market video plays clear: no control bar, time-of-day label, headset button or second full-screen button over it */
+.vt-session-video:has(.vt-session-yt.on) :is(.vt-paths,.vt-mood-badge,.vt-xr-enter-btn,.vt-session-expand){display:none!important}
 /* while the video plays, keep panorama hints and dots off it */
 .vt-session-yt.on~.vt-360-drag-hint{display:none!important}
 @media(max-width:420px){html body #vt-active-session#vt-active-session #vt-scene-video-btn .vt-scene-video-lbl{display:none!important}html body #vt-active-session#vt-active-session .vt-scene-switcher .vt-scene-btn{padding:6px 7px!important}}
