@@ -21212,7 +21212,7 @@ body.theme-night .vt-dash-avatar-info{color:#fff}
                           <div class="vt-scene-btn active" id="vt-scene-btn-lagoon" title="Switch to the Water Park Tour scene" onclick="vtSwitchScene('lagoon')">Water Park Tour</div>
                           <div class="vt-scene-btn" id="vt-scene-btn-market" title="Switch to the local craft market scene" onclick="vtSwitchScene('market')">Market Stall</div>
                           <span class="vt-scene-div" aria-hidden="true"></span>
-                          <div class="vt-scene-btn" id="vt-scene-video-btn" title="Watch the guide&#39;s video of this scene" onclick="vtToggleSceneVideo()"><span class="vt-scene-video-lbl" style="margin-left:4px">Video</span></div>
+                          <div class="vt-scene-btn" id="vt-scene-video-btn" title="Watch the guide&#39;s video of this scene" onclick="vtToggleSceneVideo()"><i class="fas fa-film"></i><span class="vt-scene-video-lbl" style="margin-left:4px">Video</span></div>
                         </div>
 
 
@@ -21262,7 +21262,7 @@ body.theme-night .vt-dash-avatar-info{color:#fff}
                         </div>
 
                         <!-- Live Indicator -->
-                        <div class="vt-live-indicator" title="You're watching a live session"><div class="vt-live-indicator-dot"></div>LIVE <span class="vt-live-indicator-time" id="vt-live-timer">12:04</span></div><div class="vt-xr-enter-btn" id="vt-xr-enter-btn" title="Enter XR mode" onclick="vtToggleXRMenu()"><div class="vt-xr-mode-menu" id="vt-xr-mode-menu"><div class="vt-xr-mode-menu-title">Select XR Mode</div><div class="vt-xr-mode-option" onclick="event.stopPropagation();vtEnterXR('immersive-vr')"><div><strong>Immersive VR</strong><span>Full 360&deg; virtual tour</span></div></div><div class="vt-xr-mode-option" onclick="event.stopPropagation();vtEnterXR('immersive-ar')"><div><strong>AR Passthrough</strong><span>Overlay tour on your room</span></div></div><div class="vt-xr-mode-option" onclick="event.stopPropagation();vtEnterXR('glasses')"><div><strong>Glasses HUD</strong><span>Ray-Ban Meta heads-up view</span></div></div><div class="vt-xr-mode-divider"></div><div class="vt-xr-mode-status" id="vt-xr-mode-status">Checking device...</div></div></div><div class="vt-session-expand" title="Fullscreen" onclick="vtExpandSession()"><i class="fas fa-expand"></i></div>
+                        <div class="vt-live-indicator" title="You're watching a live session"><div class="vt-live-indicator-dot"></div>LIVE <span class="vt-live-indicator-time" id="vt-live-timer">12:04</span></div><div class="vt-xr-enter-btn" id="vt-xr-enter-btn" title="Enter XR mode" onclick="vtToggleXRMenu()"><i class="fas fa-vr-cardboard"></i><div class="vt-xr-mode-menu" id="vt-xr-mode-menu"><div class="vt-xr-mode-menu-title">Select XR Mode</div><div class="vt-xr-mode-option" onclick="event.stopPropagation();vtEnterXR('immersive-vr')"><div><strong>Immersive VR</strong><span>Full 360&deg; virtual tour</span></div></div><div class="vt-xr-mode-option" onclick="event.stopPropagation();vtEnterXR('immersive-ar')"><div><strong>AR Passthrough</strong><span>Overlay tour on your room</span></div></div><div class="vt-xr-mode-option" onclick="event.stopPropagation();vtEnterXR('glasses')"><div><strong>Glasses HUD</strong><span>Ray-Ban Meta heads-up view</span></div></div><div class="vt-xr-mode-divider"></div><div class="vt-xr-mode-status" id="vt-xr-mode-status">Checking device...</div></div></div><div class="vt-session-expand" title="Fullscreen" onclick="vtExpandSession()"><i class="fas fa-expand"></i></div>
 
                         <!-- 360° PANORAMIC SCENES, Pannellum (real equirectangular panoramas) -->
                         <div class="vt-pano-host" id="vt-pano-host" role="application" aria-label="Interactive 360 degree panoramic scene, click and drag to look around"></div>
@@ -21300,10 +21300,10 @@ body.theme-night .vt-dash-avatar-info{color:#fff}
                         </div>
                         <!-- Unified bottom control bar: comfort gear + choose-your-path (one cluster → no overlap with XR/expand) -->
                         <div class="vt-paths" id="vtSetup">
-                          <button class="vt-path vt-path-gear" id="vtSetupToggle" onclick="vtToggleSetup()" aria-expanded="false" aria-label="Comfort &amp; accessibility" title="Comfort &amp; accessibility"></button>
+                          <button class="vt-path vt-path-gear" id="vtSetupToggle" onclick="vtToggleSetup()" aria-expanded="false" aria-label="Comfort &amp; accessibility" title="Comfort &amp; accessibility"><i class="fas fa-gear"></i></button>
                           <span class="vt-path-div" aria-hidden="true"></span>
-                          <button class="vt-path on" data-p="look" onclick="vtChoosePath('look',this)"><span> Look Around</span></button>
-                          <button class="vt-path" data-p="live" onclick="vtChoosePath('live',this)"><span> Join Live</span></button>
+                          <button class="vt-path on" data-p="look" onclick="vtChoosePath('look',this)" aria-label="Look Around"><i class="fas fa-eye"></i><span> Look Around</span></button>
+                          <button class="vt-path" data-p="live" onclick="vtChoosePath('live',this)" aria-label="Join Live"><i class="fas fa-video"></i><span> Join Live</span></button>
                           <button class="vt-path" data-p="shop" onclick="vtChoosePath('shop',this)"><i class="fas fa-bag-shopping"></i><span> Shop the Scene</span></button>
                         </div>
 
@@ -21358,7 +21358,7 @@ body.theme-night .vt-dash-avatar-info{color:#fff}
                         </div>
                         <div class="vt-chat-input-wrap">
                           <input type="text" class="vt-chat-input" id="vt-chat-input" aria-label="Type a chat message" placeholder="Type a message..." onkeydown="if(event.key==='Enter')vtSendChat()">
-                          <button class="vt-chat-send" onclick="vtSendChat()"></button>
+                          <button class="vt-chat-send" onclick="vtSendChat()" aria-label="Send message" title="Send"><i class="fas fa-paper-plane"></i></button>
                         </div>
                       </div>
                       <div class="vt-session-shop">
@@ -22116,7 +22116,7 @@ if(typeof vtInitPanoViewer==='function'){
                 <div class="vt-passport-tier"><div class="vt-passport-tier-icon gold"></div><div class="vt-passport-tier-info"><strong>Gold Explorer</strong><span>12 tours completed</span></div><div class="vt-passport-xp"><div class="vt-passport-xp-fill" style="width:72%"></div></div><span class="vt-passport-xp-label">720 / 1,000 XP to Platinum</span></div>
                 <h4 style="color:rgba(255,255,255,.5);font-size:11px;text-transform:uppercase;letter-spacing:1.5px;margin:20px 0 12px">Tour Stamps</h4>
                 <div class="vt-passport-stamps">
-                  <div class="vt-stamp collected vt-nft-stamp" onclick="vtToast('Blue Lagoon, Earned Jun 2')"><div class="vt-nft-badge"></div><div class="vt-stamp-icon"></div><span>Blue Lagoon</span><small>Portland</small><div class="vt-nft-mint-btn" onclick="event.stopPropagation();vtToast('&lt;i class=&quot;fas fa-gem&quot;&gt;&lt;/i&gt; Minting NFT stamp to your wallet...')">Mint NFT</div></div>
+                  <div class="vt-stamp collected vt-nft-stamp" onclick="vtToast('Blue Lagoon, Earned Jun 2')"><div class="vt-nft-badge"></div><div class="vt-stamp-icon"></div><span>Blue Lagoon</span><small>Portland</small><div class="vt-nft-mint-btn" onclick="event.stopPropagation();vtToast('Minting NFT stamp to your wallet...')">Mint NFT</div></div>
                   <div class="vt-stamp collected" onclick="vtToast('Kingston Jerk, Earned May 28')"><div class="vt-stamp-icon"></div><span>Jerk Kitchen</span><small>Kingston</small></div>
                   <div class="vt-stamp collected" onclick="vtToast('Devon House, Earned May 15')"><div class="vt-stamp-icon"></div><span>Devon House</span><small>Kingston</small></div>
                   <div class="vt-stamp collected" onclick="vtToast('Craft Market, Earned May 10')"><div class="vt-stamp-icon"></div><span>Craft Market</span><small>Falmouth</small></div>
@@ -22541,7 +22541,7 @@ if(typeof vtInitPanoViewer==='function'){
                         <div class="vt-ct-shop-items">
                           <div class="vt-ct-shop-item"><span>Blue Mahoe Seedling</span><strong>$35</strong></div>
                           <div class="vt-ct-shop-item"><span>Portland Parish Tee</span><strong>$28</strong></div>
-                          <div class="vt-ct-shop-item add" onclick="vtToast('<i class=&quot;fas fa-plus&quot;></i> Add shop item form...')"><i class="fas fa-plus"></i> Add Item</div>
+                          <div class="vt-ct-shop-item add" onclick="vtToast('Add shop item form...')"><i class="fas fa-plus"></i> Add Item</div>
                         </div>
                       </div>
                       <div class="vt-ct-field">
@@ -22842,141 +22842,6 @@ body.theme-night .vt-bo-link:hover{color:#fff}
   </section>
 
   <!-- WHO V-TOURS IS FOR -->
-  <section class="vt-sec vt-sec--alt" id="vt-who-section">
-    <div class="vt-wrap">
-      <div class="sec-head center reveal">
-        <span class="sec-pre">Made For</span>
-        <h2 class="sec-title">Who V-Tours Is For</h2>
-        <p class="sec-sub center">One live experience, a few different ways to use it.</p>
-      </div>
-      <div class="vt-bo-who reveal">
-        <div class="vt-bo-card"><div class="vt-bo-ico"><i class="fas fa-suitcase-rolling"></i></div><h3>Travelers planning a trip</h3><p>Preview an excursion in 360° before you book it, then reserve the real thing.</p><a class="vt-bo-link" onclick="var s=document.getElementById('vt-signup-section');if(s)s.scrollIntoView({behavior:'smooth'});return false;">Join the waitlist &rarr;</a></div>
-        <div class="vt-bo-card"><div class="vt-bo-ico"><i class="fas fa-user-group"></i></div><h3>Friends and family</h3><p>Watch together in a group session of 2 to 10 people.</p><a class="vt-bo-link" onclick="var s=document.getElementById('vt-pricing-section');if(s)s.scrollIntoView({behavior:'smooth'});return false;">See pricing &rarr;</a></div>
-        <div class="vt-bo-card"><div class="vt-bo-ico"><i class="fas fa-building"></i></div><h3>Teams and events</h3><p>Live sessions for corporate teams and events.</p><a class="vt-bo-link" onclick="var s=document.getElementById('vt-pricing-section');if(s)s.scrollIntoView({behavior:'smooth'});return false;">See pricing &rarr;</a></div>
-        <div class="vt-bo-card"><div class="vt-bo-ico"><i class="fas fa-star"></i></div><h3>Frequent explorers</h3><p>Join the V-Tours Club for $19.99 a month.</p><a class="vt-bo-link" onclick="var s=document.getElementById('vt-pricing-section');if(s)s.scrollIntoView({behavior:'smooth'});return false;">See pricing &rarr;</a></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- BROADCAST RIG, how live island sessions reach your headset -->
-  <section class="vt-sec vt-sec--dark" id="vt-rig-section" style="padding:56px 0">
-    <div class="vt-wrap">
-      <div class="sec-head center reveal" style="color:#fff">
-        <span class="sec-pre" style="color:var(--orange)">Broadcast-Grade, Island-Side</span>
-        <h2 class="sec-title" style="color:#fff">How a Live Session Reaches Your Headset</h2>
-        <p class="sec-sub center" style="color:rgba(255,255,255,.65)">Our guides carry a professional spatial-capture rig through the craft markets, beaches, and VIP lounges, so what you see on a browser, iPhone, or Apple Vision Pro is crisp, stable, and live.</p>
-      </div>
-      <div class="reveal" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-top:36px">
-        <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:24px 22px">
-          <div style="width:44px;height:44px;border-radius:12px;background:rgba(239,135,49,.15);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><i class="fas fa-video" style="color:var(--orange);font-size:18px"></i></div>
-          <h3 style="color:#fff;font-size:16px;margin-bottom:6px">8K 360° Camera</h3>
-          <p style="color:rgba(255,255,255,.55);font-size:13px;line-height:1.6">A spherical Insta360 X4 rides on the guide's rig, capturing everything around them, you choose where to look, not the camera.</p>
-        </div>
-        <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:24px 22px">
-          <div style="width:44px;height:44px;border-radius:12px;background:rgba(239,135,49,.15);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><i class="fas fa-microphone" style="color:var(--orange);font-size:18px"></i></div>
-          <h3 style="color:#fff;font-size:16px;margin-bottom:6px">Wind-Proof Audio</h3>
-          <p style="color:rgba(255,255,255,.55);font-size:13px;line-height:1.6">A wireless clip-on mic with wind muff keeps the guide's voice crisp over market bustle and ocean breeze.</p>
-        </div>
-        <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:24px 22px">
-          <div style="width:44px;height:44px;border-radius:12px;background:rgba(239,135,49,.15);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><i class="fas fa-tower-broadcast" style="color:var(--orange);font-size:18px"></i></div>
-          <h3 style="color:#fff;font-size:16px;margin-bottom:6px">5G Island Uplink</h3>
-          <p style="color:rgba(255,255,255,.55);font-size:13px;line-height:1.6">A dedicated 5G hotspot pushes a 25 to 30&nbsp;Mbps stream from Ocho Rios or the Hip Strip to our global delivery network.</p>
-        </div>
-        <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:24px 22px">
-          <div style="width:44px;height:44px;border-radius:12px;background:rgba(239,135,49,.15);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><i class="fas fa-vr-cardboard" style="color:var(--orange);font-size:18px"></i></div>
-          <h3 style="color:#fff;font-size:16px;margin-bottom:6px">Any Screen, Any Headset</h3>
-          <p style="color:rgba(255,255,255,.55);font-size:13px;line-height:1.6">Browser, phone, Meta Quest, or Apple Vision Pro, WebXR detects your device and offers Enter&nbsp;Spatial automatically.</p>
-        </div>
-      </div>
-      <div class="reveal" style="margin-top:22px;background:rgba(239,135,49,.1);border:1px solid rgba(239,135,49,.25);border-radius:14px;padding:16px 22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-        
-        <p style="flex:1;min-width:240px;color:rgba(255,255,255,.75);font-size:13px;line-height:1.6;margin:0">Guides also carry LiDAR-equipped iPhones to <b style="color:#fff">3D-scan craft items and villa interiors on request</b>, scans open on your device as interactive models you can rotate before buying or booking. Look for the <span class="vt-3d-tag" style="vertical-align:0">3D SCAN</span> tag in the In-Session Shop above.</p>
-      </div>
-    </div>
-  </section>
-
-<!-- DEVICE TIERS -->
-  <section class="vt-sec vt-sec--dark">
-    <div class="vt-wrap">
-      <div class="sec-head center reveal">
-        <span class="sec-pre" style="color:#ffe97a">Built for the Future</span>
-        <h2 class="sec-title" style="color:#fff">Three Device Tiers</h2>
-        <p class="sec-sub center" style="color:rgba(255,255,255,.6)">Engineered from day one to support the next generation of consumer hardware, seamlessly upgrading from standard screens to fully spatial computing.</p>
-      </div>
-      <div class="vt-devices reveal">
-        <div class="vt-device">
-          <div class="vt-device-badge">Guide Equipment</div>
-          <h3>Ray-Ban Meta</h3>
-          <div class="vt-device-maker">Smart Glasses by Meta</div>
-          <ul>
-            <li>Hands-free first-person POV streaming</li>
-            <li>Natural walking tours with no handheld camera</li>
-            <li>Built-in spatial audio capture</li>
-            <li>Available now for beta launch</li>
-          </ul>
-        </div>
-        <div class="vt-device">
-          <div class="vt-device-badge">Explorer Headset</div>
-          <h3>Meta Quest</h3>
-          <div class="vt-device-maker">VR Headset by Meta</div>
-          <ul>
-            <li>360-degree live stream inside a VR headset</li>
-            <li>Full spatial awareness of the destination</li>
-            <li>Group sessions share the same virtual space</li>
-            <li>Hand tracking for in-VR purchases</li>
-          </ul>
-        </div>
-        <div class="vt-device">
-          <div class="vt-device-badge">Premium Tier</div>
-          <h3>Apple Vision Pro</h3>
-          <div class="vt-device-maker">Spatial Computing by Apple</div>
-          <ul>
-            <li>Guide's feed fills your physical room as a spatial window</li>
-            <li>Eye tracking replaces clicking to point and direct</li>
-            <li>Natural hand gestures for shopping and interaction</li>
-            <li>Premium-tier pricing for the highest-fidelity sessions</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRICING -->
-  <section class="vt-sec" id="vt-pricing-section">
-    <div class="vt-wrap">
-      <div class="sec-head center reveal">
-        <span class="sec-pre">Pricing</span>
-        <h2 class="sec-title">Session Pricing</h2>
-        <p class="sec-sub center">Choose the kind of session that fits your trip.</p>
-      </div>
-      <div class="vt-bo-price reveal">
-        <div class="vt-bo-card"><h3>1-on-1 Private Sessions</h3><div class="vt-bo-amt">$35 to $95</div><p>A private live walk with your own guide.</p><a class="btn-outline" href="#" onclick="var s=document.getElementById('vt-signup-section');if(s)s.scrollIntoView({behavior:'smooth'});return false;">Join Waitlist</a></div>
-        <div class="vt-bo-card"><h3>Group Sessions (2 to 10)</h3><div class="vt-bo-amt">$18 to $45</div><p>Share one live session with friends or family.</p><a class="btn-outline" href="#" onclick="var s=document.getElementById('vt-signup-section');if(s)s.scrollIntoView({behavior:'smooth'});return false;">Join Waitlist</a></div>
-        <div class="vt-bo-card"><h3>Corporate and Events</h3><div class="vt-bo-amt">$250 to $800</div><p>Live sessions for teams, events and celebrations.</p><a class="btn-outline" href="#" onclick="var s=document.getElementById('vt-signup-section');if(s)s.scrollIntoView({behavior:'smooth'});return false;">Join Waitlist</a></div>
-        <div class="vt-bo-card"><h3>V-Tours Club Membership</h3><div class="vt-bo-amt">$19.99/mo</div><p>A monthly membership for frequent explorers.</p><a class="btn-outline" href="#" onclick="var s=document.getElementById('vt-signup-section');if(s)s.scrollIntoView({behavior:'smooth'});return false;">Join Waitlist</a></div>
-        <div class="vt-bo-card"><h3>VR Premium Sessions</h3><div class="vt-bo-amt">$55 to $150</div><p>Headset sessions in full spatial quality.</p><a class="btn-outline" href="#" onclick="var s=document.getElementById('vt-signup-section');if(s)s.scrollIntoView({behavior:'smooth'});return false;">Join Waitlist</a></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="vt-sec vt-sec--alt" id="vt-faq-section">
-    <div class="vt-wrap">
-      <div class="sec-head center reveal">
-        <span class="sec-pre">Questions</span>
-        <h2 class="sec-title">Good to Know Before You Join</h2>
-      </div>
-      <div class="vt-bo-faq reveal">
-        <details><summary>What do I need to join a session?</summary><p>A browser or a phone is enough. If you have a Meta Quest or an Apple Vision Pro, the page offers Enter Spatial automatically for the full 360° experience.</p></details>
-        <details><summary>Are the sessions really live?</summary><p>Yes. Guides carry a 360° camera, a wind-proof mic and a 5G uplink through the island, so you can look wherever you like while they walk.</p></details>
-        <details><summary>Can I reserve the real excursion afterwards?</summary><p>Yes. After you have stepped inside a Sight Seers excursion, you can reserve the real-life adventure.</p></details>
-        <details><summary>When does V-Tours launch?</summary><p>V-Tours is launching in private beta this summer. Join the waitlist and you will be among the first to know as new live experiences roll out.</p></details>
-        <details><summary>How much does it cost?</summary><p>It depends on the kind of session. The pricing section above shows the ranges for private, group, corporate, membership and VR premium sessions.</p></details>
-        <details><summary>Can I host sessions as a guide?</summary><p>Yes. Apply for a Guide Account in the sign-up form below. Applications are reviewed within 48 hours and guides earn 70% of session revenue.</p></details>
-      </div>
-    </div>
-  </section>
-
   <!-- CREATE ACCOUNT -->
   <section class="vt-sec" id="vt-signup-section" style="padding:40px 0">
     <div class="vt-wrap">
@@ -23847,17 +23712,10 @@ function vtAddSessionToCart(btn,name,price){
    (see api/stripe-webhook.js). */
 function vtCheckout(){
   if(!vtCart.length)return;
-  var btn=document.getElementById('vt-cart-checkout-btn');
-  if(btn){btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin" style="margin-right:6px"></i>Opening secure checkout…';}
-  var payload={vtCart:vtCart.map(function(i){return {name:i.name,qty:i.qty||1};})};
-  function reset(){ if(btn){btn.disabled=false;btn.innerHTML='<i class="fas fa-lock" style="margin-right:6px"></i>Checkout';} }
-  fetch('/api/stripe-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-    .then(function(r){return r.json().catch(function(){return {};});})
-    .then(function(d){
-      if(d&&d.ok&&d.url){ window.location.href=d.url; }
-      else { reset(); if(typeof vtToast==='function')vtToast((d&&d.error)||'Could not start checkout. Please try again.'); }
-    })
-    .catch(function(){ reset(); if(typeof vtToast==='function')vtToast('Network error. Please try again.'); });
+  /* V-Tours is a preview: a practice order, nothing is charged */
+  vtCart=[];vtUpdateCartBadge();vtRenderCart();vtCloseCart();
+  vtConfettiCelebrate('Order complete!','Practice order. Nothing was charged.');
+  vtLaunchConfetti(2500);
 }
 
 /* ── Go Live (guide) ── */
@@ -24837,7 +24695,7 @@ function vtCreateAccount(e,type){
     btn.classList.add('success');
     btn.innerHTML='Welcome aboard!';
     var sub=isGuide
-      ? 'Your guide application is in, we will review within 48 hours.'
+      ? 'Your guide application is in, we will be in touch.'
       : (already?'You are already on the list, we will notify you at launch.':'You are on the V-Tours waitlist. We will notify you at launch.');
     vtConfettiCelebrate('Welcome aboard!',sub);
     try{form.reset();form.querySelectorAll('.vt-signup-tag.selected').forEach(function(t){t.classList.remove('selected')})}catch(_){}
@@ -24943,14 +24801,10 @@ function vtJoinLiveDemo(id){
    Stripe; on return the confetti + video open automatically (see the return
    handler below). */
 function vtJoinLivePaid(id){
-  var s=(typeof vtSessions!=='undefined')?vtSessions[id]:null; if(!s)return;
-  if(typeof vtToast==='function')vtToast('<i class="fas fa-spinner fa-spin"></i> Opening secure checkout…');
-  var origin=location.origin;
-  fetch('/api/stripe-checkout',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({vtCart:[{name:s.title,qty:1}], successUrl:origin+'/live-360?vtpaid=1&vtsession='+encodeURIComponent(id)})})
-    .then(function(r){return r.json().catch(function(){return{};});})
-    .then(function(d){ if(d&&d.ok&&d.url){ window.location.href=d.url; } else { if(typeof vtToast==='function')vtToast((d&&d.error)||'Could not start checkout. Please try again.'); } })
-    .catch(function(){ if(typeof vtToast==='function')vtToast('Network error. Please try again.'); });
+  /* V-Tours is a preview: join straight away, nothing is charged */
+  if(typeof vtSessions==='undefined'||!vtSessions[id])return;
+  vtJoinLiveDemo(id);
+  vtToast('Practice run. Nothing was charged.');
 }
 
 /* After Stripe returns (?vtpaid=1&vtsession=<id>): celebrate + open the live view. */
@@ -25644,9 +25498,9 @@ function vtAddToHomeScreen(){
   var sp=document.querySelector('.vt-save-panel');if(sp)sp.classList.remove('show');
 }
 function vtShareLink(){
-  var url=window.location.origin+'/#vtours';
+  var url=window.location.origin+'/live-360';
   if(navigator.share){navigator.share({title:'V-Tours by Sight Seers Caribbean',text:'Join me on this incredible virtual tour!',url:url}).catch(function(){});}
-  else{navigator.clipboard&&navigator.clipboard.writeText(url).then(function(){vtToast('<i class="fas fa-link"></i> Tour link copied!');});}
+  else{navigator.clipboard&&navigator.clipboard.writeText(url).then(function(){vtToast('<i class="fas fa-link"></i> Tour link copied!');}).catch(function(){vtToast('Copy this link: '+url);});}
   var sp=document.querySelector('.vt-save-panel');if(sp)sp.classList.remove('show');
 }
 
@@ -25697,6 +25551,28 @@ vtSessionAction=function(el,type){
 /* ═══════ STREAM STARTS ONLY WHEN USER JOINS A SESSION ═══════ */
 </script>
 
+<style id="vt-overlap-fixes">
+html body #p-vtours .vt-auction-bid-input{flex-wrap:wrap;gap:8px}html body #p-vtours .vt-auction-bid-input input{min-width:0;flex:1 1 90px}
+/* toolbar wraps on every small screen, side column scrolls instead of squashing the chat, scene buttons leave room for the headset and expand buttons */
+html body #vt-active-session#vt-active-session .vt-session-side{overflow-y:auto!important}
+html body #vt-active-session#vt-active-session .vt-session-side>*{flex:0 0 auto!important;min-height:max-content}
+html body #vt-active-session#vt-active-session .vt-scene-switcher{max-width:calc(100% - 100px);overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+html body #vt-active-session#vt-active-session .vt-scene-switcher>*{flex:0 0 auto}
+@media(max-width:420px){html body #vt-active-session#vt-active-session .vt-scene-switcher .vt-scene-btn{font-size:9px!important;padding:6px 8px!important;letter-spacing:.3px!important}}
+@media(min-width:901px){html body #vt-active-session#vt-active-session.vt-session-fs .vt-session-side{height:100%!important;max-height:none!important;align-self:stretch}}
+@media(max-width:900px){
+  html body #vt-active-session#vt-active-session .vt-session-bar{flex-direction:column!important;flex-wrap:nowrap!important;height:auto!important;align-items:stretch!important}
+  html body #vt-active-session#vt-active-session .vt-session-bar-left,html body #vt-active-session#vt-active-session .vt-session-bar-right{flex:0 0 auto!important;width:100%!important;max-width:100%!important}
+}
+/* While a V-Tours session fills the screen, nothing from the website may sit on top of it */
+html:has(.vt-session.vt-session-fs) #navbar,html:has(.vt-session.vt-session-fs) #scrollTop,html:has(.vt-session.vt-session-fs) #ssBotLauncher,html:has(.vt-session.vt-session-fs) #ssBotPanel,html:has(.vt-session.vt-session-fs) .ss-back,html:has(.vt-session.vt-session-fs) .utility-bar,html:has(.vt-session.vt-session-fs) .topbar,html:has(.vt-session.vt-session-fs) .mob-top{display:none!important}
+html body .vt-session.vt-session-fs{top:0!important;bottom:0!important;height:100vh!important;height:100dvh!important;max-height:none!important}
+@media(max-width:900px){
+  html body #vt-active-session .vt-session-bar{row-gap:8px}
+  html body #vt-active-session .vt-session-bar-left,html body #vt-active-session .vt-session-bar-right{width:100%;min-width:0}
+  html body #vt-active-session .vt-session-bar-right{flex-wrap:wrap;gap:6px;justify-content:center}
+}
+</style>
 </div>
 
 <!-- ════════════════════════════════════
@@ -27608,7 +27484,7 @@ function toggleRhythmSound(btn){
   rhythmSoundOn=!rhythmSoundOn;
   if(rhythmSoundOn){
     rhythmAudioCtx = rhythmAudioCtx || new (window.AudioContext||window.webkitAudioContext)();
-    if(rhythmAudioCtx.state==='suspended') rhythmAudioCtx.resume();
+    if(rhythmAudioCtx.state==='suspended') rhythmAudioCtx.resume().catch(function(){});
     if(btn) btn.innerHTML='<i class="fas fa-volume-high"></i><span>Ambient On</span>';
     playAmbientPulse(currentRhythmKey);
   }else if(btn){
@@ -30136,7 +30012,7 @@ function smoothScrollToElement(el,duration=950,offset=0){
     var AC=window.AudioContext||window.webkitAudioContext;
     if(!AC) return;
     var ctx; try{ctx=new AC()}catch(e){return}
-    try{if(ctx.state==='suspended')ctx.resume()}catch(e){}
+    try{if(ctx.state==='suspended')ctx.resume().catch(function(){})}catch(e){}
     var now=ctx.currentTime, DUR=6.5;
 
     var master=ctx.createGain();
@@ -30206,7 +30082,7 @@ function smoothScrollToElement(el,duration=950,offset=0){
     chirp(now+5.3,2200,2700,0.18,0.10);
     chirp(now+5.55,2500,2100,0.2,0.09);
 
-    setTimeout(function(){try{ctx.close()}catch(e){}},(DUR+0.6)*1000);
+    setTimeout(function(){try{if(ctx.state!=='closed')ctx.close().catch(function(){})}catch(e){}},(DUR+0.6)*1000);
   }
   function disarm(){
     armed=false;
@@ -32323,7 +32199,7 @@ function vtPlayAmbientLoop(){
   try{
     vtSessionAudioCtx=vtSessionAudioCtx||new(window.AudioContext||window.webkitAudioContext)();
     var ctx=vtSessionAudioCtx;
-    if(ctx.state==='suspended')ctx.resume();
+    if(ctx.state==='suspended')ctx.resume().catch(function(){});
     function playWave(){
       if(!vtSessionAudioOn)return;
       var dur=4;var rate=ctx.sampleRate;var len=Math.floor(dur*rate);
