@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guide Studio | V-Tours Live</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b4a6b">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/v-tours-live/app.css">
+</head>
+<body class="studio">
+<div class="top"><a class="logo" href="/v-tours-live/" aria-label="V-Tours Live"><img src="/assets/logo-wordmark.png" alt=""></a></div>
+<main>
+<h1>Guide Studio</h1>
+<p class="lead" id="lead">Pick a camera, name your walk and go live. Viewers join from the island.</p>
+<div class="cols">
+<section class="pane glass" id="setup">
+<h2>Your walk</h2>
+<div class="seg" role="group" aria-label="Where the video comes from"><button data-src="camera" aria-pressed="true">This device or a USB camera</button><button data-src="twitch" aria-pressed="false">Twitch channel</button><button data-src="hls" aria-pressed="false">Stream address</button></div>
+<div id="fCamera"><button class="btn alt" id="camOn" style="margin-top:14px">Turn on the camera</button><div id="camPick" class="two" hidden><div><label class="lab" for="camSel">Camera</label><select class="field" id="camSel"></select></div><div><label class="lab" for="micSel">Microphone</label><select class="field" id="micSel"></select></div></div><video id="pv" autoplay muted playsinline hidden></video><p class="fine">Best for small groups: up to 8 people can watch directly. For a bigger audience, stream through Twitch.</p></div>
+<div id="fTwitch" hidden><label class="lab" for="twitch">Twitch channel name</label><input class="field" id="twitch" autocomplete="off" autocapitalize="none" maxlength="25" placeholder="yourchannel"><p class="fine">Start the stream in your DJI, Insta360 or OBS app first, then go live here.</p></div>
+<div id="fHls" hidden><label class="lab" for="hls">Stream address (ends in .m3u8)</label><input class="field" id="hls" type="url" autocomplete="off" placeholder="https://"></div>
+<label class="lab" for="title">Name of the walk</label><input class="field" id="title" maxlength="80" placeholder="Morning at the craft market">
+<div class="two"><div><label class="lab" for="guide">Guide</label><input class="field" id="guide" maxlength="40"></div><div><label class="lab" for="parish">Parish</label><select class="field" id="parish"></select></div></div>
+<div id="fProj"><label class="lab" for="proj">Picture type</label><select class="field" id="proj"></select></div>
+<div id="err" class="err" role="alert" hidden></div>
+<p style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn main" id="go">Go live</button><a class="btn alt" id="reh" href="?rehearse=1">Rehearse first</a></p>
+</section>
+<section class="pane glass" id="onair" hidden>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="live-tag" id="tag">LIVE</span><strong id="count">0 watching</strong><button class="btn stop" id="end" style="margin-left:auto">End the walk</button></div>
+<video id="pv2" autoplay muted playsinline></video>
+<p class="fine" id="share"></p>
+<h2 style="margin-top:20px">Steer the walk</h2><p>Let viewers choose where you go next.</p>
+<form id="ask"><label class="lab" for="q">Question</label><input class="field" id="q" maxlength="80" value="Where should we go next?"><div class="two"><div><label class="lab" for="o1">Choice 1</label><input class="field" id="o1" maxlength="40" required></div><div><label class="lab" for="o2">Choice 2</label><input class="field" id="o2" maxlength="40" required></div></div><p style="margin-top:14px"><button class="btn main" id="askGo">Start a 30 second vote</button></p></form>
+<div id="poll" style="margin:14px 0 0"></div>
+</section>
+<section class="pane glass" id="chatPane" hidden><h2>Chat</h2><div class="chat" id="chat" role="log" aria-label="Live chat"></div><form class="say" id="say" style="padding:12px 0 0"><input class="field" id="msg" maxlength="300" placeholder="Reply to everyone" aria-label="Reply to everyone" autocomplete="off"><button class="btn main">Send</button></form></section>
+<section class="pane glass" id="planPane"><h2>Coming up</h2><p>Planned walks show on the island page, so people can add them to a calendar.</p><div id="plan"></div>
+<form id="addPlan"><label class="lab" for="pt">Name of the walk</label><input class="field" id="pt" maxlength="80" required><div class="two"><div><label class="lab" for="pw">Jamaica date and time</label><input class="field" id="pw" type="datetime-local" required></div><div><label class="lab" for="pp">Parish</label><select class="field" id="pp"></select></div></div><p style="margin-top:14px"><button class="btn alt">Add to the schedule</button></p></form></section>
+</div>
+</main>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+<script type="module" src="/v-tours-live/studio/studio.js"></script>
+</body>
+</html>

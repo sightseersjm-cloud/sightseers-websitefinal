@@ -5,6 +5,7 @@
  */
 
 const https = require('https');
+const { requirePerm } = require('../_lib/auth');
 
 function muxRequest(method, path, body) {
   return new Promise((resolve, reject) => {
@@ -42,6 +43,10 @@ module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
+  /* Every stream costs money and its key lets a person broadcast as us, so only the signed-in team can use this. */
+  res.setHeader('Cache-Control', 'no-store');
+  if (!(await requirePerm(req, res, 'pages', 'trips'))) return;
+
   if (!process.env.MUX_TOKEN_ID || !process.env.MUX_TOKEN_SECRET) {
     return res.status(500).json({ error: 'Mux credentials not configured. Add MUX_TOKEN_ID and MUX_TOKEN_SECRET to Vercel environment variables.' });
   }
@@ -49,6 +54,7 @@ module.exports = async function handler(req, res) {
   // POST /api/mux-stream — create a new live stream
   if (req.method === 'POST') {
     const { action, streamId, title, price } = req.body || {};
+    if (streamId != null && !/^[\w-]{1,100}$/.test(String(streamId))) return res.status(400).json({ error: 'streamId is not valid' });
 
     if (action === 'create') {
       const result = await muxRequest('POST', '/video/v1/live-streams', {
@@ -92,7 +98,7 @@ module.exports = async function handler(req, res) {
   // GET /api/mux-stream?streamId=xxx — get stream status
   if (req.method === 'GET') {
     const { streamId } = req.query || {};
-    if (!streamId) return res.status(400).json({ error: 'streamId required' });
+    if (!/^[\w-]{1,100}$/.test(String(streamId || ''))) return res.status(400).json({ error: 'streamId required' });
     const result = await muxRequest('GET', `/video/v1/live-streams/${streamId}`, null);
     if (result.status !== 200) {
       return res.status(502).json({ error: 'Failed to get stream status', detail: result.body });

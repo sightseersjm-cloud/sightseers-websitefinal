@@ -23860,6 +23860,8 @@ function vtCheckout(){
 }
 
 /* ── Go Live (guide) ── */
+/* creating a stream is for the signed-in team only */
+function vtTeamHeaders(){var t='';try{t=localStorage.getItem('ss_auth_token')||''}catch(e){} return {'Content-Type':'application/json','Authorization':'Bearer '+t};}
 var vtLive={streamId:null,playbackId:null,hlsUrl:null,statusTimer:null,isLive:false};
 
 function vtGoLive(){
@@ -23879,7 +23881,7 @@ function vtGoLiveStart(){
 
   fetch('/api/mux-stream',{
     method:'POST',
-    headers:{'Content-Type':'application/json'},
+    headers:vtTeamHeaders(),
     body:JSON.stringify({action:'create',title:title,price:price})
   })
   .then(function(r){return r.json();})
@@ -23905,7 +23907,7 @@ function vtGoLiveStart(){
 
     // Poll for active status
     vtLive.statusTimer=setInterval(function(){
-      fetch('/api/mux-stream?streamId='+vtLive.streamId)
+      fetch('/api/mux-stream?streamId='+vtLive.streamId,{headers:vtTeamHeaders()})
       .then(function(r){return r.json();})
       .then(function(d){
         if(d.status==='active'&&!vtLive.isLive){
@@ -23938,7 +23940,7 @@ function vtGoLiveEnd(){
   clearInterval(vtLive.statusTimer);
   fetch('/api/mux-stream',{
     method:'POST',
-    headers:{'Content-Type':'application/json'},
+    headers:vtTeamHeaders(),
     body:JSON.stringify({action:'end',streamId:vtLive.streamId})
   }).then(function(){
     vtLive.isLive=false;

@@ -41,6 +41,13 @@ async function getCollectionForWrite(name) {
   return doc;
 }
 
+/* The same rule for a single document: null when it does not exist yet, an error when it could not be read. */
+async function getDocForWrite(name) {
+  const result = await get(BASE + name + '.json', { access: 'private', useCache: false });
+  if (!result || !result.stream) return null;
+  return await new Response(result.stream).json();
+}
+
 async function findInCollection(name, predicate) {
   const items = await getCollection(name);
   return items.find(predicate) || null;
@@ -83,7 +90,7 @@ async function deleteBlob(url) {
 }
 
 module.exports = {
-  getDoc, setDoc, getCollection, setCollection, getCollectionForWrite,
+  getDoc, getDocForWrite, setDoc, getCollection, setCollection, getCollectionForWrite,
   findInCollection, addToCollection, updateInCollection, removeFromCollection,
   listImages, deleteBlob
 };

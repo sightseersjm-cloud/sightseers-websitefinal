@@ -53,6 +53,7 @@ const handlers = {
   'track':           require('./_handlers/track'),
   'verify-token':    require('./_handlers/verify-token'),
   'vt-config':       require('./_handlers/vt-config'),
+  'vt-live':         require('./_handlers/vt-live'),
   'vtours':          require('./_handlers/vtours'),
   'waitlist':        require('./_handlers/waitlist'),
 };

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>V-Tours Live: walk Jamaica from anywhere</title>
+<meta name="description" content="A 3D island of Jamaica you can step into. Visit all 14 parishes, open your own 360 camera footage, join a guide live, or put on a headset.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b4a6b">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/v-tours-live/app.css">
+</head>
+<body data-mode="island">
+<div class="load" id="load"><span class="logo"><img src="/assets/logo-wordmark.png" alt="Sight Seers Caribbean Adventures"></span><span id="loadText" role="status">Opening the island</span></div>
+<div id="stage"><canvas id="c" tabindex="0" role="application" aria-label="3D view. Drag or use the arrow keys to look around. Use the parish buttons to visit each parish."></canvas></div>
+<div id="twitch" hidden></div>
+<div class="top"><a class="logo" href="/" aria-label="Sight Seers Caribbean Adventures home"><img id="logo" src="/assets/logo-wordmark.png" alt=""></a><div class="where glass" id="clock"></div></div>
+<section class="hero"><h1>Walk Jamaica from anywhere.</h1><p>Turn the island and tap a parish to step inside.</p></section>
+<section class="card glass" id="card" hidden aria-live="polite"><div class="arrows" id="arrows"><button class="sq" id="prev" aria-label="Previous parish"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="sq" id="next" aria-label="Next parish"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><h2 id="cName"></h2><div class="place" id="cPlace"></div><p id="cText"></p><p class="gem" id="cGem"></p><div class="row"><a class="btn main" id="cTours" href="/tours">See tours</a><button class="btn alt" id="post">Make a postcard</button></div></section>
+<nav class="strip" id="strip" aria-label="Parishes"></nav>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+<nav class="dock glass" aria-label="Views">
+<button id="dIsland" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M3 17c3-1 5-1 8 0s6 1 10-1M5 13c1-4 4-7 7-7 2 0 3 1 4 3s2 3 4 4"/></svg>Island</button>
+<button id="dLive" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M6.5 6.5a8 8 0 000 11M17.5 6.5a8 8 0 010 11"/></svg>Live<span class="dot" id="liveDot" hidden></span></button>
+<button id="dOwn" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12c0 2 4 3.6 9 3.6s9-1.600 9-3.600M12 3v18"/></svg>Your 360</button>
+<button id="dMove" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="1.5"/><path d="M4 9l-2 3 2 3M20 9l2 3-2 3"/></svg>Move</button>
+<button id="dVR" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 8h18v9h-5l-2.500-3h-3L8 17H3z"/></svg>Headset</button>
+</nav>
+<aside class="sheet glass" id="sheet" hidden aria-labelledby="sTitle"><header><h2 id="sTitle"></h2><button class="sq" id="sClose" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="sBody" style="display:contents"></div></aside>
+<video id="vid" playsinline hidden></video>
+<noscript><p style="position:fixed;inset:auto 0 40%;text-align:center;z-index:40">This page needs JavaScript to show the island.</p></noscript>
+<script type="module" src="/v-tours-live/app.js"></script>
+</body>
+</html>
