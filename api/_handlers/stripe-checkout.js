@@ -51,6 +51,8 @@ module.exports = async function handler(req, res) {
   // V-Tours cart: shop items + reserved experiences. Prices are validated here
   // against api/_data/vtours-products.json, never taken from the browser.
   if (Array.isArray(vtCart) && vtCart.length) {
+    // V-Tours is a preview with sample tours, so nothing on it can be paid for yet. Set VTOURS_SALES=on to open it.
+    if (process.env.VTOURS_SALES !== 'on') return res.status(403).json({ error: 'V-Tours booking is not open yet. Join the waitlist and we will let you know.' });
     if (vtCart.length > 30) return res.status(400).json({ error: 'Too many items in one checkout.' });
     let VT;
     try { VT = require('../_data/vtours-products.json'); }

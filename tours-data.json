@@ -152,9 +152,9 @@
     ],
     "currency": "USD",
     "media": {
-      "hero": "/panos/og-market-stall.jpg",
-      "og": "/panos/og-market-stall.jpg",
-      "pano": "/panos/market-stall.jpg"
+      "hero": "/panos/og-falmouth-lagoon.jpg",
+      "og": "/panos/og-falmouth-lagoon.jpg",
+      "pano": "/panos/jamaica-photo-gallery.jpg"
     },
     "spatial": {
       "view": {
@@ -496,8 +496,8 @@
     ],
     "currency": "USD",
     "media": {
-      "hero": "/panos/og-market-stall.jpg",
-      "og": "/panos/og-market-stall.jpg",
+      "hero": "/panos/og-falmouth-lagoon.jpg",
+      "og": "/panos/og-falmouth-lagoon.jpg",
       "pano": null
     },
     "spatial": null
