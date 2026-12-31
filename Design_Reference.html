@@ -9393,7 +9393,7 @@ html body .navbar .cart-count{top:-7px;right:-7px;border:2px solid #fff;box-sizi
 <section class="hero" id="hero">
 
 <div class="slide slide--sea" data-duration="13600">
-<div class="hero-sea-media"><video class="hero-sea-vid" id="heroSeaVid" muted loop playsinline preload="none" poster="/assets/hero/seabob-wide-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></div>
+<div class="hero-sea-media"><video class="hero-sea-vid" id="heroSeaVid" muted loop playsinline preload="none" poster="/assets/hero/seabob-wide-poster.jpg?v=2" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></div>
 <div class="hero-content">
 <div class="hero-reveal hero-reveal--delay1"><span class="hero-small hero-small--down" id="heroSlide1Eyebrow">Curated Caribbean Living</span></div>
 <div class="hero-reveal hero-reveal--delay2"><h1 class="hero-title hero-title--down"><span id="heroSlide1Title">Nothing Better Than</span><em id="heroSlide1Em">Days in Caribbean Waters.</em></h1></div>
@@ -29360,13 +29360,13 @@ scheduleHeroSlide();
   var slide=v.closest('.slide'), TALL=matchMedia('(max-width:1024px)');
   var still=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||(navigator.connection&&navigator.connection.saveData);
   var file=TALL.matches?'/assets/hero/seabob-tall':'/assets/hero/seabob-wide';
-  v.poster=file+'-poster.jpg';
+  v.poster=file+'-poster.jpg?v=2';
   var was=false;
   v.addEventListener('timeupdate',function(){v.classList.toggle('sea-under',v.currentTime>=2.25);});
   function sync(){
     var on=slide.classList.contains('active');
     if(on===was)return;was=on;
-    if(on){if(still)return;if(!v.getAttribute('src'))v.src=file+'.mp4';try{v.currentTime=0;}catch(e){}var p=v.play();if(p&&p.catch)p.catch(function(){});}
+    if(on){if(still)return;if(!v.getAttribute('src'))v.src=file+'.mp4?v=2';try{v.currentTime=0;}catch(e){}var p=v.play();if(p&&p.catch)p.catch(function(){});}
     else v.pause();
   }
   new MutationObserver(sync).observe(slide,{attributes:true,attributeFilter:['class']});
