@@ -205,6 +205,24 @@ button{font-family:'Raleway',sans-serif;cursor:pointer}
   html body .hero .slide--jet .hero-btns .btn-secondary{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.55)!important}
 }
 @media (prefers-reduced-motion:reduce) and (min-width:1025px){.hero-vid{display:none}}
+.hero .slide--sea,.hero .slide--sea.active{transform:none;background-image:none!important;background-color:#062e4b}
+.hero-sea-media{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.hero-sea-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+@media (min-width:1025px){
+  /* rider on the left, words on the right */
+  .hero .slide--sea::before{background:linear-gradient(270deg,rgba(6,30,54,.86) 0%,rgba(6,30,54,.55) 42%,rgba(6,30,54,0) 68%)}
+  .hero .slide--sea .hero-content{display:flex;flex-direction:column;align-items:flex-end;padding-right:110px}
+  .hero .slide--sea .hero-reveal{width:580px}
+  html body .hero .slide.slide--sea .hero-title{font-size:clamp(2.5rem,3.5vw,3.7rem)}
+}
+@media (prefers-reduced-motion:reduce){.hero-sea-vid{animation:none}}
+@media (max-width:1024px){
+  /* phones and tablets: the video sits above the words; the script sets its height */
+  .hero .slide--sea::before{display:none}
+  .hero-sea-media{bottom:auto;height:var(--sm,50%)}
+  .hero-sea-media::after{content:'';position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(rgba(6,46,75,0),#062e4b)}
+  .hero-sea-vid{object-position:50% 62%}
+}
 .slide::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,20,40,.82) 0%,rgba(10,20,40,.48) 46%,rgba(10,20,40,.14) 100%);pointer-events:none}
 .hero-content{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);width:100%;max-width:1280px;padding:0 44px;color:#fff}
 .hero-reveal{display:block;overflow:hidden}
@@ -9373,11 +9391,12 @@ html body .navbar .cart-count{top:-7px;right:-7px;border:2px solid #fff;box-sizi
 
 <section class="hero" id="hero">
 
-<div class="slide" style="background-image:url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=1800&amp;q=85&auto=format&fit=crop')">
+<div class="slide slide--sea" data-duration="13600">
+<div class="hero-sea-media"><video class="hero-sea-vid" id="heroSeaVid" muted loop playsinline preload="none" poster="/assets/hero/seabob-wide-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></div>
 <div class="hero-content">
 <div class="hero-reveal hero-reveal--delay1"><span class="hero-small hero-small--down" id="heroSlide1Eyebrow">Curated Caribbean Living</span></div>
-<div class="hero-reveal hero-reveal--delay2"><h1 class="hero-title hero-title--down"><span id="heroSlide1Title">Your Group. Our Islands.</span><em id="heroSlide1Em">Every Detail Handled.</em></h1></div>
-<div class="hero-reveal hero-reveal--delay3"><p class="hero-sub hero-sub--down" id="heroSlide1Sub">Luxury water escapes, sun-soaked moments and seamless island planning designed around your pace, your people and the way you love to travel.</p></div>
+<div class="hero-reveal hero-reveal--delay2"><h1 class="hero-title hero-title--down"><span id="heroSlide1Title">Nothing Better Than</span><em id="heroSlide1Em">Days in Caribbean Waters.</em></h1></div>
+<div class="hero-reveal hero-reveal--delay3"><p class="hero-sub hero-sub--down" id="heroSlide1Sub">Bring your people. We plan the water, the island and every detail in between.</p></div>
 <div class="hero-reveal hero-reveal--delay4"><div class="hero-btns">
 <a class="btn-primary" href="#" onclick="nav('tours');return false;">Explore Water Escapes</a>
 <a class="btn-secondary" href="#" onclick="openLinkedStartPlanning();">Start Planning</a>
@@ -29331,6 +29350,34 @@ scheduleHeroSlide();
   }
   new MutationObserver(sync).observe(slide,{attributes:true,attributeFilter:['class']});
   v.addEventListener('error',function(){v.remove();});
+  sync();
+})();
+
+/* SEABOB slide video: tall file on phones and tablets, wide on computers; plays only while its slide is showing, poster only for reduced motion or data saver. */
+(function(){
+  var v=document.getElementById('heroSeaVid');if(!v)return;
+  var slide=v.closest('.slide'), media=v.parentNode, TALL=matchMedia('(max-width:1024px)');
+  var still=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||(navigator.connection&&navigator.connection.saveData);
+  var file=TALL.matches?'/assets/hero/seabob-tall':'/assets/hero/seabob-wide';
+  v.poster=file+'-poster.jpg';
+  function place(){
+    if(!TALL.matches){media.style.removeProperty('--sm');return;}
+    var ey=slide.querySelector('.hero-small'), hc=slide.querySelector('.hero-content');
+    if(!ey||!hc||!slide.clientHeight)return;
+    media.style.setProperty('--sm',Math.max(140,hc.offsetTop+ey.parentNode.offsetTop-10)+'px');
+  }
+  place();addEventListener('resize',place);addEventListener('orientationchange',place);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);setTimeout(place,1500);
+  var was=false;
+  /* phones: the underwater part has the board at the bottom of the frame */
+  v.addEventListener('timeupdate',function(){v.style.objectPosition=TALL.matches?(v.currentTime<2.25?'50% 62%':'50% 100%'):'';});
+  function sync(){
+    var on=slide.classList.contains('active');
+    if(on===was)return;was=on;
+    if(on){place();if(still)return;if(!v.getAttribute('src'))v.src=file+'.mp4';try{v.currentTime=0;}catch(e){}var p=v.play();if(p&&p.catch)p.catch(function(){});}
+    else v.pause();
+  }
+  new MutationObserver(sync).observe(slide,{attributes:true,attributeFilter:['class']});
   sync();
 })();
 
