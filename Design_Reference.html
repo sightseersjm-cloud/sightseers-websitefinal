@@ -212,8 +212,11 @@ button{font-family:'Raleway',sans-serif;cursor:pointer}
   /* rider on the left, words on the right */
   .hero .slide--sea::before{background:linear-gradient(270deg,rgba(6,30,54,.86) 0%,rgba(6,30,54,.55) 42%,rgba(6,30,54,0) 68%)}
   .hero .slide--sea .hero-content{display:flex;flex-direction:column;align-items:flex-end;padding-right:110px}
-  .hero .slide--sea .hero-reveal{width:580px}
-  html body .hero .slide.slide--sea .hero-title{font-size:clamp(2.5rem,3.5vw,3.7rem)}
+  .hero .slide--sea .hero-reveal{width:clamp(580px,46vw,780px)}
+  html body .hero .slide.slide--sea .hero-title{font-size:clamp(3rem,4.8vw,5.4rem);line-height:1.02;max-width:none}
+  html body .hero .slide.slide--sea .hero-small{font-size:13px}
+  html body .hero .slide.slide--sea .hero-sub{font-size:clamp(16px,1.3vw,20px);max-width:none}
+  html body .hero .slide.slide--sea .hero-btns a{font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){.hero-sea-vid{animation:none}}
 @media (max-width:1024px){
