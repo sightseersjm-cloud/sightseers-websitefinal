@@ -197,10 +197,12 @@ button{font-family:'Raleway',sans-serif;cursor:pointer}
 .hero-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;transform-origin:100% 100%;transform:scale(1.22) translateX(18%);display:block}
 .hero-vid-tall .hero-vid{display:block}
 @media (max-width:1024px){
-  /* Phones and tablets: one tall video (the car on top, its own water carrying on below it) sits so the car ends just
-     above the slide text; the script sets --jt/--jw/--jh from the slide's size. Same overlay as the lounge slide. */
-  .hero .slide--jet{background-color:#14505c}
-  .hero-jet-media .hero-vid{inset:auto;top:var(--jt,0px);left:50%;width:var(--jw,100%);height:var(--jh,100%)!important;transform:translateX(-50%)!important;object-fit:cover;object-position:50% 0}
+  /* Phones and tablets: a single video that follows the car. It ends just above the slide text and fades into the
+     water colour under a soft shadow; the script sets --jt/--jw/--jh from the slide's size. */
+  .hero .slide--jet{background-color:#1f5f6e}
+  .hero .slide--jet::before{z-index:-1;background:linear-gradient(180deg,rgba(10,20,40,0) 0%,rgba(10,20,40,.12) 36%,rgba(10,20,40,.55) 56%,rgba(10,20,40,.82) 76%,rgba(10,20,40,.93) 100%),linear-gradient(90deg,rgba(10,20,40,.3),rgba(10,20,40,0) 70%)}
+  .hero-jet-media{z-index:-2}
+  .hero-jet-media .hero-vid{inset:auto;top:var(--jt,0px);left:50%;width:var(--jw,100%);height:var(--jh,100%)!important;transform:translateX(-50%)!important;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
   .slide--jet .hero-sub{max-width:none}
   html body .hero .slide--jet .hero-btns .btn-secondary{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.55)!important}
 }
@@ -29331,25 +29333,25 @@ scheduleHeroSlide();
   var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var sd=navigator.connection&&navigator.connection.saveData;
   var media=v.parentNode, TALL=matchMedia('(max-width:1024px)');
-  /* Phones and tablets: one tall video, 960x1740; the car fills the top 540px, its water carries on below. */
+  /* Phones and tablets: a 936x720 crop that follows the car, whose wheels sit about 94% of the way down. */
   function place(){
     if(!TALL.matches){['--jt','--jw','--jh'].forEach(function(k){media.style.removeProperty(k);});return;}
     var H=slide.clientHeight, W=slide.clientWidth, ey=slide.querySelector('.hero-small'), hc=slide.querySelector('.hero-content');
     if(!H||!W||!ey||!hc)return;
-    var carBottom=Math.max(140,hc.offsetTop+ey.parentNode.offsetTop-14);   /* offsets ignore the text's rise-in animation */
-    var w=Math.max(W,carBottom*960/540), h=w*1740/960, t=carBottom-w*540/960;
-    if(t+h<H){h=H-t;}
+    var carBottom=Math.max(140,hc.offsetTop+ey.parentNode.offsetTop-6);   /* offsets ignore the text's rise-in animation */
+    var w=Math.max(W,carBottom/0.94*936/720), h=w*720/936, t=carBottom-h*0.94;
+    if(t<0&&w===W){t=Math.min(0,t);}
     media.style.setProperty('--jw',w+'px');media.style.setProperty('--jh',h+'px');media.style.setProperty('--jt',t+'px');
   }
   var tall=TALL.matches;
-  if(tall){v.poster='/assets/hero/ocho-rios-jet-car-tall-poster.jpg';v.loop=true;}
+  if(tall){v.poster='/assets/hero/ocho-rios-jet-car-phone-poster.jpg';v.loop=true;}
   place();addEventListener('resize',place);addEventListener('orientationchange',place);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);setTimeout(place,1500);
   if(rm||sd){if(!tall)v.remove();return;}
   var srcSet=false;
   function sync(){
     if(!slide.classList.contains('active') && slide.classList.contains('leaving')) return;
-    if(slide.classList.contains('active')){if(!srcSet){srcSet=true;v.src=tall?'/assets/hero/ocho-rios-jet-car-tall.mp4':'/assets/hero/ocho-rios-jet-car.mp4';}place();try{v.currentTime=0;}catch(e){}var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}
+    if(slide.classList.contains('active')){if(!srcSet){srcSet=true;v.src=tall?'/assets/hero/ocho-rios-jet-car-phone.mp4':'/assets/hero/ocho-rios-jet-car.mp4';}place();try{v.currentTime=0;}catch(e){}var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}
     else{v.pause();try{v.currentTime=0;}catch(e){}}
   }
   new MutationObserver(sync).observe(slide,{attributes:true,attributeFilter:['class']});
