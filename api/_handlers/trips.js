@@ -240,8 +240,9 @@ function publicTrip(t, interests, leader, coUser) {
     private: !!t.privateEvent,
     arrival: t.arrival || null,
     dateText: t.dateText,
-    startDate: t.startDate,
-    endDate: t.endDate,
+    /* a trip can keep its exact date off the public site (dateHidden); the stored date still drives the reminders and the passport stamp */
+    startDate: t.dateHidden ? '' : t.startDate,
+    endDate: t.dateHidden ? '' : t.endDate,
     summary: t.summary,
     description: paragraphs(t.description),
     included: t.included || [],

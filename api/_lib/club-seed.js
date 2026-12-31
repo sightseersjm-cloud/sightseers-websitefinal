@@ -94,6 +94,49 @@ const FIELD_DAY = {
   }
 };
 
+/* Adventure Day: a private group day the invited guests join here, so each of them earns the passport stamp. The client, the places
+   visited, the group size and the price are left out of every field. The exact date is stored (the stamp needs it) but dateHidden keeps
+   it off the public site. */
+const ADVENTURE_DAY = {
+  key: 'private-adventure-day',
+  rev: 1,
+  previous: [],
+  migrations: [],
+  trip: {
+    title: 'Adventure Day',
+    slug: 'private-adventure-day',
+    status: 'open',
+    destination: '',
+    country: 'Jamaica',
+    dateText: 'January 2027',
+    startDate: '2027-01-21', endDate: '2027-01-21', dateHidden: true,
+    summary: 'A private group day planned by Sight Seers: a waterfall climb in the morning and a private yacht in the afternoon.',
+    description: 'Adventure Day is a private day for one invited group. The morning is a waterfall climb. The afternoon is on a private yacht, with snorkelling and time to relax on the water.\n\nPart of the group? Ask for a place with your own email. Once you are confirmed, this trip is on your Sight Seers account, and you earn a Travel Club passport stamp after the day.',
+    included: [
+      'Entry to a waterfall',
+      'A private yacht for the group',
+      'Complimentary snorkelling',
+      'A Travel Club passport stamp after the trip'
+    ],
+    notIncluded: ['Food and drinks, planned around each group'],
+    itinerary: [{ title: 'Falls and yacht', text: 'Climb the falls in the morning, take a break, then board the yacht for an afternoon of snorkelling and relaxing on the water.' }],
+    theme: 'Adventure',
+    image: '', imageAlt: '',
+    priceText: '',
+    paymentNote: '',
+    seatsTotal: 0,
+    organizerName: 'Sight Seers Caribbean Adventures',
+    organizerCommunity: '',
+    organizerBio: '',
+    organizerEmail: '',
+    showOrganizer: true,
+    reward: '', rewardStatus: 'not_set',
+    internalNote: 'Private group. Confirm only the invited guests: a guest must be Confirmed or Booked to earn the stamp, which lands the day after the trip. This page is public, so keep the client name, exact date, places, group size and price off it. If the date moves, change the start and end dates here.',
+    privateEvent: true,
+    groupLink: '', sponsors: [], gallery: []
+  }
+};
+
 const SEEDS = [{
   key: 'summit-challenge',
   rev: 7,
@@ -157,7 +200,7 @@ const SEEDS = [{
     },
     groupLink: '', sponsors: [], gallery: []
   }
-}, FIELD_DAY];
+}, FIELD_DAY, ADVENTURE_DAY];
 
 let checked = false;
 async function ensureSeeds() {
