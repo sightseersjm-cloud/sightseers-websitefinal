@@ -78,10 +78,9 @@ const SUMMIT_ROSTER = {
 };
 /* wildName: the owner has chosen who the Wild Card is (whatever order people spin in) */
 const SUMMIT = { id: 'summit-challenge', title: 'The Summit Challenge', teams: { g: 'Green Giants', o: 'Orange Blaze' }, size: 9, roster: SUMMIT_ROSTER, wildName: 'Natilda', tripSlug: 'the-summit-challenge', dateText: 'Thursday 10 December' };
-/* the Field Day: 35 places (17, 18 and a Wild Card who joins one of them), no shirts, and the spin opens 7 days before */
+/* the Field Day: 35 places (17, 18 and a Wild Card who joins one of them), no shirts, spin open straight away */
 const FIELD_DAY = { id: 'field-day', title: 'The Summit Challenge: Field Day', teams: { g: 'Red Phoenix', o: 'Blue Thunder' }, size: 35, roster: {}, wildName: '',
-  tripSlug: 'the-summit-challenge-field-day', dateText: 'Thursday 28 January', colours: { g: '#c8362c', o: '#1d4a94' }, noShirts: true, membersOnly: true,
-  opensAt: '2027-01-21T05:00:00Z', opensText: 'Thursday 21 January' };
+  tripSlug: 'the-summit-challenge-field-day', dateText: 'Thursday 28 January', colours: { g: '#c8362c', o: '#1d4a94' }, noShirts: true, membersOnly: true };
 const EVENTS = [SUMMIT, FIELD_DAY];
 const config = id => EVENTS.find(e => e.id === id) || null;
 const byTrip = slug => EVENTS.find(e => e.tripSlug === slug) || null;

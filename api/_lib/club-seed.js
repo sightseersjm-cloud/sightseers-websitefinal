@@ -75,7 +75,7 @@ const FIELD_DAY = {
     dateText: 'January 28, 2027',
     startDate: '2027-01-28', endDate: '2027-01-28',
     summary: 'A private, Sight Seers led team challenge played as a field day: eleven scored events, two teams and a trophy. By request.',
-    description: 'The Summit Challenge: Field Day is a private team event played as a field day. Two teams, eleven scored events and one rule: nobody wins alone. Your Sight Seers Team Leads run the day and keep the score, and the winning team takes home the Summit Champions trophy.\n\nPart of the team? Join on this page with your own email and create a password. The team spin opens on Thursday 21 January.',
+    description: 'The Summit Challenge: Field Day is a private team event played as a field day. Two teams, eleven scored events and one rule: nobody wins alone. Your Sight Seers Team Leads run the day and keep the score, and the winning team takes home the Summit Champions trophy.\n\nPart of the team? Join on this page with your own email and create a password. Then spin for your team.',
     included: [
       'Eleven scored team events and 420 points up for grabs',
       'Field day classics, team games and a closing dance-off, run by Sight Seers Team Leads',

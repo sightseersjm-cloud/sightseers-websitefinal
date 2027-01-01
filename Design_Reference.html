@@ -50892,9 +50892,7 @@ body.theme-night #p-account .ac-soc{background:#0c2b46;color:#fff;border-color:r
   function tpState(html){var s=$('tpState');s.innerHTML=html;s.hidden=false;$('tpLayout').hidden=true;}
   /* the private events with their own team spin: what the trip page says and where it sends people */
   var FLOW={'the-summit-challenge':{q:'',auto:true,btn:'Spin for your team',pay:'After you join, you spin for your team and choose your shirt size.',done:'Your place on The Summit Challenge is booked in. Now spin for your team and choose your shirt size.'},
-    'the-summit-challenge-field-day':{q:'?e=field-day',auto:false,btn:'See the team page',pay:'After you join, you spin for your team. The spin opens on Thursday 21 January.',done:'Your place on the Field Day is booked in. The team spin opens on Thursday 21 January.'}};
-  /* once the Field Day spin has opened */
-  if(Date.now()>=Date.parse('2027-01-21T05:00:00Z')){var fd=FLOW['the-summit-challenge-field-day'];fd.auto=true;fd.btn='Spin for your team';fd.pay='After you join, you spin for your team.';fd.done='Your place on the Field Day is booked in. Now spin for your team.';}
+    'the-summit-challenge-field-day':{q:'?e=field-day',auto:true,btn:'Spin for your team',pay:'After you join, you spin for your team.',done:'Your place on the Field Day is booked in. Now spin for your team.'}};
   function renderTrip(){
     var slug=slugNow(),n=$('n-travel-club');if(n)n.classList.add('act');
     $('tpTitle').textContent='Loading the trip';$('tpLede').textContent='';$('tpFacts').innerHTML='';$('tpKicker').textContent='Travel Club trip';
@@ -51037,12 +51035,12 @@ body.theme-night #p-account .ac-soc{background:#0c2b46;color:#fff;border-color:r
         try{if(res.token&&res.user){localStorage.setItem('ss_auth_token',res.token);localStorage.setItem('ss_current_user',JSON.stringify(res.user));document.dispatchEvent(new CustomEvent('ss-account-updated',{detail:{user:res.user}}));}}catch(x){}
         var d=$('tpDone');
         if(FLOW[cur.slug]&&res.ref&&!res.waitlist){
-          var fl=FLOW[cur.slug],go="location.href='/team-draw"+fl.q+"'";
+          var fl=FLOW[cur.slug];
           try{sessionStorage.setItem('ss_spin_ref',JSON.stringify({ref:res.ref,email:email,name:name}))}catch(x){}
           d.innerHTML='<h3>You’re in, '+esc(first(name))+'!</h3><p>'+fl.done+'</p><p><button type="button" class="tc-fbtn tc-fbtn--wide" id="tpGoSpin">'+fl.btn+'</button></p>';
-          $('tpGoSpin').onclick=function(){location.href='/team-draw'+fl.q};
+          var goSpin=function(){if(fl.q)location.href='/team-draw'+fl.q;else nav('team-draw')};$('tpGoSpin').onclick=goSpin;
           $('tpForm').hidden=true;d.hidden=false;track('travel_club_interest',{trip:cur.slug});
-          if(fl.auto)setTimeout(function(){location.href='/team-draw'+fl.q},1600);
+          if(fl.auto)setTimeout(function(){try{goSpin()}catch(x){}},1600);
           return;
         }
         d.innerHTML='<h3>'+(res.waitlist?'You are on the waitlist':res.already?'We already have your request':'Your request is in')+'</h3>'+
