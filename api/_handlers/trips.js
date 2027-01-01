@@ -376,7 +376,7 @@ function interestMails(rec, t, extra) {
     ['Travelers', String(rec.partySize)], ['Also travelling', (rec.guests || []).join(', ')], ['Message', rec.message], ['Came from', rec.source], ['Led by', t && t.organizerName], ['Shares contact with leader', t ? (rec.shareContact ? 'Yes' : 'No') : '']];
   const led = t && t.organizerName ? ' It is led by ' + trip.esc(t.organizerName) + '.' : '';
   const guestBody = t
-    ? `<p>Thanks, ${trip.esc(firstName(rec.name))}. You are in for <b>${trip.esc(t.title)}</b>.${led} ${t.slug === 'the-summit-challenge' ? 'Everything is taken care of by your company. Your next step is to spin for your team and choose your shirt size at <a href="https://www.sightseerscaribbean.com/team-draw">sightseerscaribbean.com/team-draw</a>.' : trip.esc(t.paymentNote || PAYMENT_NOTE)}</p>${trip.detailTable([['Reference', rec.ref], ['Trip', t.title], ['Dates', t.dateText], ['Travelers', String(rec.partySize)], ['Also travelling', (rec.guests || []).join(', ')]])}<p>${rec.status === 'waitlist' ? 'The trip is full, so you are on the waitlist and we will email you if a place opens.' : (hasGroupLink(t) ? 'The group chat is ready. Open your dashboard to join it.' : 'When the group chat is ready, we will email you the link and it will also show on your dashboard.')}</p>${button(SITE + '/account', 'Open my dashboard')}`
+    ? `<p>Thanks, ${trip.esc(firstName(rec.name))}. You are in for <b>${trip.esc(t.title)}</b>.${led} ${teamDraw.byTrip(t.slug) ? 'Everything is taken care of by your company. ' + spinStep(teamDraw.byTrip(t.slug)) : trip.esc(t.paymentNote || PAYMENT_NOTE)}</p>${trip.detailTable([['Reference', rec.ref], ['Trip', t.title], ['Dates', t.dateText], ['Travelers', String(rec.partySize)], ['Also travelling', (rec.guests || []).join(', ')]])}<p>${rec.status === 'waitlist' ? 'The trip is full, so you are on the waitlist and we will email you if a place opens.' : (hasGroupLink(t) ? 'The group chat is ready. Open your dashboard to join it.' : 'When the group chat is ready, we will email you the link and it will also show on your dashboard.')}</p>${button(SITE + '/account', 'Open my dashboard')}`
     : `<p>Thanks, ${trip.esc(firstName(rec.name))}. We will email you as soon as a Travel Club departure opens. Nothing is charged and there is nothing else you need to do.</p>${trip.detailTable([['Reference', rec.ref], ['Travelers', String(rec.partySize)]])}`;
   const jobs = [
     ...(extra.noGuest ? [] : [safe('interest guest', mail(rec.email, t ? 'You are in: ' + t.title : 'You are on the Travel Club list', t ? 'Your trip request' : 'Travel Club', guestBody))]),
@@ -419,20 +419,27 @@ const INTEREST_COPY = {
   cancelled: ['Your trip request was cancelled', 'Your request for this trip has been cancelled. If this is a surprise, just reply to this email and we will sort it out.'],
   waitlist: ['You are on the waitlist', 'The trip is full right now. You are on the waitlist and we will email you the moment a place opens.']
 };
+/* the next step for someone who has joined an event with a team spin */
+function spinStep(c) {
+  const link = '<a href="' + teamDraw.spinUrl(c) + '">the team page</a>';
+  return teamDraw.notYet(c) ? 'Your team spin opens on ' + c.opensText + ' on ' + link + '.' : 'Your next step is to spin for your team' + (c.noShirts ? '' : ' and choose your shirt size') + ' on ' + link + '.';
+}
 /* The Summit Challenge: a confirmed traveller's email shows their team, or a button to spin for one */
 async function summitTeamBlock(i, t) {
   const slug = (t && t.slug) || i.tripSlug || '';
-  if (slug !== 'the-summit-challenge' || (i.status !== 'confirmed' && i.status !== 'booked')) return '';
+  const c = teamDraw.byTrip(slug);
+  if (!c || (i.status !== 'confirmed' && i.status !== 'booked')) return '';
   let ev = null;
-  try { ev = await db.getDoc('team-events/' + teamDraw.SUMMIT.id); } catch (e) { ev = null; }
-  return teamDraw.confirmationBlock(ev || Object.assign({ members: [] }, teamDraw.SUMMIT), i.email, i.name);
+  try { ev = await db.getDoc('team-events/' + c.id); } catch (e) { ev = null; }
+  return teamDraw.confirmationBlock(Object.assign({ members: [] }, ev || {}, c, ev ? { teams: ev.teams, members: ev.members || [], wildTeam: ev.wildTeam } : {}), i.email, i.name);
 }
 async function interestStatusMails(i, t) {
   const c = INTEREST_COPY[i.status];
   if (!c) return;
   const teamBlock = await summitTeamBlock(i, t).catch(() => '');
   /* The Summit Challenge is paid for by the company, so its confirmation says nothing about payment, only the next step */
-  const line = teamBlock ? 'Your place on The Summit Challenge on Thursday 10 December is confirmed, and everything is already taken care of.' + (/Spin for your team/.test(teamBlock) ? ' Your next step is to spin for your team.' : ' Your team is below.') : c[1];
+  const flow = teamDraw.byTrip((t && t.slug) || i.tripSlug || '');
+  const line = teamBlock ? 'Your place on ' + flow.title + ' on ' + flow.dateText + ' is confirmed, and everything is already taken care of.' + (/Spin for your team/.test(teamBlock) ? (teamDraw.notYet(flow) ? ' Your team spin opens on ' + flow.opensText + '.' : ' Your next step is to spin for your team.') : ' Your team is below.') : c[1];
   const jobs = [safe('interest status', mail(i.email, c[0] + (i.tripTitle ? ': ' + i.tripTitle : ''), c[0], `<p>Hi ${trip.esc(firstName(i.name))},</p><p>${line}</p>${teamBlock}${(i.status === 'confirmed' || i.status === 'booked') ? trip.welcomeNote() : ''}${trip.detailTable([['Reference', i.ref], ['Trip', i.tripTitle], ['Travelers', String(i.partySize)]])}${i.status !== 'cancelled' && t && hasGroupLink(t) ? '<p>Your group chat:</p>' + button(t.groupLink, 'Join the group chat') : ''}${button(SITE + '/account', 'Open my dashboard')}`))];
   if (i.status === 'booked' && t) leaderEmails(t).filter(e => e !== i.email).forEach(leaderEmail => {
     jobs.push(safe('booked leader', mail(leaderEmail, 'A traveler booked: ' + t.title, 'A traveler booked', `<p>${trip.esc(firstName(i.name))} is now booked on <b>${trip.esc(t.title)}</b>.</p>${trip.detailTable([['Travelers', String(i.partySize)]])}`)));
@@ -605,7 +612,7 @@ module.exports = async function handler(req, res) {
             const passport = me.passportCountry || i.passportCountry || '', expiry = me.passportExpiry || i.passportExpiry || '';
             const open = i.status !== 'cancelled' && i.status !== 'waitlist';
             return { guests: i.guests || [], ref: i.ref, tripSlug: i.tripSlug, tripTitle: i.tripTitle, status: i.status, partySize: i.partySize, createdAt: i.createdAt,
-              waiverSignedAt: i.waiverSignedAt || '', waiverEvent: t && /summit/i.test((t.slug || '') + ' ' + (t.title || '')) && !/field day/i.test(t.title || '') && t.privateEvent ? 'summit' : 'group-trip',
+              waiverSignedAt: i.waiverSignedAt || '', waiverEvent: t && t.slug === teamDraw.FIELD_DAY.tripSlug ? 'field-day' : t && /summit/i.test((t.slug || '') + ' ' + (t.title || '')) && !/field day/i.test(t.title || '') && t.privateEvent ? 'summit' : 'group-trip',
               leaderName: t && t.organizerName ? t.organizerName : '', dateText: t ? t.dateText || '' : '', groupLink: open && t ? t.groupLink || '' : '', shareContact: !!i.shareContact,
               tripCountry: t ? t.country || '' : '', tripStart: t ? t.startDate || '' : '', tripEnd: t ? t.endDate || '' : '', tripImage: t ? t.image || '' : '', tripDestination: t ? t.destination || '' : '', tripTheme: t ? t.theme || '' : '', passport, passportExpiry: expiry, checklist: i.checklist || {},
               entry: t && open ? entryLib.pick(dests, t.country, passport) : null,
@@ -699,7 +706,7 @@ module.exports = async function handler(req, res) {
           else {
             const pw = typeof body.password === 'string' ? body.password : '';
             /* The Summit Challenge: a new joiner creates a password, so they are signed in and part of the Travel Club */
-            if (!pw && t && t.slug === 'the-summit-challenge') return res.status(400).json({ error: 'Please create a password of at least 8 characters for your Sight Seers account.' });
+            if (!pw && t && teamDraw.byTrip(t.slug)) return res.status(400).json({ error: 'Please create a password of at least 8 characters for your Sight Seers account.' });
             if (pw) { const pwErr = validatePassword(pw); if (pwErr) return res.status(400).json({ error: pwErr }); }
             const acct = { id: uid(), name: contact.name, email: contact.email, passwordHash: hashPassword(pw || (crypto.randomBytes(18).toString('hex') + 'Aa1')), phone: contact.phone || '', style: 'Adventure', role: 'guest', provider: pw ? 'trip-request' : 'trip-request-link', country: geo(req).country, city: geo(req).city, createdAt: new Date().toISOString() };
             await db.addToCollection('users', acct);
@@ -719,9 +726,12 @@ module.exports = async function handler(req, res) {
         status: full ? 'waitlist' : 'new', note: '', createdAt: new Date().toISOString()
       };
       /* The Summit Challenge is a private company event: everyone who asks to join through its page is confirmed straight away */
-      const autoConfirm = !!(t && t.slug === 'the-summit-challenge' && rec.status === 'new');
-      if (autoConfirm) { rec.status = 'confirmed'; rec.confirmedAt = rec.createdAt; rec.confirmMailPending = true; }
+      const flow = t ? teamDraw.byTrip(t.slug) : null;
+      const autoConfirm = !!(flow && rec.status === 'new');
+      /* the confirmation waits for the spin only when the spin is already open */
+      if (autoConfirm) { rec.status = 'confirmed'; rec.confirmedAt = rec.createdAt; rec.confirmMailPending = !teamDraw.notYet(flow); }
       await db.addToCollection(INTERESTS, rec);
+      if (autoConfirm && !rec.confirmMailPending) await safe('event confirmation', interestStatusMails(Object.assign({}, rec), t));
       let goalLine = '', goalHit = null;
       if (t) {
         const all = interests.concat([rec]).filter(i => i.tripId === t.id);
@@ -1381,7 +1391,7 @@ async function sendSummitConfirmations(match, olderThanMs) {
   match = match || {};
   const email = String(match.email || '').trim().toLowerCase(), ref = String(match.ref || '').trim();
   const list = await db.getCollection(INTERESTS);
-  const due = list.filter(i => i.confirmMailPending && i.tripSlug === 'the-summit-challenge' && i.status === 'confirmed' &&
+  const due = list.filter(i => i.confirmMailPending && teamDraw.byTrip(i.tripSlug) && i.status === 'confirmed' &&
     (olderThanMs != null ? (Date.now() - (Date.parse(i.createdAt) || 0) > olderThanMs) : ((email && String(i.email || '').toLowerCase() === email) || (ref && i.ref === ref))));
   if (!due.length) return 0;
   const trips = await db.getCollection(TRIPS);

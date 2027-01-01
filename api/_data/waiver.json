@@ -20,7 +20,8 @@
         "Sunscreen and insect repellent",
         "Snacks, as food stops can be limited"
       ]
-    }
+    },
+    {"id": "field-day", "label": "The Summit Challenge: Field Day", "activities": "The Summit Challenge: Field Day, a scored team event, organized by Sight Seers Caribbean Adventures (\"Sight Seers\"). It includes relay races (sack race, egg and spoon and three-legged race), a water balloon challenge, cornhole, giant Jenga, mini golf, tic tac toe and a dance-off, and coach travel where it is booked. The venue and its games are provided by a third-party operator", "apparel": false, "bring": ["Comfortable activewear", "!Closed toe athletic shoes", "A refillable water bottle", "Sunscreen and insect repellent", "A hat or cap"]}
   ],
   "medical": [
     "Do you have any medical condition, injury, disability or allergy we should know about?",

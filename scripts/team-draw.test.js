@@ -121,5 +121,14 @@ ok(T.caps({ size: 8 }).wc === 0 && T.caps({ size: 9 }).wc === 1, 'Wild Card only
   const c = T.confirmationBlock(ev, 'c@x.com', 'Chereece Williams'), n = T.confirmationBlock(ev, 'z@x.com', 'Zed Other');
   ok(/Orange Blaze/.test(c) && /Shirt size M/.test(c) && !/Spin for your team/.test(c), 'matched by name: shows her team, not the spin');
   ok(/Spin for your team/.test(n), 'someone not on the board still gets the spin button'); }
+// Field Day: 35 places split 17 and 18 with the Wild Card, no shirt sizes, Red Phoenix and Blue Thunder
+{ const fd = Object.assign({ members: [] }, T.FIELD_DAY);
+  for (let k = 0; k < 35; k++) T.join(fd, {}, { id: 'u' + k, name: 'P' + k + ' Test', email: 'p' + k + '@x.com' });
+  const n = t => fd.members.filter(m => m.team === t).length;
+  ok(n('g') === 17 && n('o') === 17 && n('wc') === 1 && (fd.wildTeam === 'g' || fd.wildTeam === 'o'), 'field day gives 17 and 17 plus a Wild Card who joins one team');
+  ok(T.setSize(fd, { id: 'u0' }, 'M').error, 'field day takes no shirt size');
+  const h = T.confirmationBlock(fd, 'p0@x.com', 'P0 Test');
+  ok(/Red Phoenix|Blue Thunder|Wild Card/.test(h) && !/[Ss]hirt/.test(h) && /e=field-day/.test(h), 'field day confirmation shows the team, no shirts, its own page'); }
+
 console.log(fails ? fails + ' failed' : 'team draw: all passed');
 process.exit(fails ? 1 : 0);

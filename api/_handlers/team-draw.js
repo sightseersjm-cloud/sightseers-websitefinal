@@ -17,21 +17,23 @@ const cleanId = v => String(v || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
 
 async function loadEvent(id) {
   const doc = await db.getDoc(evKey(id));
-  /* the Summit roster lives in the code, so a change to it applies to the saved event too */
-  if (doc) { if (id === T.SUMMIT.id) doc.roster = T.SUMMIT.roster; return doc; }
-  if (id === T.SUMMIT.id) return Object.assign({ createdAt: '2026-11-26T00:00:00.000Z', members: [] }, T.SUMMIT);
+  /* the roster and the event's own rules live in the code, so a change to them applies to the saved event too */
+  const c = T.config(id);
+  if (doc) { if (c) ['roster', 'tripSlug', 'dateText', 'colours', 'noShirts', 'membersOnly', 'opensAt', 'opensText'].forEach(k => { if (c[k] !== undefined) doc[k] = c[k]; }); return doc; }
+  if (c) return Object.assign({ createdAt: '2026-11-26T00:00:00.000Z', members: [] }, c);
   return null;
 }
-/* someone who has just asked to join The Summit Challenge can spin straight away with their request reference and email */
+/* someone who has just asked to join one of these events can spin straight away with their request reference and email */
 async function spinner(req, b) {
   const user = auth.getUser(req);
   if (user) return user;
+  const slug = (T.config(cleanId(b.event || T.SUMMIT.id)) || {}).tripSlug;
   const ref = String(b.interestRef || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 30);
   const email = String(b.email || '').trim().toLowerCase().slice(0, 120);
   if (!ref || !email) return null;
   let list = [];
   try { list = await db.getCollection('club-interests'); } catch (e) { list = []; }
-  const rec = list.find(i => i.ref === ref && String(i.email || '').toLowerCase() === email && i.tripSlug === 'the-summit-challenge' && i.status !== 'cancelled' && i.status !== 'waitlist');
+  const rec = list.find(i => i.ref === ref && String(i.email || '').toLowerCase() === email && i.tripSlug === slug && i.status !== 'cancelled' && i.status !== 'waitlist');
   if (!rec) return null;
   return { id: rec.userId || ('req-' + rec.ref), name: rec.name, email: rec.email, role: 'guest' };
 }
@@ -41,10 +43,18 @@ const strip = m => m ? { name: m.name, team: m.team, at: m.at, shirtSize: m.shir
 
 /* the branded email a person gets when the teams are balanced and they move */
 const TEAM_COLOURS = { g: '#4fae3f', o: '#ef8731' };
+const colourOf = (ev, t) => ((ev && ev.colours) || TEAM_COLOURS)[t] || '#063a63';
+/* for the events where only people who have joined may spin */
+async function hasJoined(ev, user) {
+  let list = [];
+  try { list = await db.getCollection('club-interests'); } catch (e) { list = []; }
+  const email = String(user.email || '').toLowerCase();
+  return list.some(i => i.tripSlug === ev.tripSlug && i.status !== 'cancelled' && i.status !== 'waitlist' && ((email && String(i.email || '').toLowerCase() === email) || (i.userId && i.userId === String(user.id))));
+}
 function teamMoveEmail(ev, m) {
   /* the Wild Card is told the team they join */
   const t = m.team === 'wc' ? ev.wildTeam : m.team;
-  const trip = require('../_lib/trip'), e = auth.escapeHtml, team = ev.teams[t], col = TEAM_COLOURS[t] || '#063a63';
+  const trip = require('../_lib/trip'), e = auth.escapeHtml, team = ev.teams[t], col = colourOf(ev, t);
   const first = e(String(m.name || '').split(' ')[0] || 'there');
   const body =
     '<p>Hi ' + first + ',</p>' +
@@ -55,7 +65,7 @@ function teamMoveEmail(ev, m) {
       (m.shirtSize ? '<div style="font-size:14px;margin-top:6px;opacity:.95">Your ' + e(team) + ' shirt: size ' + e(m.shirtSize) + '</div>' : '') +
     '</td></tr></table>' +
     '<p>Your teammates are waiting to meet you. You can see both teams any time on the team board.</p>' +
-    '<p style="margin:20px 0 6px"><a href="https://www.sightseerscaribbean.com/team-draw" style="display:inline-block;background:#063a63;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">See the teams</a></p>' +
+    '<p style="margin:20px 0 6px"><a href="' + T.spinUrl(ev) + '" style="display:inline-block;background:#063a63;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">See the teams</a></p>' +
     '<p style="margin-top:20px">Questions? Just reply to this email. We can’t wait to see you at the Summit!</p>' +
     '<p style="margin:0">The Sight Seers team</p>';
   return { subject: 'Team update: you’re on the ' + team + ' for ' + ev.title, html: trip.shell('You’re on the ' + team + '!', body, ' ') };
@@ -63,7 +73,7 @@ function teamMoveEmail(ev, m) {
 /* the final-teams email everyone gets once the last places are filled */
 function teamFinalEmail(ev, m, moved, opts) {
   opts = opts || {};
-  const trip = require('../_lib/trip'), e = auth.escapeHtml, team = ev.teams[m.team], col = TEAM_COLOURS[m.team] || '#063a63';
+  const trip = require('../_lib/trip'), e = auth.escapeHtml, team = ev.teams[m.team], col = colourOf(ev, m.team);
   const first = e(String(m.name || '').split(' ')[0] || 'there');
   const body =
     '<p>Hi ' + first + ',</p>' +
@@ -74,14 +84,14 @@ function teamFinalEmail(ev, m, moved, opts) {
       (m.shirtSize ? '<div style="font-size:14px;margin-top:6px;opacity:.95">Your ' + e(team) + ' shirt: size ' + e(m.shirtSize) + '</div>' : '') +
     '</td></tr></table>' +
     (opts.noWild ? '<p>You can see both teams any time on the team board.</p>' : '<p>And keep an eye out for our Wild Card, who joins the ' + e(ev.teams[ev.wildTeam] || '') + ' on the day. You can see both teams any time on the team board.</p>') +
-    '<p style="margin:20px 0 6px"><a href="https://www.sightseerscaribbean.com/team-draw" style="display:inline-block;background:#063a63;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">See the teams</a></p>' +
+    '<p style="margin:20px 0 6px"><a href="' + T.spinUrl(ev) + '" style="display:inline-block;background:#063a63;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">See the teams</a></p>' +
     '<p style="margin-top:20px">Questions? Just reply to this email. We can’t wait to see you at the Summit!</p>' +
     '<p style="margin:0">The Sight Seers team</p>';
   return { subject: (moved ? 'Team update: you’re on the ' : 'The teams are final: you’re on the ') + team + ' for ' + ev.title, html: trip.shell('You’re on the ' + team + '!', body, ' ') };
 }
 /* the Wild Card gets an email of their own */
 function wildCardEmail(ev, m) {
-  const trip = require('../_lib/trip'), e = auth.escapeHtml, team = ev.teams[ev.wildTeam] || '', col = TEAM_COLOURS[ev.wildTeam] || '#063a63';
+  const trip = require('../_lib/trip'), e = auth.escapeHtml, team = ev.teams[ev.wildTeam] || '', col = colourOf(ev, ev.wildTeam);
   const first = e(String(m.name || '').split(' ')[0] || 'there');
   const body =
     '<p>Hi ' + first + ',</p>' +
@@ -92,8 +102,8 @@ function wildCardEmail(ev, m) {
       '<div style="margin-top:14px;padding:12px 16px;border-radius:10px;background:' + col + ';font-weight:700">Joining the ' + e(team) + '</div>' +
     '</td></tr></table>' +
     '<p>The Wild Card is the teammate who can tip any challenge. We chose the ' + e(team) + ' for you because that’s where you make the two sides most evenly matched, so every contest goes right down to the wire. Your teammates are lucky to have you.</p>' +
-    (m.shirtSize ? '<p>Your shirt: a ' + e(team) + ' team shirt, size ' + e(m.shirtSize) + '.</p>' : '<p>One last thing: choose your shirt size on the team page so your ' + e(team) + ' shirt is ready for you.</p>') +
-    '<p style="margin:20px 0 6px"><a href="https://www.sightseerscaribbean.com/team-draw" style="display:inline-block;background:#ef8731;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">' + (m.shirtSize ? 'See the teams' : 'Choose your shirt size') + '</a></p>' +
+    (ev.noShirts ? '' : m.shirtSize ? '<p>Your shirt: a ' + e(team) + ' team shirt, size ' + e(m.shirtSize) + '.</p>' : '<p>One last thing: choose your shirt size on the team page so your ' + e(team) + ' shirt is ready for you.</p>') +
+    '<p style="margin:20px 0 6px"><a href="' + T.spinUrl(ev) + '" style="display:inline-block;background:#ef8731;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">' + (m.shirtSize || ev.noShirts ? 'See the teams' : 'Choose your shirt size') + '</a></p>' +
     '<p style="margin-top:20px">We can’t wait to see you at the Summit, Wild Card!</p>' +
     '<p style="margin:0">The Sight Seers team</p>';
   return { subject: '★ You’re the Wild Card for ' + ev.title + '!', html: trip.shell('You’re our Wild Card!', body, ' ') };
@@ -101,7 +111,7 @@ function wildCardEmail(ev, m) {
 
 /* the owner moved the Wild Card to the Orange Blaze after the first emails: a short update for her */
 function wildCardUpdateEmail(ev, m) {
-  const trip = require('../_lib/trip'), e = auth.escapeHtml, team = ev.teams[ev.wildTeam] || '', col = TEAM_COLOURS[ev.wildTeam] || '#063a63';
+  const trip = require('../_lib/trip'), e = auth.escapeHtml, team = ev.teams[ev.wildTeam] || '', col = colourOf(ev, ev.wildTeam);
   const first = e(String(m.name || '').split(' ')[0] || 'there');
   const body =
     '<p>Hi ' + first + ',</p>' +
@@ -113,7 +123,7 @@ function wildCardUpdateEmail(ev, m) {
     '</td></tr></table>' +
     '<p>You’re still our one and only Wild Card, the teammate who can tip any challenge. The ' + e(team) + ' are lucky to have you.</p>' +
     (m.shirtSize ? '<p>Your shirt: an ' + e(team) + ' team shirt, size ' + e(m.shirtSize) + '.</p>' : '') +
-    '<p style="margin:20px 0 6px"><a href="https://www.sightseerscaribbean.com/team-draw" style="display:inline-block;background:#ef8731;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">See the teams</a></p>' +
+    '<p style="margin:20px 0 6px"><a href="' + T.spinUrl(ev) + '" style="display:inline-block;background:#ef8731;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px">See the teams</a></p>' +
     '<p style="margin-top:20px">We can’t wait to see you at the Summit, Wild Card!</p>' +
     '<p style="margin:0">The Sight Seers team</p>';
   return { subject: '★ Wild Card update: you’re joining the ' + team + '!', html: trip.shell('You’re joining the ' + team + '!', body, ' ') };
@@ -200,15 +210,15 @@ async function notify(ev, m) {
         '<p style="font-family:sans-serif">' + e(m.name) + (m.email ? ' (' + e(m.email) + ')' : '') + ' is on <b>' + e(tn(ev, m.team)) + '</b>. ' +
         (left ? left + ' of ' + ev.size + ' places still to spin.' : 'All places are taken, the teams are set.') + '</p>' +
         '<table style="border-collapse:collapse;font-family:sans-serif">' + rows + '</table>' +
-        '<p style="font-family:sans-serif"><a href="https://www.sightseerscaribbean.com/team-draw">See the teams</a></p>'
+        '<p style="font-family:sans-serif"><a href="' + T.spinUrl(ev) + '">See the teams</a></p>'
     });
     if (m.email) await sendEmail({
       to: m.email,
       subject: (m.team === 'wc' ? 'You’re the Wild Card, joining the ' + (ev.teams[ev.wildTeam] || '') : 'You’re on ' + tn(ev, m.team)) + ': ' + ev.title,
       html: '<div style="font-family:sans-serif;color:#17323f"><h2 style="color:#063a63">' + (m.team === 'wc' ? 'You’re the Wild Card!' : 'You’re on ' + e(tn(ev, m.team)) + '!') + '</h2>' +
         '<p>Hi ' + e(m.name) + ', thanks for spinning for ' + e(ev.title) + '.</p>' +
-        '<p>' + (m.team === 'wc' ? 'You’re the Wild Card, joining the ' + e(ev.teams[ev.wildTeam] || '') + '. Your shirt will have ' + e(ev.teams[ev.wildTeam] || '') + ' on the back.' : 'Your shirt will have ' + e(ev.teams[m.team]) + ' on the back.') + '</p>' +
-        '<p>You can see the teams any time at <a href="https://www.sightseerscaribbean.com/team-draw">sightseerscaribbean.com/team-draw</a>.</p>' +
+        '<p>' + (ev.noShirts ? (m.team === 'wc' ? 'You’re the Wild Card, joining the ' + e(ev.teams[ev.wildTeam] || '') + '.' : 'See you on ' + e(ev.dateText) + '!') : m.team === 'wc' ? 'You’re the Wild Card, joining the ' + e(ev.teams[ev.wildTeam] || '') + '. Your shirt will have ' + e(ev.teams[ev.wildTeam] || '') + ' on the back.' : 'Your shirt will have ' + e(ev.teams[m.team]) + ' on the back.') + '</p>' +
+        '<p>You can see the teams any time on the <a href="' + T.spinUrl(ev) + '">team page</a>.</p>' +
         '<p>Sight Seers Caribbean Adventures</p></div>'
     });
   } catch (err) { console.error('team spin email', err && err.message); }
@@ -238,7 +248,7 @@ module.exports = async function handler(req, res) {
     /* the Summit thank-you and review request went out once on 13 December 2026; its one-time link has been removed */
     /* one-time: link Chereece's board place to her account (no email), then, once approved, send her team email */
     /* the one-time owner steps of 1 to 3 December 2026 have run and were removed (security review, 4 December) */
-    const who = auth.getUser(req) || (q.ref && q.email ? await spinner(req, { interestRef: q.ref, email: q.email }) : null);
+    const who = auth.getUser(req) || (q.ref && q.email ? await spinner(req, { interestRef: q.ref, email: q.email, event: q.event }) : null);
     return res.status(200).json({ event: T.publicEvent(ev), me: strip(mine(ev, who)) });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -256,12 +266,16 @@ module.exports = async function handler(req, res) {
     const id = cleanId(b.event || T.SUMMIT.id);
     const ev = await loadEvent(id);
     if (!ev) return res.status(404).json({ error: 'That team spin could not be found.' });
+    if (T.notYet(ev) && !mine(ev, user)) return res.status(400).json({ error: 'The team spin opens on ' + ev.opensText + '.', event: T.publicEvent(ev) });
+    if (ev.membersOnly && !mine(ev, user) && !(await hasJoined(ev, user))) return res.status(403).json({ error: 'Join the event with this account first, then spin for your team.', event: T.publicEvent(ev) });
     const r = T.join(ev, b, user);
     if (r.error) return res.status(400).json({ error: r.error, event: T.publicEvent(ev) });
     if (!r.already) {
       const saved = Object.assign({}, ev); delete saved.roster;
       await db.setDoc(evKey(id), saved);
       await notify(ev, r.member);
+      /* with no shirt size to choose, the spin is the last step, so the waiting confirmation goes now */
+      if (ev.noShirts) { try { await summitConfirm({ email: r.member.email }); } catch (e) { console.error('summit confirm', e && e.message); } }
     }
     return res.status(200).json({ me: strip(r.member), already: !!r.already, event: T.publicEvent(ev) });
   }

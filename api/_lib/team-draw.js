@@ -77,7 +77,17 @@ const SUMMIT_ROSTER = {
   'Kurt': 'M', 'Romane': 'M', 'Carole': 'F', 'Carol': 'F', 'Lowenfield': 'M', 'Allecia': 'F', 'Alecia': 'F', 'Rohane': 'M', 'Levene': 'F', 'Natilda': 'F', 'Chereece': 'F',
 };
 /* wildName: the owner has chosen who the Wild Card is (whatever order people spin in) */
-const SUMMIT = { id: 'summit-challenge', title: 'The Summit Challenge', teams: { g: 'Green Giants', o: 'Orange Blaze' }, size: 9, roster: SUMMIT_ROSTER, wildName: 'Natilda' };
+const SUMMIT = { id: 'summit-challenge', title: 'The Summit Challenge', teams: { g: 'Green Giants', o: 'Orange Blaze' }, size: 9, roster: SUMMIT_ROSTER, wildName: 'Natilda', tripSlug: 'the-summit-challenge', dateText: 'Thursday 10 December' };
+/* the Field Day: 35 places (17, 18 and a Wild Card who joins one of them), no shirts, and the spin opens 7 days before */
+const FIELD_DAY = { id: 'field-day', title: 'The Summit Challenge: Field Day', teams: { g: 'Red Phoenix', o: 'Blue Thunder' }, size: 35, roster: {}, wildName: '',
+  tripSlug: 'the-summit-challenge-field-day', dateText: 'Thursday 28 January', colours: { g: '#c8362c', o: '#1d4a94' }, noShirts: true, membersOnly: true,
+  opensAt: '2027-01-21T05:00:00Z', opensText: 'Thursday 21 January' };
+const EVENTS = [SUMMIT, FIELD_DAY];
+const config = id => EVENTS.find(e => e.id === id) || null;
+const byTrip = slug => EVENTS.find(e => e.tripSlug === slug) || null;
+/* true while the spin has not opened yet */
+const notYet = ev => !!(ev && ev.opensAt && Date.now() < Date.parse(ev.opensAt));
+const spinUrl = ev => 'https://www.sightseerscaribbean.com/team-draw' + (ev && ev.id && ev.id !== SUMMIT.id ? '?e=' + ev.id : '');
 
 function rosterGender(ev, user, name) {
   const r = (ev && ev.roster) || {};
@@ -152,6 +162,7 @@ function join(ev, body, user) {
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
 function setSize(ev, user, size) {
+  if (ev && ev.noShirts) return { error: 'There are no shirts for this event.' };
   const sz = String(size || '').trim().toUpperCase();
   if (SIZES.indexOf(sz) === -1) return { error: 'Choose a shirt size.' };
   const uid = user && user.id ? String(user.id) : '';
@@ -170,7 +181,6 @@ function setWildTeam(ev, team) {
 }
 
 /* the line a Summit Challenge confirmation email carries: their team if they have spun, otherwise a way to spin */
-const SPIN_URL = 'https://www.sightseerscaribbean.com/team-draw';
 function confirmationBlock(ev, email, name) {
   const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const key = String(email || '').trim().toLowerCase();
@@ -182,32 +192,37 @@ function confirmationBlock(ev, email, name) {
   const btn = (url, label) => '<a href="' + url + '" style="display:inline-block;margin-top:10px;background:#ef8731;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px">' + label + '</a>';
   if (m) {
     const team = m.team === 'wc' ? 'Wild Card' + (ev.wildTeam ? ', joining the ' + ev.teams[ev.wildTeam] : '') : ev.teams[m.team];
-    const link = m.shirtSize ? ['See the teams'] : ['Choose your size'];
+    const link = m.shirtSize || ev.noShirts ? ['See the teams'] : ['Choose your size'];
     /* team on the left, the button on the right (a table, so it holds in every email app) */
     return box('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>' +
       '<td style="vertical-align:middle;padding:0">' +
         '<div style="font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#4fae3f">Your team</div>' +
         '<div style="font-size:20px;font-weight:700;color:#063a63;margin-top:4px">' + esc(team) + '</div>' +
-        '<div style="font-size:14px;color:#5b6b76;margin-top:2px">' + (m.shirtSize ? 'Shirt size ' + esc(m.shirtSize) : 'Shirt size not chosen yet') + '</div>' +
+        (ev.noShirts ? '' : '<div style="font-size:14px;color:#5b6b76;margin-top:2px">' + (m.shirtSize ? 'Shirt size ' + esc(m.shirtSize) : 'Shirt size not chosen yet') + '</div>') +
       '</td>' +
       '<td style="vertical-align:middle;text-align:right;padding:0 0 0 12px;white-space:nowrap">' +
-        '<a href="' + SPIN_URL + '" style="display:inline-block;background:#ef8731;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:11px 18px;border-radius:999px">' + link[0] + '</a>' +
+        '<a href="' + spinUrl(ev) + '" style="display:inline-block;background:#ef8731;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:11px 18px;border-radius:999px">' + link[0] + '</a>' +
       '</td></tr></table>');
   }
   return box('<div style="font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#4fae3f">Next step</div>' +
     '<div style="font-size:18px;font-weight:700;color:#063a63;margin-top:4px">Spin for your team</div>' +
-    '<div style="font-size:14px;color:#5b6b76;margin-top:2px">Sign in to your Sight Seers account, spin once to join the Green Giants or the Orange Blaze, then choose your shirt size.</div>' +
-    btn(SPIN_URL, 'Spin for your team'));
+    '<div style="font-size:14px;color:#5b6b76;margin-top:2px">' + (notYet(ev) ? 'The team spin opens on ' + esc(ev.opensText) + '. Then sign in' : 'Sign in') + ' to your Sight Seers account and spin once to join the ' + esc((ev && ev.teams || SUMMIT.teams).g) + ' or the ' + esc((ev && ev.teams || SUMMIT.teams).o) + (ev && ev.noShirts ? '.' : ', then choose your shirt size.') + '</div>' +
+    btn(spinUrl(ev), notYet(ev) ? 'See the team page' : 'Spin for your team'));
 }
 
 /* what anyone with the link may see */
 function publicEvent(ev) {
-  return { id: ev.id, title: ev.title, teams: ev.teams, size: ev.size, createdAt: ev.createdAt, wildTeam: ev.wildTeam || '',
+  return { id: ev.id, title: ev.title, teams: ev.teams, size: ev.size, colours: ev.colours || null, noShirts: !!ev.noShirts, notYet: notYet(ev), opensText: ev.opensText || '', tripSlug: ev.tripSlug || '', dateText: ev.dateText || '', createdAt: ev.createdAt, wildTeam: ev.wildTeam || '',
     /* first names only on the page; the full names go to the team by email */
     members: (ev.members || []).map(x => ({ name: String(x.name || '').split(' ')[0], team: x.team, at: x.at })) };
 }
 
 module.exports.SUMMIT = SUMMIT;
+module.exports.FIELD_DAY = FIELD_DAY;
+module.exports.config = config;
+module.exports.byTrip = byTrip;
+module.exports.notYet = notYet;
+module.exports.spinUrl = spinUrl;
 module.exports.rosterGender = rosterGender;
 module.exports.setSize = setSize;
 module.exports.setWildTeam = setWildTeam;
