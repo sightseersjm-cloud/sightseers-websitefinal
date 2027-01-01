@@ -48,11 +48,23 @@ const SUMMIT_V3 = {
 
 /* The Summit Challenge: Field Day. A private corporate version of the challenge played as a field day at a park: listed so people can see
    what it is and ask about it. The venue, the date and the prices are kept off the public page (quoted per request). */
+/* the first wording (before the streamlined proposal): a copy still showing it, field by field, is brought up to date */
+const FIELD_DAY_V1 = {
+  summary: 'A private, Sight Seers led team challenge played as a field day: sixteen scored events, two teams and a trophy. By request.',
+  description: 'The Summit Challenge: Field Day is a private team event played as a field day. Two teams, sixteen scored events and one rule: nobody wins alone. Your Sight Seers Team Leads run the day and keep the score, and the winning team takes home the Summit Champions trophy.\n\nThis event is planned around your team. Tell us your group size and date, and we will send a proposal.',
+  included: ['Sixteen scored team events and 575 points up for grabs', 'Field day classics and team games, run by Sight Seers Team Leads', 'A complimentary DJ and MC, and the Summit Champions trophy', 'A first aid responder on site and an ambulance on standby'],
+  notIncluded: ['Lunch and drinks', 'Team shirts and coach transport (optional extras)'],
+  itinerary: [{ title: 'Field day', text: 'Teams are drawn on arrival, then take on relays, games and the final tug of war, with a short team debrief over lunch. The trophy is presented to the winning team at the close.' }]
+};
 const FIELD_DAY = {
   key: 'summit-challenge-field-day',
-  rev: 1,
+  rev: 2,
   previous: [],
-  migrations: [],
+  migrations: [{ rev: 2, patch: (cur, next) => {
+    const out = {};
+    Object.keys(FIELD_DAY_V1).forEach(k => { if (JSON.stringify(cur[k]) === JSON.stringify(FIELD_DAY_V1[k])) out[k] = next[k]; });
+    return out;
+  } }],
   sameLeaderAs: { slug: 'legend-escape-weekend-jamaica', title: /legend escape weekend/i },
   trip: {
     title: 'The Summit Challenge: Field Day',
@@ -62,16 +74,16 @@ const FIELD_DAY = {
     country: 'Jamaica',
     dateText: 'January 28, 2027',
     startDate: '2027-01-28', endDate: '2027-01-28',
-    summary: 'A private, Sight Seers led team challenge played as a field day: sixteen scored events, two teams and a trophy. By request.',
-    description: 'The Summit Challenge: Field Day is a private team event played as a field day. Two teams, sixteen scored events and one rule: nobody wins alone. Your Sight Seers Team Leads run the day and keep the score, and the winning team takes home the Summit Champions trophy.\n\nThis event is planned around your team. Tell us your group size and date, and we will send a proposal.',
+    summary: 'A private, Sight Seers led team challenge played as a field day: eleven scored events, two teams and a trophy. By request.',
+    description: 'The Summit Challenge: Field Day is a private team event played as a field day. Two teams, eleven scored events and one rule: nobody wins alone. Your Sight Seers Team Leads run the day and keep the score, and the winning team takes home the Summit Champions trophy.\n\nThis event is planned around your team. Tell us your group size and date, and we will send a proposal.',
     included: [
-      'Sixteen scored team events and 575 points up for grabs',
-      'Field day classics and team games, run by Sight Seers Team Leads',
-      'A complimentary DJ and MC, and the Summit Champions trophy',
-      'A first aid responder on site and an ambulance on standby'
+      'Eleven scored team events and 420 points up for grabs',
+      'Field day classics, team games and a closing dance-off, run by Sight Seers Team Leads',
+      'A live team draw on our website and a live scoreboard',
+      'The Summit Champions trophy for the winning team'
     ],
-    notIncluded: ['Lunch and drinks', 'Team shirts and coach transport (optional extras)'],
-    itinerary: [{ title: 'Field day', text: 'Teams are drawn on arrival, then take on relays, games and the final tug of war, with a short team debrief over lunch. The trophy is presented to the winning team at the close.' }],
+    notIncluded: ['Lunch and drinks', 'Coach transport and team sweatbands (optional extras)'],
+    itinerary: [{ title: 'Field day', text: 'Teams are drawn before the day with a live spin on our website. They take on relay races and games in the morning, break for lunch and a team meeting, then finish with mini golf, tic tac toe and a dance-off. The trophy is presented to the winning team at the close.' }],
     theme: 'Adventure',
     image: '', imageAlt: '',
     priceText: '',
@@ -213,13 +225,14 @@ async function ensureSeeds() {
   for (const s of SEEDS) {
     /* a copy that still has the wording it was created with (nobody has edited it) is brought up to the current wording */
     const have = trips.find(x => x.slug === s.trip.slug);
+    const revWas = have && (have.seedRev || 1);   // read before the wording update below moves it on
     if (have && (have.seedRev || 1) < s.rev && (s.previous || []).concat(have.seedSnap ? [have.seedSnap] : []).some(p => same(have, p))) {
       const now = { summary: s.trip.summary, description: s.trip.description, included: s.trip.included };
       await db.updateInCollection(TRIPS, have.id, Object.assign({ seedRev: s.rev, seedSnap: now }, now));
     }
     const cur = trips.find(x => x.slug === s.trip.slug);
     if (cur) {
-      const fromRev = cur.seedRev || 1;
+      const fromRev = revWas || cur.seedRev || 1;
       let patch = null;
       (s.migrations || []).filter(m => m.rev > fromRev && m.rev <= s.rev).forEach(m => { patch = Object.assign(patch || {}, m.patch(cur, s.trip)); });
       if (patch !== null) await db.updateInCollection(TRIPS, cur.id, Object.assign({ seedRev: s.rev }, patch));
