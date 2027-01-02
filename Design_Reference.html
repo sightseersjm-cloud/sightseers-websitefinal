@@ -58056,7 +58056,7 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
 @media(prefers-reduced-motion:reduce){#cpkgDays.cpkg-draw .cpkg-day:not(:last-child)::after,#cpkgDays.cpkg-draw .cpkg-dnum,#cpkgDays.cpkg-draw .cpkg-day>div:last-child,.cpkg-total b.cpkg-bump{animation:none!important}}
 </style>
 <script>
-/* New Year fireworks: a few seconds on the first page of a visit, through Sunday 10 January 2027 (Jamaica time), then never again */
+/* New Year fireworks: about ten seconds on the first page of a visit, through Sunday 10 January 2027 (Jamaica time), then never again */
 (function(){
   try{
     if(Date.now()>=Date.parse('2027-01-11T05:00:00Z'))return;
@@ -58070,20 +58070,21 @@ html:has(#p-manage.on),body:has(#p-manage.on){overflow:visible!important}
     var x=c.getContext('2d'),r=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;
     c.width=W*r;c.height=H*r;x.scale(r,r);
     var COL=['#ef8731','#70c257','#ffd25e','#ff5d6c','#4fc3ff','#ffffff'],bits=[],t0=performance.now(),next=0,last=t0;
-    function burst(){
-      var cx=W*(.15+Math.random()*.7),cy=H*(.14+Math.random()*.34),col=COL[Math.random()*COL.length|0],n=W<700?46:70,sp=Math.min(W,H)*(W<700?1.1:.85);
+    function burst(fx){
+      var cx=W*(fx||.08+Math.random()*.84),cy=H*(.12+Math.random()*.48),col=COL[Math.random()*COL.length|0],n=W<700?64:110,sp=Math.min(W,H)*(W<700?1.35:1.15)*(.75+Math.random()*.5);
       for(var i=0;i<n;i++){var a=i/n*6.283+Math.random()*.2,v=sp*(.45+Math.random()*.6);bits.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:i%7?col:'#ffffff'})}
+      for(i=0;i<n/3;i++){a=Math.random()*6.283;v=sp*Math.random()*.45;bits.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.8,c:'#ffd25e'})}
     }
     function frame(now){
       var dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
-      if(now-t0<4800&&now>=next){burst();next=now+420+Math.random()*260}
+      if(now-t0<8500&&now>=next){if(next){burst();if(Math.random()<.45)burst()}else{burst(.2);burst(.5);burst(.8)}next=now+230+Math.random()*190}
       x.clearRect(0,0,W,H);x.lineCap='round';
       bits=bits.filter(function(b){return b.l>0});
       bits.forEach(function(b){
-        var px=b.x,py=b.y;b.vx*=1-1.9*dt;b.vy=b.vy*(1-1.9*dt)+130*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt*.75;
-        x.globalAlpha=Math.max(0,b.l);x.strokeStyle=b.c;x.lineWidth=2.8;x.beginPath();x.moveTo(px-b.vx*.02,py-b.vy*.02);x.lineTo(b.x,b.y);x.stroke();
+        var px=b.x,py=b.y;b.vx*=1-1.9*dt;b.vy=b.vy*(1-1.9*dt)+130*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt*.62;
+        x.globalAlpha=Math.max(0,b.l);x.strokeStyle=b.c;x.lineWidth=W<700?3.2:4;x.beginPath();x.moveTo(px-b.vx*.02,py-b.vy*.02);x.lineTo(b.x,b.y);x.stroke();
       });
-      if(now-t0<4800||bits.length)requestAnimationFrame(frame);else c.remove();
+      if(now-t0<8500||bits.length)requestAnimationFrame(frame);else c.remove();
     }
     requestAnimationFrame(frame);
   }
